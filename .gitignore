@@ -56,3 +56,6 @@ codex*.exe
 /genesis/final_check.png
 /genesis/timeline.json
 /genesis/node_modules/
+
+music-src/node_modules/
+music-src/.vite/

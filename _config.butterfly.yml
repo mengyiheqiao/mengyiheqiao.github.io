@@ -21,6 +21,7 @@ menu:
      主页: / || fas fa-home
      开始读: /start/ || fas fa-compass
      造物: /projects/ || fas fa-flask
+     夜潮: /music/ || fas fa-moon
      Now: /now/ || fas fa-satellite-dish
      说说: /shuoshuo/ || fas fa-comment-dots
      归档: /archives/ || fas fa-archive
@@ -995,6 +996,8 @@ pjax:
     - /red-aurora/index.html
     - /cidian/
     - /cidian/index.html
+    - /music/
+    - /music/index.html
     - /?splash
     - /atom.xml
 
@@ -1072,13 +1075,13 @@ inject:
     - <link rel="stylesheet" href="/css/splash-wanwu.css">
     - <script src="/js/splash-wanwu.js"></script>
     - <script defer src="/live2d-widget/dist/autoload.js"></script>
-    - <link rel="stylesheet" href="/music/aplayer/APlayer.min.css">
-    - <link rel="stylesheet" href="/music/player.css">
+    - <link rel="stylesheet" href="/bgm/aplayer/APlayer.min.css">
+    - <link rel="stylesheet" href="/bgm/player.css">
     
   bottom:
     - <div id="blog-aplayer" class="no-destroy"></div>
-    - <script src="/music/aplayer/APlayer.min.js"></script>
-    - <script src="/music/player.js"></script>
+    - <script src="/bgm/aplayer/APlayer.min.js"></script>
+    - <script src="/bgm/player.js"></script>
 # CDN Settings
 # Don't modify the following settings unless you know how they work
 CDN:
@@ -1098,8 +1101,8 @@ CDN:
   custom_format:
 
   option:
-    aplayer_css: /music/aplayer/APlayer.min.css
-    aplayer_js: /music/aplayer/APlayer.min.js
+    aplayer_css: /bgm/aplayer/APlayer.min.css
+    aplayer_js: /bgm/aplayer/APlayer.min.js
     # abcjs_basic_js:
     # activate_power_mode:
     # algolia_js:

@@ -32,6 +32,7 @@ skip_render:
   - "cidian/**"
   - "red-aurora/**"
   - "music/**"
+  - "bgm/**"
   - "atom.xsl"
 
 # Writing

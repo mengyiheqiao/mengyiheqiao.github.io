@@ -1,0 +1,1 @@
+(function(){"use strict";const l={tickMs:25};let t=null;self.onmessage=s=>{const{cmd:e,intervalMs:n}=s.data||{};e==="start"?(t!==null&&clearInterval(t),t=setInterval(()=>{self.postMessage("tick")},n||l.tickMs)):e==="stop"&&t!==null&&(clearInterval(t),t=null)}})();

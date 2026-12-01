@@ -215,10 +215,11 @@ top_img: false
 <article class="project-card" data-tone="site">
 <div>
 <div class="project-meta"><span class="project-badge">博客原生实验</span></div>
-<h2>光阴长河 &amp; 伴读音乐条</h2>
-<p class="project-desc">把每次更新的 Now 状态自动沉淀为可回溯的时间长河，并配合左下角常驻的本地无损/MP3 播放条伴读。</p>
+<h2>夜潮 · 光阴长河</h2>
+<p class="project-desc">以「海平线就是琴键」打造的 WebGL2 自动演奏钢琴与本地 MIDI 演奏室，以及自动沉淀 Now 状态的时间长河。</p>
 </div>
 <div class="project-actions">
+<a href="/music/" target="_blank" rel="noopener">进入夜潮</a>
 <a href="/now/">看此刻与长河</a>
 <a href="/shuoshuo/">去说说逛逛</a>
 </div>
