@@ -1079,8 +1079,6 @@ inject:
     - <div id="blog-aplayer" class="no-destroy"></div>
     - <script src="/music/aplayer/APlayer.min.js"></script>
     - <script src="/music/player.js"></script>
-    - <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
-    - <script>LA.init({id:"3OgqW1Lfs34OU9ox",ck:"3OgqW1Lfs34OU9ox"})</script>
 # CDN Settings
 # Don't modify the following settings unless you know how they work
 CDN:
