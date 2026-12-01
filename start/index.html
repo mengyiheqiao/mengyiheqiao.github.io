@@ -1,17 +1,17 @@
 <!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>开始读 | jiayu</title><meta name="author" content="chenyu"><meta name="copyright" content="chenyu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content=".start-page {     max-width: 980px;     margin: 0 auto;     padding: 28px 20px 60px;   }    .start-hero {     margin-bottom: 28px;     text-align: center;   }    .start-kicker {     margin: 0 0 10p">
 <meta property="og:type" content="website">
 <meta property="og:title" content="开始读">
-<meta property="og:url" content="https://jiayulee.com/start/index.html">
+<meta property="og:url" content="https://jiayulee.com/start/">
 <meta property="og:site_name" content="jiayu">
 <meta property="og:description" content=".start-page {     max-width: 980px;     margin: 0 auto;     padding: 28px 20px 60px;   }    .start-hero {     margin-bottom: 28px;     text-align: center;   }    .start-kicker {     margin: 0 0 10p">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://jiayulee.com/img/22.jpg">
 <meta property="article:published_time" content="2026-04-12T11:20:00.000Z">
-<meta property="article:modified_time" content="2026-04-12T11:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T08:00:00.000Z">
 <meta property="article:author" content="chenyu">
 <meta property="article:tag" content="个人博客,生活记录,思考笔记,方法沉淀,Now">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://jiayulee.com/img/22.jpg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://jiayulee.com/start/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+<meta name="twitter:image" content="https://jiayulee.com/img/22.jpg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://jiayulee.com/start/"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.14/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
     (() => {
       
     const saveToLocal = {
@@ -126,7 +126,30 @@
 
       const theme = saveToLocal.get('theme')
     
-          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
         
       
       const asideStatus = saveToLocal.get('aside-status')
@@ -167,7 +190,7 @@
     month: '个月前'
   },
   copyright: undefined,
-  lightbox: 'null',
+  lightbox: 'fancybox',
   Snackbar: undefined,
   infinitegrid: {
     js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
@@ -178,15 +201,16 @@
   isAnchor: false,
   percent: {
     toc: true,
-    rightside: false,
+    rightside: true,
   },
-  autoDarkmode: false
+  autoDarkmode: true
 }</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
   title: '开始读',
   isHighlightShrink: false,
   isToc: false,
   pageType: 'page'
-}</script><link rel="stylesheet" href="/css/myStyle.css"><link rel="stylesheet" href="/css/splash-wanwu.css"><script src="/js/splash-wanwu.js"></script><script src="/live2d-widget/dist/autoload.js"></script><link rel="stylesheet" href="/music/aplayer/APlayer.min.css"><link rel="stylesheet" href="/music/player.css"><meta name="generator" content="Hexo 8.1.1"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/15.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/22.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">42</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">37</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/start/"><i class="fa-fw fas fa-compass"></i><span> 开始读</span></a></div><div class="menus_item"><a class="site-page" href="/now/"><i class="fa-fw fas fa-satellite-dish"></i><span> Now</span></a></div><div class="menus_item"><a class="site-page" href="/shuoshuo/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">jiayu</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/start/"><i class="fa-fw fas fa-compass"></i><span> 开始读</span></a></div><div class="menus_item"><a class="site-page" href="/now/"><i class="fa-fw fas fa-satellite-dish"></i><span> Now</span></a></div><div class="menus_item"><a class="site-page" href="/shuoshuo/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">开始读</h1></header><main class="layout hide-aside" id="content-inner"><div id="page"><div class="page-title">开始读</div><div class="container" id="article-container"><style>
+}</script><link rel="stylesheet" href="/css/myStyle.css"><link rel="stylesheet" href="/css/splash-wanwu.css"><script src="/js/splash-wanwu.js"></script><script defer src="/live2d-widget/dist/autoload.js"></script><link rel="stylesheet" href="/music/aplayer/APlayer.min.css"><link rel="stylesheet" href="/music/player.css"><meta name="generator" content="Hexo 8.1.1"><link rel="alternate" href="/atom.xml" title="jiayu" type="application/atom+xml">
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/15.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/22.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/ loading='lazy'></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">42</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">37</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/start/"><i class="fa-fw fas fa-compass"></i><span> 开始读</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw fas fa-flask"></i><span> 造物</span></a></div><div class="menus_item"><a class="site-page" href="/now/"><i class="fa-fw fas fa-satellite-dish"></i><span> Now</span></a></div><div class="menus_item"><a class="site-page" href="/shuoshuo/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="not-top-img" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">jiayu</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><a class="site-page" href="/start/"><i class="fa-fw fas fa-compass"></i><span> 开始读</span></a></div><div class="menus_item"><a class="site-page" href="/projects/"><i class="fa-fw fas fa-flask"></i><span> 造物</span></a></div><div class="menus_item"><a class="site-page" href="/now/"><i class="fa-fw fas fa-satellite-dish"></i><span> Now</span></a></div><div class="menus_item"><a class="site-page" href="/shuoshuo/"><i class="fa-fw fas fa-comment-dots"></i><span> 说说</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><h1 class="title-seo">开始读</h1></header><main class="layout hide-aside" id="content-inner"><div id="page"><div class="page-title">开始读</div><div class="container" id="article-container"><style>
   .start-page {
     max-width: 980px;
     margin: 0 auto;
@@ -384,6 +408,7 @@
     </p>
     <div class="start-links">
       <a href="/about/">先认识我</a>
+      <a href="/projects/">看我的造物</a>
       <a href="/now/">看此刻状态</a>
       <a href="/archives/">按时间归档看</a>
     </div>
@@ -405,6 +430,10 @@
         <div class="route-item">
           <a href="/2025/12/31/19%E5%B2%81/">19岁</a>
           <p>更接近阶段性回望。看完后会更容易理解这个站为什么会反复写“时间”和“变化”。</p>
+        </div>
+        <div class="route-item">
+          <a href="/2026/10/29/%E5%A4%A7%E8%BF%9E%E6%B8%B8%E8%AE%B0/">大连，八月的海</a>
+          <p>带着妹妹去大连的七天独行实拍记录，海风、咖啡店和烟花，是这个站少有的完整游记。</p>
         </div>
       </div>
     </article>
@@ -442,6 +471,10 @@
           <a href="/2026/03/18/Hexo%E5%8D%9A%E5%AE%A2%E7%89%B9%E5%AE%9A%E6%97%B6%E9%97%B4%E6%B5%81%E6%98%9F%E9%9B%A8%E5%92%8C%E5%9C%A3%E8%AF%9E%E4%B8%8B%E9%9B%AA%E6%95%99%E7%A8%8B/">Hexo 博客特定时间流星雨和圣诞下雪教程</a>
           <p>偏实操，适合想看你在博客和工具层面的折腾过程。</p>
         </div>
+        <div class="route-item">
+          <a href="/2026/10/29/%E7%99%BE%E5%AE%9D%E5%8C%A3/">百宝匣：把常用工具和踩过的坑装进一个箱子</a>
+          <p>自己做的一款开源 Windows 小工具，把启动器、笔记库和加密末影箱装到了一起。</p>
+        </div>
       </div>
     </article>
     <article class="route-card" data-tone="game">
@@ -460,6 +493,10 @@
           <a href="/2026/01/12/csgo%20%E5%8F%AF%E8%A7%86%E5%8C%96%20demo%20%E8%AE%B0%E5%BD%95/">csgo 可视化 demo 记录</a>
           <p>带一点折腾味，也说明你在“玩”和“研究”之间切换得很自然。</p>
         </div>
+        <div class="route-item">
+          <a href="/2026/11/20/%E7%BA%A2%E8%89%B2%E6%9E%81%E5%85%89/">红色极光</a>
+          <p>自己用 Unity 做的第一人称叙事短篇，点开文章就能直接在网页里玩。</p>
+        </div>
       </div>
     </article>
   </section>
@@ -468,7 +505,7 @@
     如果你只想用一句话概括这个站：这里记录正在发生的生活，也记录它如何被理解。
   </p>
 </div>
-</div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By chenyu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+</div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By chenyu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.1</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1.14/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
   const parseViewBox = viewBox => {
     if (!viewBox) return null
     const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
@@ -855,8 +892,8 @@
 
         if (true && array[i].avatar) {
           const imgAttr = 'src'
-          const lazyloadNative = ''
-          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+          const lazyloadNative = 'loading="lazy"'
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative} loading='lazy'></a>`
         }
 
         result += `<div class="content">
@@ -933,11 +970,11 @@
   }
 
   run(keyName, getComment)
-})</script><div id="blog-aplayer" class="no-destroy"></div><script src="/music/aplayer/APlayer.min.js"></script><script src="/music/player.js"></script><script src="https://cdn.jsdelivr.net/npm/valine@1.5.1/dist/Valine.min.js"></script><script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script><script>LA.init({id:"3OgqW1Lfs34OU9ox",ck:"3OgqW1Lfs34OU9ox"})</script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+})</script><div id="blog-aplayer" class="no-destroy"></div><script src="/music/aplayer/APlayer.min.js"></script><script src="/music/player.js"></script><script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script><script>LA.init({id:"3OgqW1Lfs34OU9ox",ck:"3OgqW1Lfs34OU9ox"})</script><script src="https://cdn.jsdelivr.net/npm/pjax@0.2.8/pjax.min.js" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
   const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
 
   window.pjax = new Pjax({
-    elements: 'a:not([target="_blank"]):not([data-fancybox])',
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/red-aurora/"]):not([href="/red-aurora/index.html"]):not([href="/cidian/"]):not([href="/cidian/index.html"]):not([href="/?splash"]):not([href="/atom.xml"])',
     selectors: pjaxSelectors,
     cacheBust: false,
     analytics: false,
@@ -984,11 +1021,11 @@
   document.addEventListener('pjax:error', e => {
     const responseURL = e.request && e.request.responseURL
     if (e.request && e.request.status === 404) {
-      false
+      true
         ? pjax.loadUrl('/404.html')
         : responseURL && (window.location.href = responseURL)
     } else if (responseURL) {
       window.location.href = responseURL
     }
   })
-})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.0"></script></div></div></body></html>
+})</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.0"></script></div></div></body></html>

@@ -1,251 +1,278 @@
+/* ===== 主题表面变量（白天 / 黑暗） ===== */
+:root {
+  --jiayu-card-info-bg: linear-gradient(
+    -45deg,
+    rgba(225, 235, 255, 0.84),
+    rgba(205, 224, 255, 0.9),
+    rgba(235, 243, 255, 0.84)
+  );
+  --jiayu-card-bg: linear-gradient(
+    -45deg,
+    rgba(225, 235, 255, 0.65),
+    rgba(225, 235, 255, 0.9),
+    rgba(225, 235, 255, 0.9),
+    rgba(225, 235, 255, 0.65)
+  );
+  --jiayu-panel-bg: linear-gradient(
+    -45deg,
+    rgba(225, 235, 255, 0.82),
+    rgba(225, 235, 255, 0.92),
+    rgba(225, 235, 255, 0.92),
+    rgba(225, 235, 255, 0.82)
+  );
+}
+
+[data-theme="dark"] {
+  --jiayu-card-info-bg: linear-gradient(
+    -45deg,
+    rgba(24, 40, 72, 0.84),
+    rgba(35, 37, 58, 0.92),
+    rgba(45, 55, 85, 0.82)
+  );
+  --jiayu-card-bg: linear-gradient(
+    -45deg,
+    rgba(24, 40, 72, 0.25),
+    rgba(35, 37, 58, 0.9),
+    rgba(35, 37, 58, 0.9),
+    rgba(24, 40, 72, 0.25)
+  );
+  --jiayu-panel-bg: linear-gradient(
+    -45deg,
+    rgba(24, 40, 72, 0.25),
+    rgba(35, 37, 58, 0.9),
+    rgba(35, 37, 58, 0.9),
+    rgba(24, 40, 72, 0.25)
+  );
+}
+
+/* 页脚透明，背景图统一交由 Butterfly 原生 #web_bg（支持暗色遮罩、阅读模式自动隐藏且无 body fixed 滚动重绘） */
 #footer {
-    background: transparent !important;
+  background: transparent !important;
 }
 
-body {
-    background: url("/img/15.webp") no-repeat center center fixed !important;
-    background-size: cover !important;
-}
-
-#web_bg {
-    background-image: url("/img/15.webp"),
-        linear-gradient(60deg, rgba(255, 165, 150, 0.5) 5%, rgba(0, 228, 255, 0.35));
-}
-#post_bg {
-    background-image: url("/img/15.webp"),
-        linear-gradient(60deg, rgba(255, 165, 150, 0.5) 5%, rgba(0, 228, 255, 0.35));
-}
-/* ===== 侧边栏个人信息卡片动态渐变色 ===== */
-
-/* 白天模式 - 动态渐变 */
+/* ===== 侧边栏个人信息卡片 ===== */
 #aside-content > .card-widget.card-info {
-    background: linear-gradient(-45deg, 
-        rgba(225, 235, 255, 0.8),
-        rgba(200, 220, 255, 0.9),
-        rgba(180, 210, 255, 0.7),
-        rgba(225, 235, 255, 0.8),
-        rgba(240, 245, 255, 0.6),
-        rgba(225, 235, 255, 0.8)
-    );
-    background-size: 400% 400%;
-    animation: gradientFlow 12s ease infinite;
-    border-radius: 15px;
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 
-        0 8px 32px rgba(31, 38, 135, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    position: relative;
-    overflow: hidden;
+  background: var(--jiayu-card-info-bg);
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 8px 28px rgba(31, 38, 135, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-/* 黑暗模式 - 动态渐变 */
 [data-theme="dark"] #aside-content > .card-widget.card-info {
-    background: linear-gradient(-45deg, 
-        rgba(24, 40, 72, 0.8),
-        rgba(35, 37, 58, 0.9),
-        rgba(45, 55, 85, 0.7),
-        rgba(24, 40, 72, 0.8),
-        rgba(30, 45, 75, 0.6),
-        rgba(24, 40, 72, 0.8)
-    );
-    background-size: 400% 400%;
-    animation: gradientFlow 15s ease infinite;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 
-        0 8px 32px rgba(0, 0, 0, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
-/* 流动动画效果 */
-@keyframes gradientFlow {
-    0% {
-        background-position: 0% 50%;
-        transform: scale(1);
-    }
-    25% {
-        background-position: 50% 100%;
-    }
-    50% {
-        background-position: 100% 50%;
-        transform: scale(1.002);
-    }
-    75% {
-        background-position: 50% 0%;
-    }
-    100% {
-        background-position: 0% 50%;
-        transform: scale(1);
-    }
-}
-
-/* 悬停效果 */
 #aside-content > .card-widget.card-info:hover {
-    animation-play-state: paused;
-    transform: translateY(-5px) scale(1.02);
-    box-shadow: 
-        0 15px 40px rgba(31, 38, 135, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: translateY(-4px);
+  box-shadow:
+    0 14px 36px rgba(31, 38, 135, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 [data-theme="dark"] #aside-content > .card-widget.card-info:hover {
-    box-shadow: 
-        0 15px 40px rgba(0, 0, 0, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-/* 添加微光闪烁效果 */
+/* 悬停微光扫过（仅用 transform 合成层动画，空闲时零重绘） */
 #aside-content > .card-widget.card-info::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.2),
-        transparent
-    );
-    transition: left 0.8s ease;
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
 }
 
 #aside-content > .card-widget.card-info:hover::before {
-    left: 100%;
+  transform: translateX(120%);
 }
 
-/* 文字样式优化 */
-#aside-content > .card-widget.card-info,
-#aside-content > .card-widget.card-info * {
-    color: #2c3e50 !important;
-    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
-    position: relative;
-    z-index: 2;
+/* 精准控制作者卡片内文字与链接颜色，避免通配符误伤按钮与图标 */
+#aside-content > .card-widget.card-info .author-info-name,
+#aside-content > .card-widget.card-info .author-info-description,
+#aside-content > .card-widget.card-info .site-data .headline,
+#aside-content > .card-widget.card-info .site-data .length-num {
+  color: #2c3e50;
 }
 
-[data-theme="dark"] #aside-content > .card-widget.card-info,
-[data-theme="dark"] #aside-content > .card-widget.card-info * {
-    color: #ecf0f1 !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+[data-theme="dark"] #aside-content > .card-widget.card-info .author-info-name,
+[data-theme="dark"] #aside-content > .card-widget.card-info .author-info-description,
+[data-theme="dark"] #aside-content > .card-widget.card-info .site-data .headline,
+[data-theme="dark"] #aside-content > .card-widget.card-info .site-data .length-num {
+  color: #ecf0f1;
 }
 
-/* 链接样式 */
-#aside-content > .card-widget.card-info a {
-    color: #3498db !important;
-    border-bottom: 1px solid rgba(52, 152, 219, 0.3);
-    transition: all 0.3s ease;
+#aside-content > .card-widget.card-info .site-data a {
+  text-decoration: none;
+  transition: color 0.25s ease;
 }
 
-#aside-content > .card-widget.card-info a:hover {
-    color: #2980b9 !important;
-    border-bottom-color: #2980b9;
-    text-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
+#aside-content > .card-widget.card-info .site-data a:hover .headline,
+#aside-content > .card-widget.card-info .site-data a:hover .length-num {
+  color: #2980b9;
 }
 
-[data-theme="dark"] #aside-content > .card-widget.card-info a {
-    color: #3498db !important;
-    border-bottom: 1px solid rgba(52, 152, 219, 0.5);
+[data-theme="dark"] #aside-content > .card-widget.card-info .site-data a:hover .headline,
+[data-theme="dark"] #aside-content > .card-widget.card-info .site-data a:hover .length-num {
+  color: #5dade2;
 }
 
-[data-theme="dark"] #aside-content > .card-widget.card-info a:hover {
-    color: #5dade2 !important;
-    border-bottom-color: #5dade2;
+/* 个人信息 GitHub 按钮 */
+#aside-content > .card-widget.card-info > #card-info-btn {
+  background-color: #3eb8be;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
 }
 
-/* 响应式调整 */
+#aside-content > .card-widget.card-info > #card-info-btn:hover {
+  background-color: #32a3a8;
+  color: #ffffff;
+}
+
+/* 社交图标：去下划线并在暗色模式下保持可见度 */
+#aside-content > .card-widget.card-info .card-info-social-icons .social-icon {
+  border-bottom: none;
+  text-decoration: none;
+}
+
+[data-theme="dark"] #aside-content > .card-widget.card-info .card-info-social-icons i {
+  color: #ecf0f1 !important;
+}
+
+/* ===== 侧边栏其余卡片 ===== */
+#aside-content > .card-widget.card-announcement,
+#aside-content > .sticky_layout > .card-widget {
+  background: var(--jiayu-card-bg);
+}
+
+/* ===== 主内容卡片（尊重阅读模式，不覆盖 .read-mode） ===== */
+body:not(.read-mode) .layout > #post,
+#recent-posts > .recent-post-item,
+.layout > #page,
+.layout > #archive,
+.layout > #category,
+.layout > #tag {
+  background: var(--jiayu-panel-bg);
+}
+
+/* ===== 移动端与减少动态效果降级 ===== */
 @media (max-width: 768px) {
-    #aside-content > .card-widget.card-info {
-        animation-duration: 20s;
-    }
-    
-    [data-theme="dark"] #aside-content > .card-widget.card-info {
-        animation-duration: 25s;
-    }
-}
-/* 侧边栏公告栏卡片渐变色 */
-#aside-content>.card-widget.card-announcement{
-    background: linear-gradient(-45deg, rgba(225,235,255,.6), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.6));
-}
-[data-theme=dark] #aside-content>.card-widget.card-announcement{
-    background: linear-gradient(-45deg, rgba(24,40,72,.2), 
-rgba(35,37,58,.9), 
-rgba(35,37,58,.9), 
-rgba(24,40,72,.2));
-}
-/* 侧边栏目录最新文章卡片渐变色 */
-#aside-content>.sticky_layout>.card-widget{
-    background: linear-gradient(-45deg, rgba(225,235,255,.6), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.6));
-}
-[data-theme=dark] #aside-content>.sticky_layout>.card-widget{
-    background: linear-gradient(-45deg, rgba(24,40,72,.2), 
-rgba(35,37,58,.9), 
-rgba(35,37,58,.9), 
-rgba(24,40,72,.2));
-}
-/* 个人信息Follow me按钮 */
-#aside-content>.card-widget.card-info>#card-info-btn {
-    background-color: #3eb8be;
-    border-radius: 8px;
-}
-/*文章页面*/
-.layout>#post {
-    background: linear-gradient(-45deg, rgba(225,235,255,.8), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.8));
-}
-[data-theme=dark] .layout>#post {
-    background: linear-gradient(-45deg, rgba(24,40,72,.2), 
-rgba(35,37,58,.9), 
-rgba(35,37,58,.9), 
-rgba(24,40,72,.2));
-}
-/*主页文章预览页面*/
-#recent-posts>.recent-post-item{
-    background: linear-gradient(-45deg, rgba(225,235,255,.8), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.8));
-}
-[data-theme=dark] #recent-posts>.recent-post-item{
-    background: linear-gradient(-45deg, rgba(24,40,72,.2), 
-rgba(35,37,58,.9), 
-rgba(35,37,58,.9), 
-rgba(24,40,72,.2));
+  #aside-content > .card-widget.card-info {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
-/*分类页面*/
-.layout>#page {
-    background: linear-gradient(-45deg, rgba(225,235,255,.8), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.8));
-}
-[data-theme=dark] .layout>#page {
-    background: linear-gradient(-45deg, rgba(24,40,72,.2), 
-rgba(35,37,58,.9), 
-rgba(35,37,58,.9), 
-rgba(24,40,72,.2));
+@media (prefers-reduced-motion: reduce) {
+  #aside-content > .card-widget.card-info,
+  #aside-content > .card-widget.card-info::before {
+    transition: none;
+  }
+
+  #aside-content > .card-widget.card-info:hover {
+    transform: none;
+  }
+
+  #aside-content > .card-widget.card-info::before {
+    display: none;
+  }
 }
 
-/*时间轴页面*/
-.layout>#archive {
-    background: linear-gradient(-45deg, rgba(225,235,255,.8), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.9), 
-rgba(225,235,255,.8));
+
+/* ===== 方案 A：极简无封面列表与正文阅读排版精修 ===== */
+#recent-posts > .recent-post-item {
+  border-radius: 16px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-[data-theme=dark] .layout>#archive {
-    background: linear-gradient(-45deg, rgba(24,40,72,.2), 
-rgba(35,37,58,.9), 
-rgba(35,37,58,.9), 
-rgba(24,40,72,.2));
+
+#recent-posts > .recent-post-item:hover {
+  transform: translateY(-2px);
+}
+
+#recent-posts > .recent-post-item > .recent-post-info {
+  padding: 26px 32px;
+}
+
+#recent-posts > .recent-post-item > .recent-post-info > .article-title {
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+#recent-posts > .recent-post-item > .recent-post-info > .content {
+  margin-top: 10px;
+  line-height: 1.85;
+  opacity: 0.9;
+}
+
+/* 正文区阅读舒适度优化（兼容暗黑模式与阅读模式） */
+#article-container {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  overflow-wrap: break-word;
+}
+
+#article-container p {
+  margin: 0 0 1.15em;
+}
+
+#article-container h2 {
+  margin-top: 2em;
+  margin-bottom: 0.75em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid rgba(73, 177, 245, 0.18);
+}
+
+#article-container h3 {
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+}
+
+#article-container blockquote {
+  margin: 1.3em 0;
+  padding: 0.85em 1.2em;
+  border-radius: 0 10px 10px 0;
+  line-height: 1.8;
+}
+
+#article-container img {
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dark"] #article-container img {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 768px) {
+  #recent-posts > .recent-post-item > .recent-post-info {
+    padding: 20px;
+  }
+
+  #article-container {
+    font-size: 15.5px;
+    line-height: 1.8;
+  }
 }
