@@ -47,3 +47,12 @@ codex*.exe
 
 # 写文章用的原始素材（照片原图、草稿），不上传
 /_素材/
+/素材/
+
+# genesis 动画工程的超大渲染产物（保留源码，避免 deploy.bat 触发 GitHub 100MB 限制）
+/genesis/*.mp4
+/genesis/*.wav
+/genesis/*.log
+/genesis/final_check.png
+/genesis/timeline.json
+/genesis/node_modules/

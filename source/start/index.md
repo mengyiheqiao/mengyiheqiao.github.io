@@ -1,7 +1,7 @@
 ---
 title: 开始读
 date: 2026-04-12 19:20:00
-updated: 2026-04-12 19:20:00
+updated: 2026-12-01 16:00:00
 comments: false
 aside: false
 top_img: false
@@ -205,6 +205,7 @@ top_img: false
     </p>
     <div class="start-links">
       <a href="/about/">先认识我</a>
+      <a href="/projects/">看我的造物</a>
       <a href="/now/">看此刻状态</a>
       <a href="/archives/">按时间归档看</a>
     </div>
@@ -226,6 +227,10 @@ top_img: false
         <div class="route-item">
           <a href="/2025/12/31/19%E5%B2%81/">19岁</a>
           <p>更接近阶段性回望。看完后会更容易理解这个站为什么会反复写“时间”和“变化”。</p>
+        </div>
+        <div class="route-item">
+          <a href="/2026/10/29/%E5%A4%A7%E8%BF%9E%E6%B8%B8%E8%AE%B0/">大连，八月的海</a>
+          <p>带着妹妹去大连的七天独行实拍记录，海风、咖啡店和烟花，是这个站少有的完整游记。</p>
         </div>
       </div>
     </article>
@@ -263,6 +268,10 @@ top_img: false
           <a href="/2026/03/18/Hexo%E5%8D%9A%E5%AE%A2%E7%89%B9%E5%AE%9A%E6%97%B6%E9%97%B4%E6%B5%81%E6%98%9F%E9%9B%A8%E5%92%8C%E5%9C%A3%E8%AF%9E%E4%B8%8B%E9%9B%AA%E6%95%99%E7%A8%8B/">Hexo 博客特定时间流星雨和圣诞下雪教程</a>
           <p>偏实操，适合想看你在博客和工具层面的折腾过程。</p>
         </div>
+        <div class="route-item">
+          <a href="/2026/10/29/%E7%99%BE%E5%AE%9D%E5%8C%A3/">百宝匣：把常用工具和踩过的坑装进一个箱子</a>
+          <p>自己做的一款开源 Windows 小工具，把启动器、笔记库和加密末影箱装到了一起。</p>
+        </div>
       </div>
     </article>
     <article class="route-card" data-tone="game">
@@ -280,6 +289,10 @@ top_img: false
         <div class="route-item">
           <a href="/2026/01/12/csgo%20%E5%8F%AF%E8%A7%86%E5%8C%96%20demo%20%E8%AE%B0%E5%BD%95/">csgo 可视化 demo 记录</a>
           <p>带一点折腾味，也说明你在“玩”和“研究”之间切换得很自然。</p>
+        </div>
+        <div class="route-item">
+          <a href="/2026/11/20/%E7%BA%A2%E8%89%B2%E6%9E%81%E5%85%89/">红色极光</a>
+          <p>自己用 Unity 做的第一人称叙事短篇，点开文章就能直接在网页里玩。</p>
         </div>
       </div>
     </article>

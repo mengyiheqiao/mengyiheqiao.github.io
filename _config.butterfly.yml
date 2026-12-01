@@ -20,6 +20,7 @@ nav:
 menu:
      主页: / || fas fa-home
      开始读: /start/ || fas fa-compass
+     造物: /projects/ || fas fa-flask
      Now: /now/ || fas fa-satellite-dish
      说说: /shuoshuo/ || fas fa-comment-dots
      归档: /archives/ || fas fa-archive
@@ -99,7 +100,7 @@ background: /img/15.webp
 
 cover:
   # Disable the cover or not
-  index_enable: true
+  index_enable: false
   aside_enable: true
   archives_enable: true
   # When cover is not set, the default cover is displayed
@@ -113,8 +114,8 @@ error_img:
 
 # A simple 404 page
 error_404:
-  enable: false
-  subtitle: 'Page Not Found'
+  enable: true
+  subtitle: '页面走丢了，回主页看看吧'
   background: /img/error-page.png
 
 post_meta:
@@ -187,9 +188,9 @@ index_layout: 3
 # 3: auto_excerpt (default)
 # false: do not show the article introduction
 index_post_content:
-  method: 3
+  method: 2
   # If you set method to 2 or 3, the length need to config
-  length: 500
+  length: 160
 
 # --------------------------------------
 # Post Settings
@@ -333,8 +334,8 @@ aside:
     enable: true
     # Type: monthly / yearly
     type: monthly
-    # Eg: YYYY骞碝M鏈?
-    format: MMMM YYYY
+    # Eg: YYYY年MM月
+    format: YYYY年MM月
     # Sort of order. 1, asc for ascending; -1, desc for descending
     order: -1
     # If set 0 will show all
@@ -391,13 +392,13 @@ darkmode:
   # autoChangeMode: 1  Following System Settings, if the system doesn't support dark mode, it will switch dark mode between 6 pm to 6 am
   # autoChangeMode: 2  Switch dark mode between 6 pm to 6 am
   # autoChangeMode: false
-  autoChangeMode: false
+  autoChangeMode: 1
   # Set the light mode time. The value is between 0 and 24. If not set, the default value is 6 and 18
   start:
   end:
 
 # Show scroll percent in scroll-to-top button
-rightside_scroll_percent: false
+rightside_scroll_percent: true
 
 # Don't modify the following settings unless you know how they work
 # Choose: readmode,translate,darkmode,hideAside,toc,chat,comment
@@ -433,7 +434,7 @@ copy:
 
 # Need to install the hexo-wordcount plugin
 wordcount:
-  enable: false
+  enable: true
   # Display the word count of the article in post meta
   post_wordcount: true
   # Display the time to read the article in post meta
@@ -443,9 +444,9 @@ wordcount:
 
 # Busuanzi count for PV / UV in site
 busuanzi:
-  site_uv: true
-  site_pv: true
-  page_pv: true
+  site_uv: false
+  site_pv: false
+  page_pv: false
 
 # --------------------------------------
 # Math
@@ -516,12 +517,12 @@ search:
 share:
   # Choose: sharejs / addtoany
   # Leave it empty if you don't need share
-  use: sharejs
+  use:
 
   # Share.js
   # https://github.com/overtrue/share.js
   sharejs:
-    sites: facebook,x,wechat,weibo,qq
+    sites: wechat,weibo,qq
 
   # AddToAny
   # https://www.addtoany.com/
@@ -543,8 +544,8 @@ comments:
   # Lazyload: The comment system will be load when comment element enters the browser's viewport.
   # If you set it to true, the comment count will be invalid
   lazyload: true
-  # Display comment count in post's top_img
-  count: true
+  # Display comment count in post's top_img (disabled because lazyload is enabled)
+  count: false
   # Display comment count in Home Page
   card_post_count: false
 
@@ -790,7 +791,7 @@ tag_ui:
 rounded_corners_ui: true
 
 # Stretches the lines so that each line has equal width
-text_align_justify: true
+text_align_justify: false
 
 # Add a mask to the header and footer
 mask:
@@ -799,14 +800,14 @@ mask:
 
 # Loading Animation
 preloader:
-  # 已由自制启动动画 /js/splash.js 代替
+  # 已由自制启动动画 /js/splash-wanwu.js 代替
   enable: false
   # source
   # 1. fullpage-loading
   # 2. pace (progress bar)
   source: 2
   # pace theme (see https://codebyzach.github.io/pace/)
-  pace_css_url:  /css/center-atom.css
+  pace_css_url:
 
 # Page Transition
 enter_transitions: true
@@ -916,8 +917,7 @@ clickShowText:
 # Choose: fancybox / medium_zoom
 # https://github.com/francoischalifour/medium-zoom
 # https://fancyapps.com/fancybox/
-# Leave it empty if you don't need lightbox
-lightbox:
+lightbox: fancybox
 
 # --------------------------------------
 # Tag Plugins settings
@@ -991,7 +991,12 @@ pjax:
   enable: true
   # Exclude the specified pages from pjax, such as '/music/'
   exclude:
-    # - /xxxxxx/
+    - /red-aurora/
+    - /red-aurora/index.html
+    - /cidian/
+    - /cidian/index.html
+    - /?splash
+    - /atom.xml
 
 # Inject the css and script (aplayer/meting)
 aplayerInject:
@@ -1015,9 +1020,9 @@ instantpage: false
 # Lazyload
 # https://github.com/verlok/vanilla-lazyload
 lazyload:
-  enable: false
+  enable: true
   # Use browser's native lazyload instead of vanilla-lazyload
-  native: false
+  native: true
   # Specify the field to use lazyload (site or post)
   field: site
   placeholder:
@@ -1050,7 +1055,7 @@ Open_Graph_meta:
 # Structured Data
 # https://developers.google.com/search/docs/guides/intro-structured-data
 structured_data:
-  enable: false
+  enable: true
   # Alternate name for the site, used in structured data
   # Format: ['name1', 'name2']
   alternate_name:
@@ -1063,15 +1068,17 @@ css_prefix: true
 inject:
   head: 
     - <link rel="stylesheet" href="/css/myStyle.css">
-    - <link rel="stylesheet" href="/css/splash.css">
-    - <script src="/js/splash.js"></script>
-    - <script src="/live2d-widget/dist/autoload.js"></script>
+    # 启动动画「道生万物」；想换回「峡湾与鲸」，把下面两行换成 /css/splash.css 和 /js/splash.js
+    - <link rel="stylesheet" href="/css/splash-wanwu.css">
+    - <script src="/js/splash-wanwu.js"></script>
+    - <script defer src="/live2d-widget/dist/autoload.js"></script>
+    - <link rel="stylesheet" href="/music/aplayer/APlayer.min.css">
+    - <link rel="stylesheet" href="/music/player.css">
     
   bottom:
-    - <script src="https://lf26-cdn-tos.bytecdntp.com/cdn/expire-1-M/aplayer/1.10.1/APlayer.min.js"></script>
-    - <script src="https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/meting/2.0.1/Meting.min.js"></script>
-    - <script src="https://cdn.jsdelivr.net/npm/valine@1.5.1/dist/Valine.min.js"></script>
-    - '<div class="aplayer no-destroy" data-id="464916877" data-server="netease" data-type="song" data-fixed="true" data-autoplay="false"> </div>'  
+    - <div id="blog-aplayer" class="no-destroy"></div>
+    - <script src="/music/aplayer/APlayer.min.js"></script>
+    - <script src="/music/player.js"></script>
     - <script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
     - <script>LA.init({id:"3OgqW1Lfs34OU9ox",ck:"3OgqW1Lfs34OU9ox"})</script>
 # CDN Settings
@@ -1087,15 +1094,14 @@ CDN:
 
   # Add version number to url, true or false
   version: true
-  aplayer_css: https://lf26-cdn-tos.bytecdntp.com/cdn/expire-1-M/aplayer/1.10.1/APlayer.min.css
-  aplayer_js: https://lf26-cdn-tos.bytecdntp.com/cdn/expire-1-M/aplayer/1.10.1/APlayer.min.js
-  meting_js:   https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/meting/2.0.1/Meting.min.js
 
   # Custom format
   # For example: https://cdn.staticfile.org/${cdnjs_name}/${version}/${min_cdnjs_file}
-custom_format:
+  custom_format:
 
-option:
+  option:
+    aplayer_css: /music/aplayer/APlayer.min.css
+    aplayer_js: /music/aplayer/APlayer.min.js
     # abcjs_basic_js:
     # activate_power_mode:
     # algolia_js:

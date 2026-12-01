@@ -212,10 +212,15 @@ aside: false # 【关键】关闭侧边栏，实现沉浸式居中阅读
       <h2>写这个站的原因</h2>
       <p>为了把会消散的东西留下来，也为了让零散的感受、判断和经验慢慢长成自己的结构。</p>
     </article>
+    <article class="about-card">
+      <h2>关于本站</h2>
+      <p>由 Hexo 8 与 Butterfly 5.7 驱动，日常在 Obsidian 里写作并托管于 GitHub Pages，留给自己的长期数字角落。</p>
+    </article>
   </section>
 
   <div class="about-links">
     <a href="/start/">从这里开始读</a>
+    <a href="/projects/">看我的造物</a>
     <a href="/now/">看现在的我</a>
     <a href="/archives/">按时间归档看</a>
   </div>

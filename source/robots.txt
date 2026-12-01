@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /cidian/
+
+Sitemap: https://jiayulee.com/sitemap.xml

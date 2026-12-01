@@ -17,7 +17,7 @@ url: https://jiayulee.com
 permalink: :year/:month/:day/:title/
 permalink_defaults:
 pretty_urls:
-  trailing_index: true # Set to false to remove trailing 'index.html' from permalinks
+  trailing_index: false # Set to false to remove trailing 'index.html' from permalinks
   trailing_html: true # Set to false to remove trailing '.html' from permalinks
 
 # Directory
@@ -30,6 +30,9 @@ code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
   - "cidian/**"
+  - "red-aurora/**"
+  - "music/**"
+  - "atom.xsl"
 
 # Writing
 new_post_name: :title.md # File name of new posts
@@ -126,4 +129,19 @@ search:
 # APlayer 配置
 aplayer:
   enable: true
-  asset_inject: false  
+  asset_inject: false
+
+# RSS / Atom 订阅（hexo-generator-feed）
+feed:
+  enable: true
+  type: atom
+  path: atom.xml
+  limit: 20
+  content: true
+  content_limit: 0
+  order_by: -date
+
+# 站点地图（hexo-generator-sitemap）
+sitemap:
+  path: sitemap.xml
+  rel: false

@@ -13,3 +13,6 @@
 *.avif binary
 *.ico binary
 *.exe binary
+*.data binary
+*.wasm binary
+*.mp3 binary
