@@ -1077,11 +1077,13 @@ inject:
     - <script defer src="/live2d-widget/dist/autoload.js"></script>
     - <link rel="stylesheet" href="/bgm/aplayer/APlayer.min.css">
     - <link rel="stylesheet" href="/bgm/player.css">
+    - <link rel="stylesheet" href="/css/seasonal-particles.css">
     
   bottom:
     - <div id="blog-aplayer" class="no-destroy"></div>
     - <script src="/bgm/aplayer/APlayer.min.js"></script>
     - <script src="/bgm/player.js"></script>
+    - <script defer src="/js/seasonal-particles.js"></script>
 # CDN Settings
 # Don't modify the following settings unless you know how they work
 CDN:
