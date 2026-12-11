@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>零时海吧 · 汐的夜半角落</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="bar-app" data-room="exterior" data-mode="explore" data-guest-tipsy="low">
+    <!-- 2.5D 立体景深视窗 -->
+    <div id="diorama-viewport" class="diorama-viewport">
+      <div id="diorama-stage" class="diorama-stage">
+        <!-- 远景平面：16:9 正视剧场空镜 -->
+        <div class="plane plane-bg" aria-hidden="true">
+          <img id="bg-exterior" class="room-bg is-active" src="assets/bg-exterior.webp" alt="">
+          <img id="bg-counter" class="room-bg" src="assets/bg-counter.webp" alt="">
+          <div class="room-atmosphere"></div>
+        </div>
+
+        <!-- 中景微动光影（门外白海螺闪光 / 吧台灯塔海面微光） -->
+        <div class="plane plane-mid" aria-hidden="true">
+          <div id="prop-exterior-shell" class="mid-prop mid-shell-glint" data-room-only="exterior">
+            <span class="shell-sparkle">🐚</span>
+          </div>
+          <div class="mid-prop mid-chime-sway" data-room-only="exterior"></div>
+          <div id="prop-lighthouse" class="mid-prop mid-lighthouse" data-room-only="counter"></div>
+        </div>
+
+        <!-- 角色纸片立牌平面（位于前景胡桃木吧台之后！） -->
+        <div id="plane-character" class="plane plane-character is-hidden">
+          <div id="xi-standee-wrap" class="standee-wrap" data-mood="welcome">
+            <img id="xi-img-a" class="standee-img is-active" src="assets/xi-standee-welcome.webp" alt="汐">
+            <img id="xi-img-b" class="standee-img" src="assets/xi-standee-playful.webp" alt="汐">
+          </div>
+        </div>
+
+        <!-- 前景吧台平面：雕花木吧台实体遮挡层 + 吧台面交互道具 -->
+        <div id="plane-counter-fg" class="plane plane-counter is-hidden">
+          <!-- 从新吧台图提取的前景木质吧台遮挡层（pointer-events: none 绝不阻挡点击） -->
+          <img class="fg-counter-occluder" src="assets/fg-counter-bar.webp" alt="" aria-hidden="true">
+
+          <!-- 桌面实体交互层（对齐木台面水平线） -->
+          <div class="counter-props-dock">
+            <!-- 1. 角落白瓷方糖碟 -->
+            <button id="prop-sugar-dish" class="counter-prop prop-sugar-dish" type="button" aria-label="白瓷方糖碟">
+              <svg class="sugar-svg" viewBox="0 0 60 36" aria-hidden="true">
+                <ellipse cx="30" cy="28" rx="22" ry="6" fill="rgba(0,0,0,0.45)"/>
+                <ellipse cx="30" cy="25" rx="20" ry="5.5" fill="#e8e1d5" stroke="#b9ad99" stroke-width="1.2"/>
+                <rect x="20" y="13" width="9" height="9" rx="1.5" fill="#fffdf9" stroke="#d5cbb8" stroke-width="1"/>
+                <rect x="30" y="14" width="9" height="9" rx="1.5" fill="#f7f2ea" stroke="#d5cbb8" stroke-width="1"/>
+                <rect x="25" y="7" width="9" height="9" rx="1.5" fill="#ffffff" stroke="#d5cbb8" stroke-width="1"/>
+              </svg>
+            </button>
+
+            <!-- 2. 刚调好的免费实验特调酒杯 -->
+            <button id="prop-welcome-glass" class="counter-prop prop-welcome-glass is-hidden" type="button" aria-label="品尝汐调的酒">
+              <div id="prop-welcome-svg"></div>
+              <span class="prop-float-tag">点此品尝</span>
+            </button>
+
+            <!-- 3. 像素宠物：Claude（棕橘方块 + 悬浮银菱形）& Gemini（紫色像素猫） -->
+            <button id="prop-pixel-pets" class="counter-prop prop-pixel-pets" type="button" aria-label="观察 Claude 与 Gemini">
+              <svg class="pets-svg" viewBox="0 0 96 48" shape-rendering="crispEdges" aria-hidden="true">
+                <!-- Claude：头顶悬浮银灰菱形 + 棕橘像素方块 -->
+                <g class="pet-claude-diamond">
+                  <rect x="20" y="2" width="4" height="4" fill="#d3d9e3"/>
+                  <rect x="16" y="6" width="12" height="4" fill="#9ea8b8"/>
+                  <rect x="20" y="10" width="4" height="4" fill="#778191"/>
+                </g>
+                <g class="pet-claude-body">
+                  <rect x="13" y="21" width="18" height="16" fill="#d9875b"/>
+                  <rect x="13" y="21" width="18" height="4" fill="#eb9f74"/>
+                  <rect x="9" y="30" width="4" height="4" fill="#c7754a"/>
+                  <rect x="31" y="30" width="4" height="4" fill="#c7754a"/>
+                  <rect x="17" y="26" width="3" height="5" fill="#231c18"/>
+                  <rect x="25" y="26" width="3" height="5" fill="#231c18"/>
+                  <rect x="16" y="37" width="3" height="5" fill="#a85c37"/>
+                  <rect x="25" y="37" width="3" height="5" fill="#a85c37"/>
+                </g>
+
+                <!-- Gemini：紫色像素小猫 -->
+                <g class="pet-gemini-body">
+                  <rect x="52" y="17" width="4" height="5" fill="#9a72cc"/>
+                  <rect x="68" y="17" width="4" height="5" fill="#9a72cc"/>
+                  <rect x="52" y="22" width="20" height="15" fill="#a982da"/>
+                  <rect x="52" y="22" width="20" height="4" fill="#be9be8"/>
+                  <rect class="gemini-eye" x="56" y="26" width="3" height="5" fill="#22192e"/>
+                  <rect class="gemini-eye" x="65" y="26" width="3" height="5" fill="#22192e"/>
+                  <rect x="55" y="37" width="3" height="5" fill="#7c57ad"/>
+                  <rect x="66" y="37" width="3" height="5" fill="#7c57ad"/>
+                  <g class="gemini-tail">
+                    <rect x="72" y="31" width="5" height="4" fill="#9a72cc"/>
+                    <rect x="75" y="24" width="4" height="8" fill="#be9be8"/>
+                  </g>
+                </g>
+              </svg>
+            </button>
+
+            <!-- 4. 右侧三只磨砂试饮盅 -->
+            <button id="prop-tasting-set" class="counter-prop prop-tasting-set" type="button" aria-label="开启三杯试饮">
+              <div class="mini-cups-trio">
+                <span class="mini-cup"></span>
+                <span class="mini-cup"></span>
+                <span class="mini-cup"></span>
+              </div>
+              <span class="prop-float-tag">三杯试饮</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 空间调查热点层 -->
+        <div id="plane-hotspots" class="plane plane-hotspots"></div>
+      </div>
+
+      <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+      <div class="tipsy-vignette" aria-hidden="true"></div>
+    </div>
+
+    <!-- 极简角落 HUD -->
+    <header class="corner-hud-top">
+      <div class="hud-left-cluster">
+        <div class="loc-pill">
+          <span class="loc-dot" aria-hidden="true"></span>
+          <span id="loc-name">门外海堤</span>
+          <span id="visit-tag" class="loc-sub"></span>
+        </div>
+        <span id="cam-hint" class="cam-hint">鼠标或 A/D 环视 · 点击亮点调查</span>
+        <span id="piano-pill" class="piano-pill">🎹 月光</span>
+        <span id="inventory-pill" class="inv-pill is-hidden"></span>
+      </div>
+
+      <div class="hud-right-cluster">
+        <button id="btn-audio" class="icon-pill" type="button" aria-pressed="false">🔊 声景</button>
+        <button id="btn-reset-cam" class="icon-pill" type="button" title="回到门外海堤">↺ 门外</button>
+        <a class="icon-pill back-home-link" href="/">← 栖息地</a>
+      </div>
+    </header>
+
+    <!-- 探索模式左下角工具条 -->
+    <div id="hud-explore-bottom" class="hud-explore-bottom">
+      <button id="btn-scan" class="dr-scan-btn" type="button">
+        <span class="scan-diamond">◆</span>
+        <span>Tab 集中扫描</span>
+      </button>
+      <button id="btn-room-back" class="icon-pill is-hidden" type="button">← 退回门外海堤</button>
+    </div>
+
+    <!-- 弹丸论破式：临时下栏字幕条（默认完全隐藏，点完即消） -->
+    <div id="vn-layer" class="vn-layer is-hidden">
+      <div id="vn-choices" class="vn-choices is-hidden"></div>
+      <div id="vn-strip" class="vn-strip" role="button" tabindex="0" aria-label="点击继续或关闭对话">
+        <div class="vn-strip-accent"></div>
+        <div class="vn-strip-body">
+          <div class="vn-strip-head">
+            <span id="vn-speaker" class="vn-speaker">调查</span>
+            <span id="vn-step-hint" class="vn-step-hint">点击关闭 · 回到自由探索 ▼</span>
+          </div>
+          <p id="vn-text" class="vn-text"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 无框桌面博弈 HUD -->
+    <div id="duel-hud" class="duel-hud is-hidden">
+      <div class="duel-top-overlay">
+        <div class="duel-left-stack">
+          <div class="duel-meter-corner">
+            <div class="meter-row">
+              <span>你的微醺</span>
+              <strong id="guest-tipsy-val">0 / 100°</strong>
+            </div>
+            <div class="meter-track">
+              <div id="guest-tipsy-bar" class="meter-fill is-guest"></div>
+              <span class="meter-tick" style="left:30%"></span>
+              <span class="meter-tick" style="left:60%"></span>
+            </div>
+          </div>
+
+          <div class="duel-center-strip">
+            <div class="duel-meta-line">
+              <span id="duel-round-badge" class="round-chip">第 1 轮</span>
+              <span id="duel-serious-badge" class="serious-chip is-hidden">★ 认真推演</span>
+              <span id="duel-buff-badge" class="buff-chip is-hidden"></span>
+              <span id="duel-shells-badge" class="shells-chip">🐚 × 2</span>
+              <button id="btn-leave-table" class="tiny-exit-btn" type="button">离开牌桌</button>
+            </div>
+            <div id="menu-chips" class="menu-chips"></div>
+            <div id="preview-controls" class="preview-btns">
+              <button id="btn-reroll-menu" class="dr-mini-btn" type="button">🐚 换一轮酒单</button>
+              <button id="btn-lock-shuffle" class="dr-mini-btn is-accent" type="button">盖盅洗杯</button>
+            </div>
+          </div>
+        </div>
+
+        <div aria-hidden="true"></div>
+
+        <div class="duel-right-stack">
+          <div class="duel-meter-corner">
+            <div class="meter-row">
+              <span>汐的微醺</span>
+              <strong id="xi-tipsy-val">0 / 100°</strong>
+            </div>
+            <div class="meter-track">
+              <div id="xi-tipsy-bar" class="meter-fill is-xi"></div>
+              <span class="meter-tick" style="left:35%"></span>
+              <span class="meter-tick" style="left:75%"></span>
+            </div>
+          </div>
+
+          <div id="duel-bubble" class="duel-bubble">
+            <span id="duel-bubble-tag" class="bubble-speaker">汐</span>
+            <p id="duel-bubble-text" class="bubble-text"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="duel-tabletop" class="duel-tabletop">
+        <div id="table-prompt" class="table-prompt"></div>
+        <div id="cups-row" class="cups-row"></div>
+        <div id="round-next-row" class="round-next-row is-hidden">
+          <button id="btn-next-round" class="dr-mini-btn is-accent" type="button">继续下一轮 ▶</button>
+        </div>
+      </div>
+
+      <div class="duel-fan-dock">
+        <button id="btn-cancel-target" class="dr-mini-btn is-hidden" type="button" style="margin-bottom:6px;">取消选牌</button>
+        <div id="hand-grid" class="hand-fan"></div>
+      </div>
+    </div>
+
+    <!-- 弹丸论破式斜切眼部特写横条（Cut-In） -->
+    <div id="dr-cutin" class="dr-cutin is-hidden" aria-hidden="true">
+      <div class="cutin-band">
+        <img class="cutin-eyes-img" src="assets/xi-cutin-eyes.webp" alt="">
+        <div class="cutin-speedlines"></div>
+        <div class="cutin-caption">
+          <span class="cutin-kicker">READ · 直觉捕捉</span>
+          <p id="cutin-quote" class="cutin-quote"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结局密钥签浮层 -->
+    <div id="ending-overlay" class="ending-overlay is-hidden">
+      <div id="ending-card" class="ending-card">
+        <span id="ending-tag" class="round-chip">胜负已分</span>
+        <h2 id="ending-title" class="ending-title"></h2>
+        <p id="ending-dialogue" class="ending-dialogue"></p>
+
+        <div id="coaster-preview" class="coaster-preview is-hidden">
+          <div class="coaster-head">
+            <span id="coaster-head-title">零时海吧 · 通行密钥签</span>
+            <span id="coaster-date"></span>
+          </div>
+          <p id="coaster-quote" class="coaster-quote"></p>
+          <div id="coaster-meta" class="coaster-meta"></div>
+        </div>
+
+        <div class="ending-actions">
+          <button id="btn-download-coaster" class="dr-mini-btn is-accent is-hidden" type="button">保存密钥酒签 PNG</button>
+          <button id="btn-play-again" class="dr-mini-btn" type="button">再来一局</button>
+          <button id="btn-back-to-bar" class="dr-mini-btn" type="button">起身回吧台（试开内门）</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 调查准星 -->
+    <div id="dr-reticle" class="dr-reticle is-hidden" aria-hidden="true">
+      <span class="reticle-ring"></span>
+      <span class="reticle-core"></span>
+    </div>
+  </div>
+
+  <script src="js/story-data.js"></script>
+  <script src="js/duel-engine.js"></script>
+  <script src="js/fx-audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
