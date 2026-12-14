@@ -11,7 +11,25 @@
   <rights>All rights reserved 2026, chenyu</rights>
   <subtitle>面朝大海 栖息之地</subtitle>
   <title>jiayu</title>
-  <updated>2026-11-20T10:25:44.791Z</updated>
+  <updated>2026-12-14T10:31:15.396Z</updated>
+  <entry>
+    <author>
+      <name>chenyu</name>
+    </author>
+    <category term="游戏" scheme="https://jiayulee.com/categories/%E6%B8%B8%E6%88%8F/"/>
+    <category term="游戏" scheme="https://jiayulee.com/tags/%E6%B8%B8%E6%88%8F/"/>
+    <category term="零时海吧" scheme="https://jiayulee.com/tags/%E9%9B%B6%E6%97%B6%E6%B5%B7%E5%90%A7/"/>
+    <category term="博弈" scheme="https://jiayulee.com/tags/%E5%8D%9A%E5%BC%88/"/>
+    <content>
+      <![CDATA[<p>借着网站角落里一块听得到海潮声的空地，开了这间深夜小酒馆——《零时海吧》。</p><p>店里住着主理人汐，以及吧台边两只爱凑热闹的像素小家伙 Claude 和 Gemini。可以随便转转、听听和《夜潮》联动的真钢琴曲，也可以坐下来和汐玩一局融合了言弹反驳、三门问题与暗扣对撞的心理博弈「三杯试饮」。</p><div class="mb-player" style="margin:22px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(232,169,91,0.28);background:#060a14;box-shadow:0 14px 36px rgba(0,0,0,0.22);">  <div class="mb-stage" style="position:relative;width:100%;aspect-ratio:16/10;background:#060a14;">    <div class="mb-cover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:linear-gradient(180deg,rgba(6,10,20,0.42),rgba(6,10,20,0.86)),url('/midnight-bar/assets/bg-exterior.webp') center/cover no-repeat;z-index:2;">      <p style="margin:0 0 6px;font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:0.3em;text-indent:0.3em;color:#f5efe6;">零时海吧</p>      <p style="margin:0 0 22px;font-size:13px;letter-spacing:0.18em;color:rgba(245,239,230,0.78);">汐的夜半角落 · 2.5D 心理博弈小酒馆</p>      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">        <button type="button" style="appearance:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:13px;line-height:1.4;cursor:pointer;border:1px solid rgba(232,169,91,0.72);background:rgba(232,169,91,0.26);color:#fff6e5;" onclick="var r=this.closest('.mb-player'),h=r.querySelector('.mb-frame-host');if(!h.querySelector('iframe')){var f=document.createElement('iframe');f.src='/midnight-bar/?embed=1';f.allow='fullscreen; autoplay';f.allowFullscreen=true;f.style.cssText='width:100%;height:100%;border:0;display:block;';h.appendChild(f);}r.querySelector('.mb-cover').style.display='none';r.querySelector('.mb-bar').style.display='flex';">在这里直接推门试玩</button>        <a href="/midnight-bar/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:13px;line-height:1.4;text-decoration:none;border:1px solid rgba(255,255,255,0.24);background:rgba(255,255,255,0.08);color:#f5efe6;">全屏独立页进入 ↗</a>      </div>    </div>    <div class="mb-frame-host" style="position:absolute;inset:0;z-index:1;"></div>  </div>  <div class="mb-bar" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#0b101d;border-top:1px solid rgba(255,232,198,0.12);font-size:12px;color:rgba(245,239,230,0.76);">    <span>零时海吧 · 网页试玩</span>    <div style="display:flex;align-items:center;gap:8px;">      <button type="button" style="appearance:none;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f5efe6;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;cursor:pointer;" onclick="var f=this.closest('.mb-player').querySelector('iframe');if(f&&f.requestFullscreen){f.requestFullscreen();}">全屏</button>      <a href="/midnight-bar/" target="_blank" rel="noopener" style="border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f5efe6;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;text-decoration:none;">新标签打开 ↗</a>      <button type="button" style="appearance:none;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#f5efe6;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;cursor:pointer;" onclick="var r=this.closest('.mb-player'),h=r.querySelector('.mb-frame-host');h.innerHTML='';r.querySelector('.mb-bar').style.display='none';r.querySelector('.mb-cover').style.display='flex';">收起</button>    </div>  </div></div><h3 id="游玩提示"><a href="#游玩提示" class="headerlink" title="游玩提示"></a>游玩提示</h3><ul><li><code>W A S D</code> &#x2F; 方向键（手机端左下角摇杆）：2.5D 景深推拉漫步，推到边缘或点两侧箭头可切换「侧厅卡座」「主吧台」「钢琴海窗」</li><li><code>Tab</code>：弹丸风集中扫描当前区域所有可调查物件</li><li><strong>三杯试饮博弈</strong>：留意汐的证言弱点可随时发射<strong>言弹反驳</strong>；关键时刻还会触发<strong>敌意三门抉择</strong>与<strong>暗扣对撞</strong>；去钢琴架翻出压在最底下的黑边曲谱，可以开启<strong>完全体·汐</strong>高压局</li></ul><blockquote><p>建议开启网页声音（点击任意位置后自动加载《夜潮》真钢琴采样），电脑端全屏体验最佳，手机竖屏也已适配。</p></blockquote>]]>
+    </content>
+    <id>https://jiayulee.com/2026/12/14/%E9%9B%B6%E6%97%B6%E6%B5%B7%E5%90%A7/</id>
+    <link href="https://jiayulee.com/2026/12/14/%E9%9B%B6%E6%97%B6%E6%B5%B7%E5%90%A7/"/>
+    <published>2026-12-14T10:30:00.000Z</published>
+    <summary>藏在博客深夜角落里的 2.5D 小酒馆：推开胡桃木门听一曲《夜潮》真钢琴，撸撸像素双宠，再和店主汐来一局心理博弈「三杯试饮」。</summary>
+    <title>零时海吧</title>
+    <updated>2026-12-14T10:31:15.396Z</updated>
+  </entry>
   <entry>
     <author>
       <name>chenyu</name>
@@ -347,22 +365,5 @@
     <summary>闲来无事便出去走走 本来打算去趟公园找一处可以骑行的路线 奈何地势等各方面因素暂且并没有找到，索性就去观音山看看 很难想象学校后面居然有个大水库，我也是去了才知道。 在地形上他是一刀切下来相…</summary>
     <title>游玩</title>
     <updated>2026-04-26T14:30:03.056Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>chenyu</name>
-    </author>
-    <category term="生活" scheme="https://jiayulee.com/categories/%E7%94%9F%E6%B4%BB/"/>
-    <category term="生活" scheme="https://jiayulee.com/tags/%E7%94%9F%E6%B4%BB/"/>
-    <category term="校园" scheme="https://jiayulee.com/tags/%E6%A0%A1%E5%9B%AD/"/>
-    <content>
-      <![CDATA[<p>淹死的都是会游泳的人，不会游的根本不去海边<br>昔有关羽大意失荆州，今有我大意失跳绳<br>我记得考驾照时候，我一个不确定甚至模拟只有一次过的学生，在正式考核中做到一次过<br>反观跟我们同行的10年老司机，却倒在了科目三</p><p>这是非常奇怪的现象，好像大部分人并不是在不擅长领域死亡，反倒是擅长甚至自信的领域栽跟头<br>就如今天拳击考试，我从去年就选了这门课，而且甚至都无一例外统统通过，反倒是这次意外失误</p><p>归其因，或许是练得少，导致失误一次断了绳。<br>说到底还是缺乏敬畏心，我以为我有着两个学期经验直接高估自己身体，在我看来随便过的东西身体居然掉了链子，这就好比知识，最高境界一定是条件反射或者说不假思索。一切需要思考一定是停留在印象这个阶段。如果是理工科，一定条件下印象足以解决问题，但是对于一些科目比如英语，拳击那么印象就远远不够。而把印象变成条件反射又需要大量实践练习。</p>]]>
-    </content>
-    <id>https://jiayulee.com/2025/12/05/%E6%95%AC%E7%95%8F%E5%BF%83/</id>
-    <link href="https://jiayulee.com/2025/12/05/%E6%95%AC%E7%95%8F%E5%BF%83/"/>
-    <published>2025-12-05T06:56:42.000Z</published>
-    <summary>淹死的都是会游泳的人，不会游的根本不去海边 昔有关羽大意失荆州，今有我大意失跳绳 我记得考驾照时候，我一个不确定甚至模拟只有一次过的学生，在正式考核中做到一次过 反观跟我们同行的10年老司机…</summary>
-    <title>敬畏心</title>
-    <updated>2026-04-12T10:01:32.471Z</updated>
   </entry>
 </feed>

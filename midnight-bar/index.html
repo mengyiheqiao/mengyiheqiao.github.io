@@ -9,114 +9,114 @@
 </head>
 <body>
   <div id="app" class="bar-app" data-room="exterior" data-mode="explore" data-guest-tipsy="low">
-    <!-- 2.5D 立体景深视窗 -->
+    <!-- 正统《弹丸论破》2.5D 分层立体纸箱剧场（锁定 16:9 过扫描，绝无黑边） -->
     <div id="diorama-viewport" class="diorama-viewport">
       <div id="diorama-stage" class="diorama-stage">
-        <!-- 远景平面：16:9 正视剧场空镜 -->
-        <div class="plane plane-bg" aria-hidden="true">
-          <img id="bg-exterior" class="room-bg is-active" src="assets/bg-exterior.webp" alt="">
-          <img id="bg-counter" class="room-bg" src="assets/bg-counter.webp" alt="">
-          <div class="room-atmosphere"></div>
-        </div>
-
-        <!-- 中景微动光影（门外白海螺闪光 / 吧台灯塔海面微光） -->
-        <div class="plane plane-mid" aria-hidden="true">
-          <div id="prop-exterior-shell" class="mid-prop mid-shell-glint" data-room-only="exterior">
-            <span class="shell-sparkle">🐚</span>
+        <div class="stage-canvas">
+          <!-- Layer 0: 远景 2K 剧场原画（4 机位无缝切换） -->
+          <div class="plane plane-bg" aria-hidden="true">
+            <img id="bg-exterior" class="room-bg is-active" src="assets/bg-exterior.webp" alt="">
+            <img id="bg-lounge" class="room-bg" src="assets/bg-bar-angle.webp" alt="">
+            <img id="bg-counter" class="room-bg" src="assets/bg-counter.webp" alt="">
+            <img id="bg-piano" class="room-bg" src="assets/bg-piano.webp" alt="">
+            <div class="room-atmosphere"></div>
           </div>
-          <div class="mid-prop mid-chime-sway" data-room-only="exterior"></div>
-          <div id="prop-lighthouse" class="mid-prop mid-lighthouse" data-room-only="counter"></div>
-        </div>
 
-        <!-- 角色纸片立牌平面（位于前景胡桃木吧台之后！） -->
-        <div id="plane-character" class="plane plane-character is-hidden">
-          <div id="xi-standee-wrap" class="standee-wrap" data-mood="welcome">
-            <img id="xi-img-a" class="standee-img is-active" src="assets/xi-standee-welcome.webp" alt="汐">
-            <img id="xi-img-b" class="standee-img" src="assets/xi-standee-playful.webp" alt="汐">
+          <!-- Layer 1: 中景微动光影（海螺微光 / 风铃摇曳暖晕 / 海窗灯塔扫光） -->
+          <div class="plane plane-mid" aria-hidden="true">
+            <div id="prop-exterior-shell" class="mid-prop mid-shell-glint" data-room-only="exterior">
+              <span class="shell-sparkle">🐚</span>
+            </div>
+            <div class="mid-prop mid-chime-sway" data-room-only="exterior"></div>
+            <div class="mid-prop mid-candle-glow" data-room-only="lounge"></div>
+            <div class="mid-prop mid-lighthouse" data-room-only="piano"></div>
           </div>
-        </div>
 
-        <!-- 前景吧台平面：雕花木吧台实体遮挡层 + 吧台面交互道具 -->
-        <div id="plane-counter-fg" class="plane plane-counter is-hidden">
-          <!-- 从新吧台图提取的前景木质吧台遮挡层（pointer-events: none 绝不阻挡点击） -->
-          <img class="fg-counter-occluder" src="assets/fg-counter-bar.webp" alt="" aria-hidden="true">
-
-          <!-- 桌面实体交互层（对齐木台面水平线） -->
-          <div class="counter-props-dock">
-            <!-- 1. 角落白瓷方糖碟 -->
-            <button id="prop-sugar-dish" class="counter-prop prop-sugar-dish" type="button" aria-label="白瓷方糖碟">
-              <svg class="sugar-svg" viewBox="0 0 60 36" aria-hidden="true">
-                <ellipse cx="30" cy="28" rx="22" ry="6" fill="rgba(0,0,0,0.45)"/>
-                <ellipse cx="30" cy="25" rx="20" ry="5.5" fill="#e8e1d5" stroke="#b9ad99" stroke-width="1.2"/>
-                <rect x="20" y="13" width="9" height="9" rx="1.5" fill="#fffdf9" stroke="#d5cbb8" stroke-width="1"/>
-                <rect x="30" y="14" width="9" height="9" rx="1.5" fill="#f7f2ea" stroke="#d5cbb8" stroke-width="1"/>
-                <rect x="25" y="7" width="9" height="9" rx="1.5" fill="#ffffff" stroke="#d5cbb8" stroke-width="1"/>
-              </svg>
-            </button>
-
-            <!-- 2. 刚调好的免费实验特调酒杯 -->
-            <button id="prop-welcome-glass" class="counter-prop prop-welcome-glass is-hidden" type="button" aria-label="品尝汐调的酒">
-              <div id="prop-welcome-svg"></div>
-              <span class="prop-float-tag">点此品尝</span>
-            </button>
-
-            <!-- 3. 像素宠物：Claude（棕橘方块 + 悬浮银菱形）& Gemini（紫色像素猫） -->
-            <button id="prop-pixel-pets" class="counter-prop prop-pixel-pets" type="button" aria-label="观察 Claude 与 Gemini">
-              <svg class="pets-svg" viewBox="0 0 96 48" shape-rendering="crispEdges" aria-hidden="true">
-                <!-- Claude：头顶悬浮银灰菱形 + 棕橘像素方块 -->
-                <g class="pet-claude-diamond">
-                  <rect x="20" y="2" width="4" height="4" fill="#d3d9e3"/>
-                  <rect x="16" y="6" width="12" height="4" fill="#9ea8b8"/>
-                  <rect x="20" y="10" width="4" height="4" fill="#778191"/>
-                </g>
-                <g class="pet-claude-body">
-                  <rect x="13" y="21" width="18" height="16" fill="#d9875b"/>
-                  <rect x="13" y="21" width="18" height="4" fill="#eb9f74"/>
-                  <rect x="9" y="30" width="4" height="4" fill="#c7754a"/>
-                  <rect x="31" y="30" width="4" height="4" fill="#c7754a"/>
-                  <rect x="17" y="26" width="3" height="5" fill="#231c18"/>
-                  <rect x="25" y="26" width="3" height="5" fill="#231c18"/>
-                  <rect x="16" y="37" width="3" height="5" fill="#a85c37"/>
-                  <rect x="25" y="37" width="3" height="5" fill="#a85c37"/>
-                </g>
-
-                <!-- Gemini：紫色像素小猫 -->
-                <g class="pet-gemini-body">
-                  <rect x="52" y="17" width="4" height="5" fill="#9a72cc"/>
-                  <rect x="68" y="17" width="4" height="5" fill="#9a72cc"/>
-                  <rect x="52" y="22" width="20" height="15" fill="#a982da"/>
-                  <rect x="52" y="22" width="20" height="4" fill="#be9be8"/>
-                  <rect class="gemini-eye" x="56" y="26" width="3" height="5" fill="#22192e"/>
-                  <rect class="gemini-eye" x="65" y="26" width="3" height="5" fill="#22192e"/>
-                  <rect x="55" y="37" width="3" height="5" fill="#7c57ad"/>
-                  <rect x="66" y="37" width="3" height="5" fill="#7c57ad"/>
-                  <g class="gemini-tail">
-                    <rect x="72" y="31" width="5" height="4" fill="#9a72cc"/>
-                    <rect x="75" y="24" width="4" height="8" fill="#be9be8"/>
-                  </g>
-                </g>
-              </svg>
-            </button>
-
-            <!-- 4. 右侧三只磨砂试饮盅 -->
-            <button id="prop-tasting-set" class="counter-prop prop-tasting-set" type="button" aria-label="开启三杯试饮">
-              <div class="mini-cups-trio">
-                <span class="mini-cup"></span>
-                <span class="mini-cup"></span>
-                <span class="mini-cup"></span>
-              </div>
-              <span class="prop-float-tag">三杯试饮</span>
+          <!-- Layer 2: 汐 2.5D 纸板立牌层（真立于真实胡桃木吧台后方！直接点击，无胸前热点） -->
+          <div id="plane-character" class="plane plane-character is-hidden">
+            <button id="xi-standee-wrap" class="standee-wrap" type="button" data-mood="welcome" aria-label="与店主汐对话">
+              <img id="xi-img-a" class="standee-img is-active" src="assets/xi-standee-welcome.webp" alt="汐">
+              <img id="xi-img-b" class="standee-img" src="assets/xi-standee-playful.webp" alt="汐">
+              <span class="xi-hover-tag">
+                <span class="hs-badge">对话</span>
+                <span class="hs-text">店主 · 汐</span>
+              </span>
             </button>
           </div>
-        </div>
 
-        <!-- 空间调查热点层 -->
-        <div id="plane-hotspots" class="plane plane-hotspots"></div>
+          <!-- Layer 3: 真实手绘雕花胡桃木前景吧台遮挡层 + 桌面实体交互道具 -->
+          <div id="plane-counter-fg" class="plane plane-counter is-hidden">
+            <img class="fg-counter-occluder" src="assets/fg-counter-bar.webp" alt="" aria-hidden="true">
+
+            <div class="counter-props-dock">
+              <!-- 1. 左侧白瓷方糖碟 -->
+              <button id="prop-sugar-dish" class="counter-prop prop-sugar-dish" type="button" aria-label="白瓷方糖碟">
+                <svg class="sugar-svg" viewBox="0 0 60 36" aria-hidden="true">
+                  <ellipse cx="30" cy="28" rx="22" ry="6" fill="rgba(0,0,0,0.45)"/>
+                  <ellipse cx="30" cy="25" rx="20" ry="5.5" fill="#e8e1d5" stroke="#b9ad99" stroke-width="1.2"/>
+                  <rect x="20" y="13" width="9" height="9" rx="1.5" fill="#fffdf9" stroke="#d5cbb8" stroke-width="1"/>
+                  <rect x="30" y="14" width="9" height="9" rx="1.5" fill="#f7f2ea" stroke="#d5cbb8" stroke-width="1"/>
+                  <rect x="25" y="7" width="9" height="9" rx="1.5" fill="#ffffff" stroke="#d5cbb8" stroke-width="1"/>
+                </svg>
+                <span class="prop-float-tag">方糖碟</span>
+              </button>
+
+              <!-- 2. 情绪实验特调酒杯（调酒后出现） -->
+              <button id="prop-welcome-glass" class="counter-prop prop-welcome-glass is-hidden" type="button" aria-label="品尝汐调的酒">
+                <div id="prop-welcome-svg"></div>
+                <span class="prop-float-tag">点此品尝</span>
+              </button>
+
+              <!-- 2.5 打败汐后滑露在吧台边缘的雕花银钥匙（玩家自己拿！） -->
+              <button id="prop-silver-key" class="counter-prop prop-silver-key is-hidden" type="button" aria-label="吧台边的雕花银钥匙">
+                <svg class="silver-key-svg" viewBox="0 0 64 40" aria-hidden="true">
+                  <ellipse cx="32" cy="31" rx="22" ry="5" fill="rgba(0,0,0,0.48)"/>
+                  <circle cx="17" cy="19" r="9" fill="none" stroke="#e4ecf8" stroke-width="3.2"/>
+                  <circle cx="17" cy="19" r="3.5" fill="none" stroke="#9db2d1" stroke-width="1.6"/>
+                  <path d="M26 19 L54 19 M44 19 L44 26 M50 19 L50 25" stroke="#e4ecf8" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="20" cy="12" r="2.2" fill="#ffffff" class="key-glint"/>
+                </svg>
+                <span class="prop-float-tag">🗝️ 雕花银钥匙</span>
+              </button>
+
+              <!-- 3. 会动的吉祥物双宠实时画布（Claude & Gemini 坐在真实胡桃木吧台上！） -->
+              <button id="prop-pixel-pets" class="counter-prop prop-pixel-pets" type="button" aria-label="抚摸 Claude 与 Gemini">
+                <canvas id="counter-mascot-canvas" class="counter-mascot-canvas" width="320" height="180"></canvas>
+                <span class="prop-float-tag">撸双宠</span>
+              </button>
+
+              <!-- 4. 右侧三只手绘黑瓷试饮盅 -->
+              <button id="prop-tasting-set" class="counter-prop prop-tasting-set" type="button" aria-label="开启三杯试饮">
+                <div class="trio-painted-cups">
+                  <img src="assets/duel-cup.webp" alt="" class="mini-painted-cup">
+                  <img src="assets/duel-cup.webp" alt="" class="mini-painted-cup is-mid">
+                  <img src="assets/duel-cup.webp" alt="" class="mini-painted-cup">
+                </div>
+                <span class="prop-float-tag">三杯试饮</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Layer 4: 16:9 精准锁定空间调查热点层 -->
+          <div id="plane-hotspots" class="plane plane-hotspots"></div>
+        </div>
       </div>
 
+      <!-- 空气微尘与微醺暗角 -->
       <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
       <div class="tipsy-vignette" aria-hidden="true"></div>
+      <div id="room-fade-veil" class="room-fade-veil" aria-hidden="true"></div>
     </div>
+
+    <!-- 弹丸风左右机位漫步切换箭头（室内随时左右切换房间角落） -->
+    <button id="nav-edge-left" class="edge-nav-btn is-left is-hidden" type="button">
+      <span class="edge-arrow">◀</span>
+      <span id="nav-edge-left-text" class="edge-label">侧厅与内门</span>
+    </button>
+    <button id="nav-edge-right" class="edge-nav-btn is-right is-hidden" type="button">
+      <span id="nav-edge-right-text" class="edge-label">钢琴与海窗</span>
+      <span class="edge-arrow">▶</span>
+    </button>
 
     <!-- 极简角落 HUD -->
     <header class="corner-hud-top">
@@ -126,28 +126,43 @@
           <span id="loc-name">门外海堤</span>
           <span id="visit-tag" class="loc-sub"></span>
         </div>
-        <span id="cam-hint" class="cam-hint">鼠标或 A/D 环视 · 点击亮点调查</span>
-        <span id="piano-pill" class="piano-pill">🎹 月光</span>
+        <span id="objective-pill" class="objective-pill">🚪 推开胡桃木门进入零时海吧</span>
+        <button id="piano-pill" class="piano-pill" type="button" title="前往/切换钢琴曲谱">🎹 月光</button>
         <span id="inventory-pill" class="inv-pill is-hidden"></span>
       </div>
 
       <div class="hud-right-cluster">
+        <!-- 室内三机位小地图快切条 -->
+        <nav id="room-minimap" class="room-minimap is-hidden" aria-label="酒馆区域切换">
+          <button class="mini-room-btn" data-goto="lounge" type="button">侧厅卡座</button>
+          <button class="mini-room-btn is-current" data-goto="counter" type="button">主吧台</button>
+          <button class="mini-room-btn" data-goto="piano" type="button">钢琴海窗</button>
+        </nav>
         <button id="btn-audio" class="icon-pill" type="button" aria-pressed="false">🔊 声景</button>
-        <button id="btn-reset-cam" class="icon-pill" type="button" title="回到门外海堤">↺ 门外</button>
+        <button id="btn-reset-progress" class="icon-pill" type="button" title="重置本次造访进度">↺ 重置</button>
         <a class="icon-pill back-home-link" href="/">← 栖息地</a>
       </div>
     </header>
 
-    <!-- 探索模式左下角工具条 -->
+    <!-- 探索模式底部工具条 & 移动端虚拟摇杆 -->
     <div id="hud-explore-bottom" class="hud-explore-bottom">
-      <button id="btn-scan" class="dr-scan-btn" type="button">
-        <span class="scan-diamond">◆</span>
-        <span>Tab 集中扫描</span>
-      </button>
-      <button id="btn-room-back" class="icon-pill is-hidden" type="button">← 退回门外海堤</button>
+      <div id="mobile-joystick" class="mobile-joystick" aria-label="视角漫步摇杆">
+        <div class="joy-base">
+          <div id="joy-knob" class="joy-knob"></div>
+        </div>
+      </div>
+
+      <div class="explore-actions-row">
+        <button id="btn-scan" class="dr-scan-btn" type="button">
+          <span class="scan-diamond">◆</span>
+          <span>Tab 集中扫描</span>
+        </button>
+        <button id="btn-room-back" class="icon-pill is-hidden" type="button">← 退回门外海堤</button>
+        <span class="walk-hint">WASD 景深漫步 · 边缘/箭头切角落 · 点击调查</span>
+      </div>
     </div>
 
-    <!-- 弹丸论破式：临时下栏字幕条（默认完全隐藏，点完即消） -->
+    <!-- 弹丸论破式：临时下栏字幕条 -->
     <div id="vn-layer" class="vn-layer is-hidden">
       <div id="vn-choices" class="vn-choices is-hidden"></div>
       <div id="vn-strip" class="vn-strip" role="button" tabindex="0" aria-label="点击继续或关闭对话">
@@ -155,7 +170,7 @@
         <div class="vn-strip-body">
           <div class="vn-strip-head">
             <span id="vn-speaker" class="vn-speaker">调查</span>
-            <span id="vn-step-hint" class="vn-step-hint">点击关闭 · 回到自由探索 ▼</span>
+            <span id="vn-step-hint" class="vn-step-hint">点击继续 ▼</span>
           </div>
           <p id="vn-text" class="vn-text"></p>
         </div>
@@ -194,7 +209,27 @@
           </div>
         </div>
 
-        <div aria-hidden="true"></div>
+        <div class="duel-mid-column">
+          <!-- 完全体·汐 8 秒高压心跳读秒条 -->
+          <div id="duel-timer-wrap" class="duel-timer-wrap is-hidden">
+            <div class="timer-head">
+              <span class="timer-kicker">SERIOUS · 高压读秒</span>
+              <strong id="duel-timer-val">8.0s</strong>
+            </div>
+            <div class="timer-track"><div id="duel-timer-fill" class="timer-fill"></div></div>
+          </div>
+
+          <!-- 弹丸「无休止讨论」动态弱点言弹反驳条 -->
+          <div id="debate-bar" class="debate-bar is-hidden">
+            <span id="debate-lead" class="debate-noise"></span>
+            <button id="btn-shoot-weakpoint" class="debate-weak-btn" type="button">
+              <span class="weak-icon">⚡</span>
+              <span id="debate-weak-text"></span>
+              <span class="weak-shoot-tag">言弹拆穿</span>
+            </button>
+            <span id="debate-tail" class="debate-noise"></span>
+          </div>
+        </div>
 
         <div class="duel-right-stack">
           <div class="duel-meter-corner">
@@ -207,6 +242,11 @@
               <span class="meter-tick" style="left:35%"></span>
               <span class="meter-tick" style="left:75%"></span>
             </div>
+          </div>
+
+          <div id="xi-hand-panel" class="xi-hand-panel">
+            <span class="xi-hand-label">汐的手牌</span>
+            <div id="xi-hand-cards" class="xi-hand-cards"></div>
           </div>
 
           <div id="duel-bubble" class="duel-bubble">
@@ -224,20 +264,111 @@
         </div>
       </div>
 
+      <button id="duel-mascot-dock" class="duel-mascot-dock" type="button" title="戳戳 Claude & Gemini 应援">
+        <canvas id="duel-mascot-canvas" width="160" height="90"></canvas>
+      </button>
+
       <div class="duel-fan-dock">
         <button id="btn-cancel-target" class="dr-mini-btn is-hidden" type="button" style="margin-bottom:6px;">取消选牌</button>
         <div id="hand-grid" class="hand-fan"></div>
       </div>
+
+      <!-- 机制 ②：敌意三门问题（Monty Hall Gambit）极限抉择浮层 -->
+      <div id="monty-overlay" class="tactic-overlay is-hidden">
+        <div class="tactic-card is-monty">
+          <div class="tactic-head">
+            <span class="tactic-kicker">MONTY HALL · 敌意三门拦截</span>
+            <strong id="monty-timer-val" class="tactic-timer">6.0s</strong>
+          </div>
+          <p id="monty-desc" class="tactic-desc"></p>
+          <p id="monty-pattern" class="tactic-pattern is-hidden"></p>
+          <div id="monty-revealed-box" class="monty-revealed-box"></div>
+          <div class="tactic-actions">
+            <button id="btn-monty-stay" class="dr-tactic-btn" type="button"></button>
+            <button id="btn-monty-switch" class="dr-tactic-btn is-danger" type="button"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 机制 ③：囚徒困境 × 胆小鬼博弈「暗扣对撞」浮层 -->
+      <div id="clash-overlay" class="tactic-overlay is-hidden">
+        <div class="tactic-card is-clash">
+          <div class="tactic-head">
+            <span class="tactic-kicker">PRISONER'S DILEMMA × CHICKEN · 暗扣对撞</span>
+            <span id="clash-shells-badge" class="shells-chip">🐚 × 2</span>
+          </div>
+          <p class="tactic-desc">揭杯前双方同时暗扣一张立场牌，同步翻开——你求稳，还是逼她硬拼？</p>
+          <p id="clash-pattern" class="tactic-pattern is-hidden"></p>
+          <div class="clash-matrix">
+            <div><span>稳 × 稳</span><strong>各自原倍</strong></div>
+            <div><span>逼 × 稳</span><strong class="is-good">汐度数 ×1.8</strong></div>
+            <div><span>稳 × 逼</span><strong class="is-bad">你度数 ×1.8</strong></div>
+            <div><span>逼 × 逼</span><strong class="is-crash">对撞双 ×2.0</strong></div>
+          </div>
+          <p id="clash-peek-note" class="clash-peek-note is-hidden"></p>
+          <div class="tactic-actions">
+            <button id="btn-clash-steady" class="dr-tactic-btn" type="button">🛡️ 稳饮（收手原倍）</button>
+            <button id="btn-clash-push" class="dr-tactic-btn is-danger" type="button">🔥 逼酒（硬拼 ×1.8 / 对撞 ×2）</button>
+          </div>
+          <div class="clash-sub-row">
+            <button id="btn-clash-peek" class="dr-mini-btn" type="button">🐚 花 1 枚海螺观察汐的小动作</button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- 弹丸论破式斜切眼部特写横条（Cut-In） -->
+    <!-- 弹丸全屏斜切「论破 BREAK / 反驳弹回 / 胆小鬼对撞」强冲击演出 -->
+    <div id="dr-break-splash" class="dr-break-splash is-hidden" aria-hidden="true">
+      <div class="break-slash-bg"></div>
+      <div class="break-text-group">
+        <span id="break-sub" class="break-sub">NO, THAT'S WRONG!</span>
+        <strong id="break-main" class="break-main">论破 · BREAK!</strong>
+      </div>
+    </div>
+
+    <!-- 不透明深色弹丸斜切高清眼部特写横条 -->
     <div id="dr-cutin" class="dr-cutin is-hidden" aria-hidden="true">
       <div class="cutin-band">
-        <img class="cutin-eyes-img" src="assets/xi-cutin-eyes.webp" alt="">
+        <div class="cutin-solid-backdrop"></div>
+        <img id="cutin-eyes-img" class="cutin-eyes-img" src="assets/xi-cutin-serious.webp" alt="">
         <div class="cutin-speedlines"></div>
         <div class="cutin-caption">
-          <span class="cutin-kicker">READ · 直觉捕捉</span>
+          <span id="cutin-kicker" class="cutin-kicker">READ · 直觉捕捉</span>
           <p id="cutin-quote" class="cutin-quote"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 暗木内门解锁书房演出 -->
+    <div id="study-cutscene" class="study-cutscene is-hidden">
+      <div class="door-crack-light" aria-hidden="true"></div>
+      <img id="study-cg-img" class="study-cg-img" src="assets/cg-inner-study.webp" alt="门后书房">
+      <div class="study-vignette" aria-hidden="true"></div>
+      <div class="study-caption-wrap">
+        <div id="study-caption-box" class="vn-strip" role="button" tabindex="0">
+          <div class="vn-strip-accent"></div>
+          <div class="vn-strip-body">
+            <div class="vn-strip-head">
+              <span class="vn-speaker">暗木内门 · 书房</span>
+              <span id="study-step-hint" class="vn-step-hint">点击继续 ▶</span>
+            </div>
+            <p id="study-caption-text" class="vn-text"></p>
+          </div>
+        </div>
+        <div id="study-end-actions" class="study-end-actions is-hidden">
+          <button id="btn-show-xi-cg" class="dr-mini-btn is-accent" type="button">查看汐的夜吧留影 CG</button>
+          <button id="btn-close-study" class="dr-mini-btn" type="button">轻轻掩上门，回到吧台</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 汐的珍藏微笑 CG 弹层 -->
+    <div id="cg-modal" class="ending-overlay is-hidden">
+      <div class="cg-modal-card">
+        <img src="assets/cg-xi-smile.webp" alt="零时海吧 · 汐的微笑留影" class="cg-modal-img">
+        <div class="cg-modal-footer">
+          <span>零时海吧 · 珍藏留影「零时星海与夜伴双宠」</span>
+          <button id="btn-close-cg" class="dr-mini-btn is-accent" type="button">收好留影</button>
         </div>
       </div>
     </div>
@@ -261,12 +392,12 @@
         <div class="ending-actions">
           <button id="btn-download-coaster" class="dr-mini-btn is-accent is-hidden" type="button">保存密钥酒签 PNG</button>
           <button id="btn-play-again" class="dr-mini-btn" type="button">再来一局</button>
-          <button id="btn-back-to-bar" class="dr-mini-btn" type="button">起身回吧台（试开内门）</button>
+          <button id="btn-back-to-bar" class="dr-mini-btn" type="button">起身回吧台</button>
         </div>
       </div>
     </div>
 
-    <!-- 调查准星 -->
+    <!-- 弹丸调查准星 -->
     <div id="dr-reticle" class="dr-reticle is-hidden" aria-hidden="true">
       <span class="reticle-ring"></span>
       <span class="reticle-core"></span>
@@ -275,7 +406,10 @@
 
   <script src="js/story-data.js"></script>
   <script src="js/duel-engine.js"></script>
+  <script src="js/midi-piano.js"></script>
   <script src="js/fx-audio.js"></script>
+  <script src="js/mascots.js"></script>
+  <script src="js/diorama-25d.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
