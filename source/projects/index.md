@@ -182,6 +182,17 @@ top_img: false
 <section class="projects-grid">
 <article class="project-card" data-tone="game">
 <div>
+<div class="project-meta"><span class="project-badge">弹丸 2.5D 箱庭 · 在线游玩</span></div>
+<h2>零时海吧 · 汐的夜半角落</h2>
+<p class="project-desc">藏在博客深夜角落里的 2.5D 心理博弈小酒馆：推开胡桃木门听一曲《夜潮》真钢琴采样，撸撸像素双宠 Claude 与 Gemini，再和店主汐来一局融合言弹反驳、三门问题与暗扣对撞的「三杯试饮」。</p>
+</div>
+<div class="project-actions">
+<a href="/2026/12/14/%E9%9B%B6%E6%97%B6%E6%B5%B7%E5%90%A7/">进入文章试玩</a>
+<a href="/midnight-bar/" target="_blank" rel="noopener">全屏推门进入</a>
+</div>
+</article>
+<article class="project-card" data-tone="game">
+<div>
 <div class="project-meta"><span class="project-badge">可在线试玩 · Unity WebGL</span></div>
 <h2>红色极光</h2>
 <p class="project-desc">用 Unity 做的一个第一人称叙事短篇，也是游戏程序设计的期末作业。一段虚构的故事，献给将军，点开就能玩。</p>

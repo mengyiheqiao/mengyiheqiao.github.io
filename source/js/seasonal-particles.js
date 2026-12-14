@@ -4,7 +4,7 @@
 
   const STORAGE_KEY = 'jiayu-seasonal-effect'
   const VALID_MODES = ['auto', 'spring', 'summer', 'autumn', 'winter', 'off']
-  const EXCLUDED_PATHS = ['/music', '/red-aurora', '/cidian']
+  const EXCLUDED_PATHS = ['/music', '/red-aurora', '/cidian', '/midnight-bar']
   const SEASON_LABELS = {
     spring: '春樱',
     summer: '夏萤',

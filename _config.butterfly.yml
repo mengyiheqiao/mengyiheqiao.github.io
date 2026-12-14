@@ -22,6 +22,7 @@ menu:
      开始读: /start/ || fas fa-compass
      造物: /projects/ || fas fa-flask
      夜潮: /music/ || fas fa-moon
+     海吧: /midnight-bar/ || fas fa-glass-martini-alt
      Now: /now/ || fas fa-satellite-dish
      说说: /shuoshuo/ || fas fa-comment-dots
      归档: /archives/ || fas fa-archive
@@ -998,6 +999,8 @@ pjax:
     - /cidian/index.html
     - /music/
     - /music/index.html
+    - /midnight-bar/
+    - /midnight-bar/index.html
     - /?splash
     - /atom.xml
 

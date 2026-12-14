@@ -28,7 +28,11 @@
     this.pianoStep = 0;
     this.pianoBus = null;
     this.pianoFilter = null;
+    this.pianoPlayer = null;
+    this.pianoProximity = 0.35; // 0 = far, 1 = right beside piano
+    this.useSynthFallback = false;
     this.lastHoverAt = 0;
+    this.lastStepAt = 0;
   }
 
   SoundStage.prototype.unlock = function () {
@@ -60,7 +64,26 @@
       this.gramoGain.gain.setTargetAtTime(this.muted || !this.gramophoneOn ? 0 : 0.018, this.ctx.currentTime, 0.25);
     }
     if (this.pianoBus && this.ctx) {
-      this.pianoBus.gain.setTargetAtTime(this.muted || !this.pianoEnabled ? 0 : 0.14, this.ctx.currentTime, 0.25);
+      this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), this.ctx.currentTime, 0.25);
+    }
+    if (this.pianoPlayer) {
+      this.pianoPlayer.setMuted(this.muted || !this.pianoEnabled);
+    }
+  };
+
+  SoundStage.prototype.getTargetPianoGain = function () {
+    if (this.muted || !this.pianoEnabled) return 0;
+    if (!this.indoor) return 0.14;
+    // 室内靠近立式钢琴时，木腔钢琴音量柔和上扬
+    return 0.17 + this.pianoProximity * 0.14;
+  };
+
+  SoundStage.prototype.setPianoProximity = function (prox) {
+    var clamped = Math.max(0, Math.min(1, Number(prox) || 0));
+    if (Math.abs(clamped - this.pianoProximity) < 0.03) return;
+    this.pianoProximity = clamped;
+    if (this.pianoBus && this.ctx && this.indoor && !this.muted && this.pianoEnabled) {
+      this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), this.ctx.currentTime, 0.28);
     }
   };
 
@@ -68,13 +91,16 @@
     this.indoor = !!indoor;
     if (!this.ctx || !this.oceanGain || !this.oceanFilter) return;
     var now = this.ctx.currentTime;
-    var targetGain = this.muted ? 0 : (this.indoor ? 0.014 : 0.032);
-    var targetFreq = this.indoor ? 320 : 680;
+    var targetGain = this.muted ? 0 : (this.indoor ? 0.012 : 0.032);
+    var targetFreq = this.indoor ? 300 : 680;
     this.oceanGain.gain.setTargetAtTime(targetGain, now, 0.45);
     this.oceanFilter.frequency.setTargetAtTime(targetFreq, now, 0.45);
     if (this.pianoFilter) {
-      // 门外听时隔着木门闷音(420Hz)，推门进店后打开成清澈木腔共鸣(1650Hz)
-      this.pianoFilter.frequency.setTargetAtTime(this.indoor ? 1650 : 420, now, 0.55);
+      // 门外听时隔着厚胡桃木门闷音(420Hz)，推门进店后打开成清澈立式钢琴共鸣(3200Hz)
+      this.pianoFilter.frequency.setTargetAtTime(this.indoor ? 3200 : 420, now, 0.55);
+    }
+    if (this.pianoBus) {
+      this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), now, 0.45);
     }
   };
 
@@ -150,14 +176,31 @@
     try {
       var filter = this.ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = this.indoor ? 1650 : 420;
+      filter.frequency.value = this.indoor ? 3200 : 420;
       var bus = this.ctx.createGain();
-      bus.gain.value = (this.muted || !this.pianoEnabled) ? 0 : 0.14;
+      bus.gain.value = this.getTargetPianoGain();
       filter.connect(bus);
       bus.connect(this.ctx.destination);
       this.pianoFilter = filter;
       this.pianoBus = bus;
-      this.startPianoLoop();
+
+      var self = this;
+      if (root.MidnightMidiPiano && root.MidnightMidiPiano.MidiPianoPlayer) {
+        this.pianoPlayer = new root.MidnightMidiPiano.MidiPianoPlayer(this.ctx, filter, {
+          sampleBase: '/music/samples/piano/',
+          onFallback: function () {
+            self.useSynthFallback = true;
+            self.startPianoLoop();
+          }
+        });
+        this.pianoPlayer.setMuted(this.muted || !this.pianoEnabled);
+        if (this.pianoEnabled) {
+          this.pianoPlayer.playTrack(this.pianoTrack);
+        }
+      } else {
+        this.useSynthFallback = true;
+        this.startPianoLoop();
+      }
     } catch (e) {}
   };
 
@@ -165,18 +208,26 @@
     this.unlock();
     if (trackId === 'off') {
       this.pianoEnabled = false;
+      if (this.pianoPlayer) this.pianoPlayer.stop();
+      if (this.pianoTimer) { clearInterval(this.pianoTimer); this.pianoTimer = null; }
       if (this.pianoBus && this.ctx) {
         this.pianoBus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.25);
       }
       return;
     }
     this.pianoEnabled = true;
-    this.pianoTrack = PIANO_MOTIFS[trackId] ? trackId : 'clair-de-lune';
+    var validMidi = root.MidnightMidiPiano && root.MidnightMidiPiano.TRACK_FILES && root.MidnightMidiPiano.TRACK_FILES[trackId];
+    this.pianoTrack = (validMidi || PIANO_MOTIFS[trackId]) ? trackId : 'clair-de-lune';
     this.pianoStep = 0;
     if (this.pianoBus && this.ctx) {
-      this.pianoBus.gain.setTargetAtTime(this.muted ? 0 : 0.14, this.ctx.currentTime, 0.25);
+      this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), this.ctx.currentTime, 0.25);
     }
-    this.startPianoLoop();
+    if (this.pianoPlayer && !this.useSynthFallback) {
+      this.pianoPlayer.setMuted(this.muted);
+      this.pianoPlayer.playTrack(this.pianoTrack);
+    } else {
+      this.startPianoLoop();
+    }
   };
 
   SoundStage.prototype.startPianoLoop = function () {
@@ -346,6 +397,77 @@
     if (nowMs - this.lastHoverAt < 120) return;
     this.lastHoverAt = nowMs;
     this.playTone(1580, 0.045, 'triangle', 0.015, 0);
+  };
+
+  SoundStage.prototype.playFootstep = function (isWood) {
+    if (this.muted || !this.ctx) return;
+    var nowMs = Date.now();
+    if (nowMs - this.lastStepAt < 340) return;
+    this.lastStepAt = nowMs;
+    var baseFreq = isWood ? (115 + Math.random() * 24) : (165 + Math.random() * 30);
+    this.playTone(baseFreq, 0.065, 'triangle', isWood ? 0.024 : 0.018, 0);
+  };
+
+  SoundStage.prototype.playKeyUnlock = function () {
+    this.unlock();
+    this.playTone(1180, 0.09, 'triangle', 0.045, 0);
+    this.playTone(880, 0.14, 'sine', 0.05, 0.09);
+    this.playTone(1320, 0.42, 'sine', 0.045, 0.22);
+  };
+
+  SoundStage.prototype.playPetChirp = function (petId) {
+    this.unlock();
+    if (petId === 'claude') {
+      this.playTone(660, 0.08, 'square', 0.018, 0);
+      this.playTone(880, 0.11, 'triangle', 0.022, 0.06);
+      this.playTone(1174, 0.14, 'sine', 0.022, 0.12);
+    } else {
+      // Gemini 软萌小猫呼噜喵呜
+      this.playTone(780, 0.12, 'sine', 0.024, 0);
+      this.playTone(990, 0.15, 'sine', 0.022, 0.07);
+      this.playTone(740, 0.18, 'triangle', 0.018, 0.15);
+    }
+  };
+
+  /* 弹丸论破「论破 BREAK！」玻璃碎裂强冲击音效 */
+  SoundStage.prototype.playBreakShatter = function () {
+    this.unlock();
+    this.playTone(1174.66, 0.18, 'sawtooth', 0.055, 0);
+    this.playTone(1567.98, 0.24, 'triangle', 0.06, 0.03);
+    this.playTone(2349.32, 0.35, 'sine', 0.05, 0.06);
+    this.playTone(196, 0.32, 'triangle', 0.08, 0);
+  };
+
+  /* 误击真话「反驳弹回」金属反弹音效 */
+  SoundStage.prototype.playCounterRebound = function () {
+    this.unlock();
+    this.playTone(466.16, 0.14, 'sawtooth', 0.05, 0);
+    this.playTone(311.13, 0.28, 'sawtooth', 0.055, 0.08);
+    this.playTone(146.83, 0.36, 'triangle', 0.07, 0.12);
+  };
+
+  /* 高压倒计时心跳滴答 */
+  SoundStage.prototype.playTickUrgent = function (critical) {
+    if (this.muted || !this.ctx) return;
+    if (critical) {
+      this.playTone(980, 0.06, 'square', 0.028, 0);
+      this.playTone(68, 0.14, 'sine', 0.065, 0);
+    } else {
+      this.playTone(740, 0.04, 'triangle', 0.016, 0);
+    }
+  };
+
+  /* 囚徒困境暗扣翻牌 / 胆小鬼对撞重击 */
+  SoundStage.prototype.playClashSlam = function (isCrash) {
+    this.unlock();
+    if (isCrash) {
+      this.playTone(110, 0.42, 'sawtooth', 0.085, 0);
+      this.playTone(220, 0.36, 'square', 0.05, 0.04);
+      this.playTone(880, 0.32, 'triangle', 0.055, 0.06);
+    } else {
+      this.playTone(260, 0.18, 'triangle', 0.055, 0);
+      this.playTone(520, 0.22, 'sine', 0.045, 0.05);
+    }
   };
 
   SoundStage.prototype.toggleGramophone = function () {
