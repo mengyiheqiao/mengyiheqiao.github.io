@@ -72,6 +72,9 @@
         shellCollected: state.shellCollected,
         askedTopics: state.askedTopics
       }));
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'midnight-bar:sync' }, '*');
+      }
     } catch (e) {}
   }
 
@@ -140,6 +143,17 @@
     var params = new URLSearchParams(window.location.search);
     if (params.get('embed') === '1') {
       $('app').classList.add('is-embed');
+    }
+    if (params.get('host') === 'blog' && window.parent && window.parent !== window) {
+      $('app').classList.add('is-blog-host');
+      var backLink = document.querySelector('.back-home-link');
+      if (backLink) {
+        backLink.textContent = '← 回到博客';
+        backLink.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          window.parent.postMessage({ type: 'midnight-bar:close' }, '*');
+        });
+      }
     }
 
     state.memory.visits = (state.memory.visits || 0) + 1;
