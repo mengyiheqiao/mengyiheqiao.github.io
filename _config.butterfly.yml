@@ -1081,12 +1081,14 @@ inject:
     - <link rel="stylesheet" href="/bgm/aplayer/APlayer.min.css">
     - <link rel="stylesheet" href="/bgm/player.css">
     - <link rel="stylesheet" href="/css/seasonal-particles.css">
+    - <link rel="stylesheet" href="/midnight-bar/blog-resident.css?v=2">
     
   bottom:
     - <div id="blog-aplayer" class="no-destroy"></div>
     - <script src="/bgm/aplayer/APlayer.min.js"></script>
     - <script src="/bgm/player.js"></script>
     - <script defer src="/js/seasonal-particles.js"></script>
+    - <script defer src="/midnight-bar/blog-resident.js?v=2"></script>
 # CDN Settings
 # Don't modify the following settings unless you know how they work
 CDN:

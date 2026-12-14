@@ -774,7 +774,7 @@ button {
   transition: border-color 0.2s ease, color 0.2s ease;
 }
 .icon-pill:hover { color: var(--text-main); border-color: var(--border-amber); }
-.bar-app.is-embed .back-home-link { display: none; }
+.bar-app.is-embed:not(.is-blog-host) .back-home-link { display: none; }
 
 /* 底部探索工具条 & 手机虚拟摇杆 */
 .hud-explore-bottom {

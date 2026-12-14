@@ -1,0 +1,423 @@
+/* ==========================================================================
+   《零时海吧》博客常驻居民组件：原生冰蓝毛玻璃室友卡片 + 原地无缝推门浮层
+   与 source/css/myStyle.css 表面变量完全对齐，自适应明暗双主题
+   ========================================================================== */
+
+#aside-content .card-widget.card-midnight-bar {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px 16px;
+  border-radius: 15px;
+  background: var(--jiayu-card-info-bg, linear-gradient(-45deg, rgba(225, 235, 255, 0.84), rgba(205, 224, 255, 0.9), rgba(235, 243, 255, 0.84)));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 8px 28px rgba(31, 38, 135, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  color: #2c3e50;
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    box-shadow 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+#aside-content .card-widget.card-midnight-bar:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 14px 34px rgba(31, 38, 135, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* 与博主信息卡一致的悬停微光扫过（仅合成层 transform） */
+#aside-content .card-widget.card-midnight-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+
+#aside-content .card-widget.card-midnight-bar:hover::before {
+  transform: translateX(120%);
+}
+
+[data-theme="dark"] #aside-content .card-widget.card-midnight-bar {
+  background: var(--jiayu-card-info-bg, linear-gradient(-45deg, rgba(24, 40, 72, 0.84), rgba(35, 37, 58, 0.92), rgba(45, 55, 85, 0.82)));
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #ecf0f1;
+}
+
+[data-theme="dark"] #aside-content .card-widget.card-midnight-bar:hover {
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* 顶部标题栏：与原生侧栏卡片对齐 */
+.mb-win-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.mb-win-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #2c3e50;
+}
+
+[data-theme="dark"] .mb-win-title {
+  color: #ecf0f1;
+}
+
+.mb-lamp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #3eb8be;
+  box-shadow: 0 0 8px rgba(62, 184, 190, 0.72);
+  animation: mb-lamp-breathe 2.8s ease-in-out infinite;
+}
+
+.card-midnight-bar:not(.is-daytime) .mb-lamp-dot {
+  background: #eab062;
+  box-shadow: 0 0 9px rgba(234, 176, 98, 0.82);
+}
+
+@keyframes mb-lamp-breathe {
+  0%, 100% { opacity: 0.68; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.16); }
+}
+
+.mb-win-status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(62, 184, 190, 0.13);
+  border: 1px solid rgba(62, 184, 190, 0.28);
+  color: #1e7c82;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .mb-win-status {
+  background: rgba(93, 173, 226, 0.15);
+  border-color: rgba(93, 173, 226, 0.3);
+  color: #a8dcff;
+}
+
+/* 精绘插画主窗：干净无遮挡，完整呈现汐、星海酒与吧台双宠 */
+.mb-win-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  margin-bottom: 12px;
+  z-index: 2;
+  background: rgba(24, 40, 72, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow: 0 6px 18px rgba(31, 45, 78, 0.14);
+  outline: none;
+}
+
+[data-theme="dark"] .mb-win-art {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+}
+
+.mb-win-art:focus-visible {
+  box-shadow: 0 0 0 2px #3eb8be, 0 6px 18px rgba(31, 45, 78, 0.18);
+}
+
+.mb-win-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.mb-win-art:hover .mb-win-art-img {
+  transform: scale(1.035);
+}
+
+/* 底部极轻柔收边，让插画与毛玻璃卡片过渡自然 */
+.mb-win-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, transparent 74%, rgba(16, 26, 46, 0.16) 100%);
+}
+
+/* 汐的一句日常近况 + 换一句图标 */
+.mb-win-whisper-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.mb-win-whisper {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.62;
+  color: #3a4f66;
+  flex: 1;
+  transition: opacity 0.2s ease;
+}
+
+.mb-win-whisper.is-fading {
+  opacity: 0.25;
+}
+
+[data-theme="dark"] .mb-win-whisper {
+  color: rgba(236, 240, 241, 0.86);
+}
+
+.mb-win-next-line {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1px solid rgba(44, 62, 80, 0.14);
+  background: rgba(255, 255, 255, 0.42);
+  color: #4f6780;
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.25s ease;
+}
+
+.mb-win-next-line:hover {
+  background: rgba(62, 184, 190, 0.16);
+  border-color: rgba(62, 184, 190, 0.45);
+  color: #1f7a82;
+  transform: rotate(35deg);
+}
+
+[data-theme="dark"] .mb-win-next-line {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(236, 240, 241, 0.72);
+}
+
+[data-theme="dark"] .mb-win-next-line:hover {
+  background: rgba(93, 173, 226, 0.2);
+  border-color: rgba(93, 173, 226, 0.45);
+  color: #9ed7ff;
+}
+
+/* 唯一清爽主按钮：呼应博主卡片的 #3eb8be 海青色 */
+.mb-win-open-btn {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: none;
+  background: linear-gradient(135deg, #3eb8be 0%, #4b9cd3 100%);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(62, 184, 190, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.mb-win-open-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 7px 18px rgba(62, 184, 190, 0.36);
+}
+
+.mb-win-open-btn .mb-win-arrow {
+  display: inline-block;
+  transition: transform 0.22s ease;
+}
+
+.mb-win-open-btn:hover .mb-win-arrow {
+  transform: translateX(3px);
+}
+
+[data-theme="dark"] .mb-win-open-btn {
+  background: linear-gradient(135deg, #359ea6 0%, #3d82bd 100%);
+  box-shadow: 0 4px 16px rgba(32, 108, 152, 0.36);
+}
+
+/* ==========================================================================
+   原地无缝推门剧场浮层（直接在博客页面上打开，零跳转不打断阅读）
+   ========================================================================== */
+.mb-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(6, 11, 22, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.mb-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mb-drawer-shell {
+  position: relative;
+  width: min(1420px, 95vw);
+  height: min(860px, 91vh);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #070c17;
+  border: 1px solid rgba(168, 212, 245, 0.24);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.84);
+  transform: translateY(14px) scale(0.975);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.mb-drawer-backdrop.is-open .mb-drawer-shell {
+  transform: translateY(0) scale(1);
+}
+
+.mb-drawer-topbar {
+  height: 38px;
+  padding: 0 12px 0 16px;
+  background: rgba(11, 18, 32, 0.96);
+  border-bottom: 1px solid rgba(190, 220, 250, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+  color: rgba(236, 242, 250, 0.84);
+  font-size: 0.78rem;
+}
+
+.mb-drawer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+  color: #eef5ff;
+  letter-spacing: 0.08em;
+}
+
+.mb-drawer-brand .mb-lamp-dot {
+  background: #eab062;
+  box-shadow: 0 0 9px rgba(234, 176, 98, 0.85);
+}
+
+.mb-drawer-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mb-drawer-btn {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(190, 220, 250, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(236, 242, 250, 0.86);
+  font-size: 0.72rem;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.mb-drawer-btn:hover {
+  border-color: rgba(62, 184, 190, 0.65);
+  background: rgba(62, 184, 190, 0.2);
+  color: #ffffff;
+}
+
+.mb-drawer-frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #070c17;
+}
+
+/* 移动端与减少动态效果降级（对齐 myStyle.css） */
+@media (max-width: 768px) {
+  #aside-content .card-widget.card-midnight-bar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .mb-drawer-backdrop {
+    padding: 0;
+  }
+
+  .mb-drawer-shell {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #aside-content .card-widget.card-midnight-bar,
+  #aside-content .card-widget.card-midnight-bar::before,
+  .mb-win-art-img {
+    transition: none;
+  }
+
+  #aside-content .card-widget.card-midnight-bar:hover {
+    transform: none;
+  }
+
+  #aside-content .card-widget.card-midnight-bar::before {
+    display: none;
+  }
+}
