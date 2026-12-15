@@ -29,7 +29,9 @@
     options = options || {};
     this.data = options.data || DATA;
     this.rng = typeof options.rng === 'function' ? options.rng : Math.random;
-    this.maxTipsy = 100;
+    this.guestMaxTipsy = 150;
+    this.xiMaxTipsy = 180;
+    this.maxTipsy = 150;
     this.nextCardUid = 1;
     this.resetState();
   }
@@ -90,6 +92,10 @@
     opts = opts || {};
     this.resetState();
     this.seriousMode = !!opts.seriousMode;
+    // 常规局：玩家 150° / 汐 180°；完全体认真局：玩家 140° / 汐 220°
+    this.guestMaxTipsy = this.seriousMode ? 140 : 150;
+    this.xiMaxTipsy = this.seriousMode ? 220 : 180;
+    this.maxTipsy = this.guestMaxTipsy;
 
     var buff = opts.welcomeBuff || null;
     var resolvedBuff = buff;
@@ -157,11 +163,11 @@
       for (var j = 0; j < candidates.length; j++) {
         var cid = candidates[j];
         weighted.push(cid);
-        if (this.guest.tipsy >= 55 && (cid === 'courtesy' || cid === 'doubleToast')) {
+        if (this.guest.tipsy >= 70 && (cid === 'courtesy' || cid === 'doubleToast')) {
           weighted.push(cid);
-        } else if (this.guest.tipsy >= 15 && cid === 'feint') {
+        } else if (this.guest.tipsy >= 20 && cid === 'feint') {
           weighted.push(cid);
-        } else if (this.guest.tipsy < 30 && (cid === 'aroma' || cid === 'water')) {
+        } else if (this.guest.tipsy < 35 && (cid === 'aroma' || cid === 'water')) {
           weighted.push(cid);
         }
       }
@@ -209,7 +215,7 @@
   };
 
   MidnightDuelEngine.prototype.isClimax = function () {
-    return this.guest.tipsy >= 70 || this.xi.tipsy >= 70;
+    return (this.guest.tipsy / this.guestMaxTipsy) >= 0.68 || (this.xi.tipsy / this.xiMaxTipsy) >= 0.68;
   };
 
   MidnightDuelEngine.prototype.getTierPoolsForRound = function (roundNum) {
@@ -290,8 +296,9 @@
   };
 
   MidnightDuelEngine.prototype.getXiStage = function () {
-    if (this.xi.tipsy >= 70) return 'tipsy';
-    if (this.xi.tipsy >= 35) return 'teasing';
+    var ratio = this.xi.tipsy / this.xiMaxTipsy;
+    if (ratio >= 0.68) return 'tipsy';
+    if (ratio >= 0.34) return 'teasing';
     return 'calm';
   };
 
@@ -363,7 +370,7 @@
     } else if (this.profile.trustedWhisperCount >= 2) {
       // 玩家盲目信任 → 汐提高撒谎率设陷阱！
       truthProb = 0.34;
-    } else if (this.xi.tipsy >= 78) {
+    } else if ((this.xi.tipsy / this.xiMaxTipsy) >= 0.72) {
       truthProb = this.seriousMode ? 0.62 : 0.78;
     }
 
@@ -437,14 +444,14 @@
 
     if (isLie) {
       this.profile.debateHits += 1;
-      var shock = 14;
+      var shock = 20;
       this.xi.tipsy += shock;
-      var winner = this.xi.tipsy >= this.maxTipsy ? 'guest' : null;
+      var winner = this.xi.tipsy >= this.xiMaxTipsy ? 'guest' : null;
       if (winner) {
         this.phase = 'MATCH_OVER';
         this.matchResult = {
           winner: 'guest',
-          overkill: this.xi.tipsy >= 112,
+          overkill: this.xi.tipsy >= this.xiMaxTipsy + 18,
           seriousWin: this.seriousMode,
           roundsPlayed: this.round,
           guestTipsy: this.guest.tipsy,
@@ -468,10 +475,10 @@
     }
 
     // 误击真话 → 弹回反伤 + 汐额外补抽 1 张反制牌！
-    var backlash = 12;
+    var backlash = 16;
     this.guest.tipsy += backlash;
     this.refillXiHand(Math.min(3, this.xi.hand.length + 1));
-    var lossWinner = this.guest.tipsy >= this.maxTipsy ? 'xi' : null;
+    var lossWinner = this.guest.tipsy >= this.guestMaxTipsy ? 'xi' : null;
     if (lossWinner) {
       this.phase = 'MATCH_OVER';
       this.matchResult = {
@@ -724,7 +731,7 @@
       result.revealedAbv = this.getCupEffectiveAbv(this.cups[s]);
       result.revealedName = this.cups[s].name;
 
-      if (this.guest.tipsy >= 50) {
+      if (this.guest.tipsy >= 65) {
         var maxAbv = Math.max.apply(null, this.cups.map(this.getCupEffectiveAbv.bind(this)));
         var cands = [0, 1, 2].filter(function (idx) {
           return idx !== s && !this.cups[idx].inspected && this.getCupEffectiveAbv(this.cups[idx]) < maxAbv;
@@ -743,7 +750,7 @@
       result.feintedSlot = fSlot;
     } else if (card.id === 'water') {
       var prev = this.guest.tipsy;
-      this.guest.tipsy = Math.max(0, this.guest.tipsy - 15);
+      this.guest.tipsy = Math.max(0, this.guest.tipsy - 22);
       result.tipsyDelta = this.guest.tipsy - prev;
     } else if (card.id === 'swap') {
       var a = target.slotA, b = target.slotB;
@@ -796,7 +803,7 @@
     for (var i = 0; i < availableSlots.length; i++) {
       var s = availableSlots[i];
       var looksDangerous = false;
-      if (this.xi.knownSlot === s && this.xi.tipsy + this.xi.knownAbv >= this.maxTipsy) looksDangerous = true;
+      if (this.xi.knownSlot === s && this.xi.tipsy + this.xi.knownAbv >= this.xiMaxTipsy) looksDangerous = true;
       if (this.xi.sawGuestSpikeSlots[s] && this.rng() < (this.seriousMode ? 0.94 : 0.85)) looksDangerous = true;
       // 玩家的【虚晃一枪】成功骗过汐，让她主动躲开该杯！
       if (this.xi.feintedSlots[s] && this.rng() < (this.seriousMode ? 0.72 : 0.88)) looksDangerous = true;
@@ -904,8 +911,8 @@
     // - 汐自身濒危 (>=78°) 且玩家很激进 → 汐可能搏命胆小鬼对撞，或谨慎稳饮
     var xiPushProb = this.seriousMode ? 0.56 : 0.42;
     if (this.profile.clashTrials >= 1 && pushRate <= 0.35) xiPushProb += 0.22;
-    if (this.guest.tipsy >= 60 && this.xi.tipsy < 70) xiPushProb += 0.16;
-    if (this.xi.tipsy >= 80 && pushRate >= 0.65) xiPushProb -= 0.18;
+    if ((this.guest.tipsy / this.guestMaxTipsy) >= 0.55 && (this.xi.tipsy / this.xiMaxTipsy) < 0.68) xiPushProb += 0.16;
+    if ((this.xi.tipsy / this.xiMaxTipsy) >= 0.74 && pushRate >= 0.65) xiPushProb -= 0.18;
 
     return this.rng() < clamp(xiPushProb, 0.2, 0.85) ? 'push' : 'steady';
   };
@@ -1071,18 +1078,20 @@
       return guestSlots.indexOf(idx) === -1 && idx !== xiSlot;
     });
 
-    var guestOver = this.guest.tipsy >= this.maxTipsy;
-    var xiOver = this.xi.tipsy >= this.maxTipsy;
+    var guestOver = this.guest.tipsy >= this.guestMaxTipsy;
+    var xiOver = this.xi.tipsy >= this.xiMaxTipsy;
     var winner = null;
     var suddenDeath = false;
 
     if (guestOver && xiOver) {
-      if (this.xi.tipsy > this.guest.tipsy) winner = 'guest';
-      else if (this.guest.tipsy > this.xi.tipsy) winner = 'xi';
+      var xiOverflow = this.xi.tipsy / this.xiMaxTipsy;
+      var guestOverflow = this.guest.tipsy / this.guestMaxTipsy;
+      if (xiOverflow > guestOverflow + 0.005) winner = 'guest';
+      else if (guestOverflow > xiOverflow + 0.005) winner = 'xi';
       else {
         suddenDeath = true;
-        this.guest.tipsy = 85;
-        this.xi.tipsy = 85;
+        this.guest.tipsy = Math.round(this.guestMaxTipsy * 0.85);
+        this.xi.tipsy = Math.round(this.xiMaxTipsy * 0.85);
       }
     } else if (xiOver) {
       winner = 'guest';
@@ -1116,7 +1125,7 @@
       this.phase = 'MATCH_OVER';
       this.matchResult = {
         winner: winner,
-        overkill: winner === 'guest' && this.xi.tipsy >= 115,
+        overkill: winner === 'guest' && this.xi.tipsy >= this.xiMaxTipsy + 18,
         seriousWin: winner === 'guest' && this.seriousMode,
         roundsPlayed: this.round,
         guestTipsy: this.guest.tipsy,
