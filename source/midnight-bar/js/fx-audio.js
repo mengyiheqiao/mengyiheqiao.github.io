@@ -374,6 +374,96 @@
     this.playTone(780, 0.12, 'triangle', 0.03, 0.04);
   };
 
+  /* 纸牌从牌堆抽出的清脆纸面摩擦 + 轻微星铃 */
+  SoundStage.prototype.playCardDeal = function () {
+    this.unlock();
+    if (this.muted || !this.ctx) return;
+    try {
+      var now = this.ctx.currentTime;
+      var dur = 0.13;
+      var len = Math.floor(this.ctx.sampleRate * dur);
+      var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var t = i / len;
+        var env = Math.sin(t * Math.PI) * (1 - t * 0.35);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      var src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      var bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1600, now);
+      bp.frequency.exponentialRampToValueAtTime(3400, now + dur);
+      bp.Q.value = 1.4;
+      var g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.055, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.ctx.destination);
+      src.start(now);
+      this.playTone(987.77, 0.08, 'sine', 0.016, 0.04);
+    } catch (e) {}
+  };
+
+  /* 卡牌飞向酒盅发动时的呼啸 + 金箔叮响 */
+  SoundStage.prototype.playCardCast = function () {
+    this.unlock();
+    if (this.muted || !this.ctx) return;
+    try {
+      var now = this.ctx.currentTime;
+      var dur = 0.22;
+      var len = Math.floor(this.ctx.sampleRate * dur);
+      var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        var t = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.sin(t * Math.PI);
+      }
+      var src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      var bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(900, now);
+      bp.frequency.exponentialRampToValueAtTime(2600, now + dur);
+      bp.Q.value = 1.8;
+      var g = this.ctx.createGain();
+      g.gain.value = 0.048;
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.ctx.destination);
+      src.start(now);
+      this.playTone(659.25, 0.16, 'triangle', 0.032, 0.04);
+      this.playTone(1318.5, 0.24, 'sine', 0.028, 0.1);
+    } catch (e) {}
+  };
+
+  /* 星月筹码清脆碰击声（推注/赢筹码） */
+  SoundStage.prototype.playChipClink = function (count) {
+    this.unlock();
+    var n = Math.max(1, Math.min(4, count || 1));
+    for (var i = 0; i < n; i++) {
+      var d = i * 0.055;
+      this.playTone(2180 + i * 160, 0.09, 'triangle', 0.032, d);
+      this.playTone(3290 + i * 190, 0.12, 'sine', 0.022, d + 0.012);
+    }
+  };
+
+  /* 火漆盖印沉响 / 验印脆裂声 */
+  SoundStage.prototype.playWaxSeal = function (isCrack) {
+    this.unlock();
+    if (isCrack) {
+      this.playTone(1480, 0.07, 'triangle', 0.034, 0);
+      this.playTone(2217, 0.11, 'sine', 0.028, 0.035);
+      this.playTone(987, 0.14, 'triangle', 0.024, 0.06);
+    } else {
+      this.playTone(146.8, 0.15, 'triangle', 0.06, 0);
+      this.playTone(98, 0.19, 'sine', 0.055, 0.015);
+      this.playTone(587.3, 0.09, 'sine', 0.018, 0.045);
+    }
+  };
+
   SoundStage.prototype.playRevealChime = function (isHeavy) {
     this.unlock();
     if (isHeavy) {

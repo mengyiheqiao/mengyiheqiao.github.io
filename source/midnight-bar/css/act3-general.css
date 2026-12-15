@@ -1,0 +1,646 @@
+/* ==========================================================================
+   《零时海吧》第三层「将军 · 极简折纸对局」灰盒样式 (act3-general.css)
+   低饱和暖灰/炭黑，全屏唯一饱和色为窗外极淡暗红极光，绝对克制无花哨粒子
+   ========================================================================== */
+
+.act3-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #101114;
+  color: #ddd9d2;
+  font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.act3-room-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 82% 24%, rgba(168, 134, 94, 0.08) 0%, transparent 44%),
+    linear-gradient(180deg, #0d0e11 0%, #151417 62%, #111012 100%);
+}
+
+/* 全屏唯一允许的饱和色：窗外极淡暗红极光 */
+.act3-aurora-band {
+  position: absolute;
+  top: 6%;
+  left: 8%;
+  width: 44%;
+  height: 22%;
+  background: linear-gradient(108deg, transparent 5%, rgba(152, 34, 42, 0.24) 48%, rgba(118, 22, 30, 0.14) 76%, transparent 96%);
+  filter: blur(22px);
+  opacity: 0.78;
+}
+
+.act3-lamp-glow {
+  position: absolute;
+  right: 9%;
+  top: 16%;
+  width: 220px;
+  height: 360px;
+  background: radial-gradient(ellipse at top, rgba(214, 186, 148, 0.09), transparent 72%);
+  animation: act3-lamp-subtle 7s ease-in-out infinite;
+}
+
+@keyframes act3-lamp-subtle {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+.act3-violin-case {
+  position: absolute;
+  left: 6%;
+  bottom: 10%;
+  width: 34px;
+  height: 132px;
+  border-radius: 16px 16px 8px 8px;
+  background: rgba(28, 25, 24, 0.72);
+  border: 1px solid rgba(190, 178, 162, 0.08);
+}
+
+.act3-topbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(221, 217, 210, 0.08);
+}
+
+.act3-meta-left,
+.act3-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.act3-badge {
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: rgba(221, 217, 210, 0.74);
+}
+
+.act3-round {
+  font-size: 0.78rem;
+  color: rgba(221, 217, 210, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
+.act3-key-tag {
+  padding: 2px 8px;
+  border: 1px solid rgba(176, 52, 60, 0.58);
+  color: #d67e84;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+}
+
+.act3-mini-btn {
+  padding: 4px 11px;
+  border: 1px solid rgba(221, 217, 210, 0.18);
+  background: transparent;
+  color: rgba(221, 217, 210, 0.76);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.act3-mini-btn:hover {
+  border-color: rgba(221, 217, 210, 0.52);
+  color: #fff;
+}
+
+.act3-main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: min(860px, 92vw);
+  margin: 0 auto;
+  padding: 18px 0 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.act3-figure-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 灰盒剪影占位（M3 经用户挑选后替换精绘立绘，先验证呼吸与揭面节奏） */
+.act3-figure-card {
+  position: relative;
+  width: 240px;
+  height: 170px;
+  border: 1px solid rgba(221, 217, 210, 0.1);
+  background: linear-gradient(180deg, rgba(24, 24, 28, 0.72), rgba(16, 16, 20, 0.92));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.9s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+  animation: act3-breathe 4s ease-in-out infinite;
+}
+
+.act3-figure-card.is-back {
+  filter: brightness(0.75);
+}
+
+.act3-figure-card.is-revealed {
+  transform: scale(1.06);
+  border-color: rgba(212, 188, 158, 0.34);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+}
+
+@keyframes act3-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.004); }
+}
+
+.act3-figure-silhouette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.act3-sil-head {
+  width: 38px;
+  height: 44px;
+  border-radius: 50% 50% 44% 44%;
+  background: #222126;
+  border: 1px solid rgba(216, 198, 174, 0.16);
+}
+
+.act3-sil-coat {
+  width: 108px;
+  height: 92px;
+  margin-top: 4px;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, #272529, #18171b);
+  border-top: 1px solid rgba(216, 198, 174, 0.18);
+}
+
+.act3-cat-eleven {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  width: 26px;
+  height: 22px;
+  border-radius: 8px 8px 4px 4px;
+  background: #070709;
+  border: 1px solid rgba(221, 217, 210, 0.12);
+}
+
+.act3-cat-eyes {
+  position: absolute;
+  left: 5px;
+  top: 7px;
+  width: 4px;
+  height: 2px;
+  background: #c8a86a;
+  box-shadow: 9px 0 0 #c8a86a;
+}
+
+.act3-eye-strip {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 32%;
+  height: 82px;
+  z-index: 20;
+  background: rgba(12, 12, 15, 0.96);
+  border-top: 1px solid rgba(164, 44, 52, 0.55);
+  border-bottom: 1px solid rgba(221, 217, 210, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.act3-eye-slit {
+  width: 180px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #5c4334 0%, #1c1614 42%, transparent 72%);
+  box-shadow: 0 0 18px rgba(152, 34, 42, 0.3);
+}
+
+.act3-dialogue-box {
+  min-height: 54px;
+  text-align: center;
+  max-width: 560px;
+}
+
+.act3-action-line {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  color: rgba(221, 217, 210, 0.54);
+  line-height: 1.6;
+}
+
+.act3-speech-line {
+  margin: 0;
+  font-size: 1.18rem;
+  letter-spacing: 0.08em;
+  color: #efeae0;
+  min-height: 1.6em;
+}
+
+.act3-desk {
+  border-top: 1px solid rgba(221, 217, 210, 0.12);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.act3-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.act3-stat-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.act3-stat-label {
+  font-size: 0.78rem;
+  color: rgba(221, 217, 210, 0.58);
+  letter-spacing: 0.08em;
+}
+
+.act3-chips-row,
+.act3-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.act3-chip {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2f2e33;
+  border: 1px solid rgba(221, 217, 210, 0.65);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.act3-chip.is-lost {
+  opacity: 0.18;
+  transform: scale(0.75);
+}
+
+.act3-pip {
+  width: 24px;
+  height: 5px;
+  background: rgba(221, 217, 210, 0.14);
+  transition: background 0.3s ease;
+}
+
+.act3-pip.is-filled {
+  background: #cfc5b4;
+}
+
+.act3-slip-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.act3-folded-slip {
+  min-width: 186px;
+  padding: 14px 22px;
+  background: #ebe6dc;
+  color: #19181b;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.act3-folded-slip.is-hit {
+  box-shadow: 0 0 0 2px rgba(152, 34, 42, 0.72), 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.act3-slip-status {
+  font-size: 0.72rem;
+  color: rgba(25, 24, 27, 0.6);
+  letter-spacing: 0.1em;
+}
+
+.act3-slip-reveal-text {
+  font-size: 1.08rem;
+  letter-spacing: 0.18em;
+}
+
+.act3-probe-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(221, 217, 210, 0.76);
+  letter-spacing: 0.04em;
+}
+
+.act3-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.act3-card-btn {
+  padding: 14px 12px;
+  text-align: left;
+  background: rgba(26, 26, 30, 0.88);
+  border: 1px solid rgba(221, 217, 210, 0.2);
+  color: #ebe6dc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+
+.act3-card-btn:hover:not(:disabled) {
+  border-color: rgba(235, 230, 220, 0.72);
+  background: rgba(38, 37, 42, 0.94);
+  transform: translateY(-2px);
+}
+
+.act3-card-btn.is-reveal {
+  border-style: dashed;
+  border-color: rgba(221, 217, 210, 0.26);
+}
+
+.act3-card-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.act3-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.act3-card-name {
+  font-size: 0.98rem;
+  letter-spacing: 0.12em;
+}
+
+.act3-card-key {
+  font-family: monospace;
+  font-size: 0.72rem;
+  padding: 1px 5px;
+  border: 1px solid rgba(221, 217, 210, 0.24);
+  color: rgba(221, 217, 210, 0.65);
+}
+
+.act3-card-desc {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(221, 217, 210, 0.62);
+}
+
+.act3-kb-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.7rem;
+  color: rgba(221, 217, 210, 0.42);
+}
+
+/* 终局：全部折纸排开展示公平 */
+.act3-end-panel,
+.act3-drawer-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgba(12, 12, 15, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.act3-end-inner,
+.act3-drawer-card {
+  width: min(760px, 94vw);
+  border: 1px solid rgba(221, 217, 210, 0.18);
+  background: #141418;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.act3-end-quote {
+  margin: 0;
+  font-size: 1.16rem;
+  letter-spacing: 0.08em;
+  color: #f0ebe2;
+}
+
+.act3-end-action {
+  margin: 0;
+  font-size: 0.84rem;
+  color: rgba(221, 217, 210, 0.66);
+  line-height: 1.65;
+}
+
+.act3-end-sub {
+  margin: 0;
+  font-size: 0.96rem;
+  color: #d7cec0;
+}
+
+.act3-slips-review-head {
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: rgba(221, 217, 210, 0.56);
+  border-top: 1px solid rgba(221, 217, 210, 0.1);
+  padding-top: 12px;
+}
+
+.act3-slips-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.act3-review-slip {
+  background: #ebe6dc;
+  color: #18171b;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.74rem;
+  border-top: 3px solid rgba(24, 23, 27, 0.25);
+}
+
+.act3-review-slip.is-hit {
+  border-top-color: #98222a;
+}
+
+.rev-turn {
+  font-size: 0.66rem;
+  color: rgba(24, 23, 27, 0.56);
+}
+
+.rev-slip {
+  font-size: 0.82rem;
+}
+
+.rev-mark {
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.act3-review-slip.is-hit .rev-mark {
+  color: #8c1e26;
+}
+
+.act3-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.act3-plain-btn {
+  padding: 9px 16px;
+  border: 1px solid rgba(221, 217, 210, 0.28);
+  background: transparent;
+  color: #ebe6dc;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.act3-plain-btn:hover {
+  border-color: rgba(235, 230, 220, 0.72);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.act3-plain-btn.is-accent {
+  background: #ebe6dc;
+  color: #141418;
+  border-color: #ebe6dc;
+  font-weight: 700;
+}
+
+.act3-absent-box {
+  position: relative;
+  z-index: 2;
+  margin: auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+}
+
+.act3-absent-line {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.12em;
+  color: #dfd9cf;
+}
+
+.act3-drawer-title {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+}
+
+.act3-drawer-sub,
+.act3-drawer-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: rgba(221, 217, 210, 0.62);
+}
+
+.act3-drawer-sec-title {
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: rgba(221, 217, 210, 0.56);
+  border-top: 1px solid rgba(221, 217, 210, 0.1);
+  padding-top: 12px;
+}
+
+.act3-drawer-years {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.act3-year-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.act3-year-num {
+  font-family: monospace;
+  color: #d6c8b2;
+  flex-shrink: 0;
+}
+
+.act3-year-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.act3-year-links a {
+  color: #e4dfd6;
+  font-size: 0.84rem;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(221, 217, 210, 0.16);
+  width: fit-content;
+}
+
+.act3-year-links a:hover {
+  border-bottom-color: #ebe6dc;
+}
+
+.act3-stage .is-hidden {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .act3-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .act3-figure-card {
+    width: 190px;
+    height: 136px;
+  }
+  .act3-topbar {
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act3-figure-card,
+  .act3-lamp-glow {
+    animation: none !important;
+  }
+}

@@ -13,6 +13,8 @@
   var FX = window.MidnightFX;
   var MascotClass = window.MidnightMascots.MascotStage;
   var DioramaClass = window.MidnightDiorama25D.Diorama25D;
+  var Profile = window.MidnightProfile;
+  var Lore = window.MidnightLore;
 
   function $(id) {
     return document.getElementById(id);
@@ -91,6 +93,10 @@
     askedTopics: {},
     bonusShells: 0,
     shellCollected: false,
+    seenCardUids: {},
+    aimBound: false,
+    lastPointerX: 0,
+    lastPointerY: 0,
     chosenDrink: null,
     activeBuff: null,
     drinkTasted: false,
@@ -133,7 +139,11 @@
     montyTimerId: null,
     montyTimeLeft: 6.0,
     idleWhisperTimer: null,
-    idleWhisperIdx: 0
+    idleWhisperIdx: 0,
+    visitMeta: null,
+    elevenExteriorPlayed: false,
+    cupHoverStartedAt: 0,
+    cupHoverSlot: null
   };
 
   /* ------------------------------------------------------------------------
@@ -158,6 +168,9 @@
 
     state.memory.visits = (state.memory.visits || 0) + 1;
     savePersistentMemory(state.memory);
+    if (Profile) {
+      state.visitMeta = Profile.recordVisit();
+    }
 
     var sess = loadSessionState();
     state.doorDiscovered = !!sess.doorDiscovered;
@@ -203,18 +216,142 @@
     updateInventoryPill();
     updateObjectivePill();
     enterRoom('exterior', false);
+
+    if (Lore) {
+      Lore.loadAll('data/').then(function () {
+        applyLoreAndFeedToLayer1();
+        refreshActDirectJumpButtons();
+        handleDirectActUrlParam();
+      });
+    }
+
+    window.addEventListener('message', function (ev) {
+      if (ev && ev.data && ev.data.type === 'midnight-bar:clear-memory') {
+        if (Profile) Profile.resetAll();
+        state.memory = { visits: 0, wins: 0, losses: 0, lastDrinkName: null };
+        state.doorDiscovered = false;
+        state.askedDoorBeforeWin = false;
+        state.beatenXi = false;
+        state.spottedKey = false;
+        state.hasSilverKey = false;
+        state.studyOpened = false;
+        state.askedTopics = {};
+        saveSessionState();
+        refreshActDirectJumpButtons();
+      }
+    });
+  }
+
+  function applyLoreAndFeedToLayer1() {
+    if (!Lore) return;
+    var privEl = $('mb-privacy-text');
+    var fanEl = $('mb-fan-disclaimer');
+    if (privEl) privEl.textContent = Lore.get('meta.privacyNotice', '');
+    if (fanEl) fanEl.textContent = Lore.get('meta.fanDisclaimer', '');
+
+    // 同步 /music/tracks.json 中的新增曲目到钢琴曲谱架
+    var feed = Lore.getFeed();
+    if (feed && Array.isArray(feed.musicTracks)) {
+      var existingIds = {};
+      for (var i = 0; i < DATA.pianoTracks.length; i++) {
+        existingIds[DATA.pianoTracks[i].id] = true;
+      }
+      for (var j = 0; j < feed.musicTracks.length; j++) {
+        var tr = feed.musicTracks[j];
+        if (!tr || !tr.id || !tr.file) continue;
+        if (window.MidnightMidiPiano && window.MidnightMidiPiano.registerTrack) {
+          window.MidnightMidiPiano.registerTrack(tr.id, tr.file);
+        }
+        if (!existingIds[tr.id]) {
+          existingIds[tr.id] = true;
+          DATA.pianoTracks.push({
+            id: tr.id,
+            title: tr.title,
+            composer: tr.composer || '夜潮曲库',
+            tag: tr.night ? '夜潮同步' : '曲库同步',
+            serious: !!tr.serious,
+            xiLine: Lore.get('xiExtra.blogFeedTopic.fallback', '') || '这首曲谱刚从《夜潮》那边同步过来，慢慢听吧。'
+          });
+        }
+      }
+    }
+
+    var enterAct2Btn = $('btn-enter-act2');
+    if (enterAct2Btn) {
+      enterAct2Btn.textContent = Lore.get('xiExtra.directJump.studyProceedBtn', '');
+    }
+  }
+
+  function refreshActDirectJumpButtons() {
+    var snap = Profile ? Profile.load() : {};
+    var jump2 = $('btn-jump-act2');
+    var jump3 = $('btn-jump-act3');
+    var studyBtn = $('btn-enter-act2');
+    var hasAct2 = !!(window.MidnightActs && window.MidnightActs.openAct2);
+    var hasAct3 = !!(window.MidnightActs && window.MidnightActs.openAct3Door);
+
+    if (jump2) {
+      var show2 = !!(snap.l1Cleared && hasAct2);
+      jump2.textContent = Lore ? Lore.get('xiExtra.directJump.toL2Tag', '') : '';
+      jump2.classList.toggle('is-hidden', !show2);
+    }
+    if (jump3) {
+      var show3 = !!hasAct3;
+      jump3.textContent = Lore ? Lore.get('xiExtra.directJump.toL3Tag', '') : '';
+      jump3.classList.toggle('is-hidden', !show3);
+    }
+    if (studyBtn) {
+      studyBtn.classList.toggle('is-hidden', !hasAct2);
+    }
+  }
+
+  function handleDirectActUrlParam() {
+    var params = new URLSearchParams(window.location.search || '');
+    var game = (params.get('game') || '').toLowerCase();
+    if (game === 'ecard' && window.MidnightECardUI && window.MidnightECardUI.open) {
+      var forceMid = params.get('midnight') === '1' ? true : undefined;
+      window.MidnightECardUI.open({ midnightMode: forceMid });
+      return;
+    }
+    var act = (params.get('act') || '').toLowerCase();
+    if (!act || !window.MidnightActs) return;
+    if ((act === '3' || act === 'general') && window.MidnightActs.openAct3Door) {
+      window.MidnightActs.openAct3Door({ skipGate: true });
+    } else if ((act === '2' || act === 'xiaoke') && window.MidnightActs.openAct2) {
+      window.MidnightActs.openAct2({ skipIntro: false });
+    }
+  }
+
+  function triggerExteriorElevenCameo() {
+    if (state.elevenExteriorPlayed) return;
+    var catEl = $('exterior-cat-eleven');
+    if (!catEl) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    state.elevenExteriorPlayed = true;
+    catEl.classList.remove('is-walking');
+    void catEl.offsetWidth;
+    catEl.classList.add('is-walking');
   }
 
   function preloadAssets() {
     var urls = [
       DATA.scenes.exterior, DATA.scenes.counter, DATA.scenes.counterFg,
       DATA.scenes.barAngle, DATA.scenes.piano, DATA.scenes.innerStudy, DATA.scenes.xiSmile,
+      'assets/bg-card-table.webp',
+      'assets/card-ecard-king.webp', 'assets/card-ecard-citizen.webp', 'assets/card-ecard-slave.webp',
       DATA.assets.duelCardBack, DATA.assets.duelCup,
       DATA.character.cutIns.cool, DATA.character.cutIns.serious, DATA.character.cutIns.blush
     ];
     Object.keys(DATA.character.sprites).forEach(function (k) {
       urls.push(DATA.character.sprites[k]);
     });
+    if (DATA.cards) {
+      Object.keys(DATA.cards).forEach(function (cid) {
+        if (DATA.cards[cid] && DATA.cards[cid].artImg) {
+          urls.push(DATA.cards[cid].artImg);
+        }
+      });
+    }
     urls.forEach(function (u) {
       var img = new Image();
       img.src = u;
@@ -245,6 +382,8 @@
 
   function bindGlobalShortcuts() {
     document.addEventListener('keydown', function (e) {
+      var actsRoot = $('acts-root');
+      if (actsRoot && !actsRoot.classList.contains('is-hidden')) return;
       if (e.code === 'Tab' && state.mode === 'explore') {
         e.preventDefault();
         pulseHotspotScan();
@@ -412,6 +551,9 @@
       $('plane-character').classList.toggle('is-hidden', !isCounter);
       $('plane-counter-fg').classList.toggle('is-hidden', !isCounter);
       $('prop-exterior-shell').classList.toggle('is-hidden', roomName !== 'exterior' || state.shellCollected);
+      if (roomName === 'exterior') {
+        triggerExteriorElevenCameo();
+      }
       updateCounterSilverKeyProp();
 
       if (isCounter) {
@@ -516,6 +658,15 @@
       if (dctx && state.mode === 'duel') {
         dctx.clearRect(0, 0, duelCanvas.width, duelCanvas.height);
         dctx.drawImage(state.mascots.canvas, 0, 0, duelCanvas.width, duelCanvas.height);
+      }
+      var ecardCanvas = $('ecard-mascot-canvas');
+      if (ecardCanvas) {
+        var ectx = ecardCanvas.getContext('2d');
+        if (ectx) {
+          ectx.imageSmoothingEnabled = false;
+          ectx.clearRect(0, 0, ecardCanvas.width, ecardCanvas.height);
+          ectx.drawImage(state.mascots.canvas, 0, 0, ecardCanvas.width, ecardCanvas.height);
+        }
       }
     }
     requestAnimationFrame(frame);
@@ -675,6 +826,45 @@
       state.sound.playCardFlip();
       startDuelMode();
     });
+
+    if ($('prop-card-box')) {
+      $('prop-card-box').addEventListener('click', function () {
+        if (state.busy || state.mode !== 'explore') return;
+        state.sound.unlock();
+        state.sound.playCardDeal();
+        openCardBoxMenu();
+      });
+    }
+  }
+
+  /* 汐的胡桃木星月牌盒：海吧多款私房牌局统一入口 */
+  function openCardBoxMenu() {
+    setXiSprite('playful', false);
+    var prof = Profile ? Profile.load() : {};
+    var ec = (prof && prof.ecard) || {};
+    var recNote = (ec.wins || ec.losses)
+      ? ('（历史战绩 ' + (ec.wins || 0) + ' 胜 ' + (ec.losses || 0) + ' 负' + (ec.midnightStamp ? ' · 🌙 真零时来客' : '') + '）')
+      : '';
+    var choices = [
+      {
+        label: '移步靠海丝绒牌桌 · 玩一局《国王 · 农民 · 乞丐》' + recNote,
+        tag: '✦ 新牌局',
+        onSelect: function () {
+          closeCaption();
+          if (window.MidnightECardUI && window.MidnightECardUI.open) {
+            window.MidnightECardUI.open();
+          }
+        }
+      },
+      {
+        label: '留在主吧台 · 玩一局《三杯试饮》' + (state.seriousMode ? '（完全体·认真局）' : ''),
+        tag: state.seriousMode ? '★ 完全体' : '喝酒博弈',
+        isSerious: state.seriousMode,
+        onSelect: startDuelMode
+      },
+      { label: '先把牌盒盖上，待会儿再玩', onSelect: closeCaption }
+    ];
+    showCaption('汐的星月牌盒', ['「胡桃木牌盒里收着我最喜欢的几副牌。今晚想在吧台边喝边猜，还是移步靠海那张丝绒圆桌，跟我来一局《国王 · 农民 · 乞丐》？」'], choices);
   }
 
   function startIdleWhispers() {
@@ -857,6 +1047,16 @@
       $('study-cutscene').classList.add('is-hidden');
       if (state.diorama) state.diorama.resetZoom();
     });
+    if ($('btn-enter-act2')) {
+      $('btn-enter-act2').addEventListener('click', function () {
+        state.sound.unlock();
+        state.sound.playCardFlip();
+        $('study-cutscene').classList.add('is-hidden');
+        if (window.MidnightActs && window.MidnightActs.openAct2) {
+          window.MidnightActs.openAct2({ skipIntro: false });
+        }
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1094,7 +1294,14 @@
   function talkToXiAtBar() {
     setXiSprite(state.spottedKey && !state.hasSilverKey ? 'tipsy' : 'playful', false);
     var firstLine = '';
-    if (state.hasSilverKey) {
+    var profSnap = Profile ? Profile.load() : {};
+    if (profSnap.l3Cleared && Lore && Lore.get('xiExtra.afterGeneralLine')) {
+      firstLine = Lore.get('xiExtra.afterGeneralLine');
+    } else if (profSnap.l2ClearedDate && Lore && Lore.get('xiExtra.afterGazeLine')) {
+      firstLine = Lore.get('xiExtra.afterGazeLine');
+    } else if (state.visitMeta && state.visitMeta.isLongAbsence && Lore && Lore.get('xiExtra.returnLongAbsence')) {
+      firstLine = Lore.get('xiExtra.returnLongAbsence');
+    } else if (state.hasSilverKey) {
       firstLine = DATA.xiVoice.firstEnter.withKeyReturn;
     } else if (state.spottedKey) {
       firstLine = DATA.xiVoice.firstEnter.afterWinNoDoor;
@@ -1122,6 +1329,17 @@
     else if (state.beatenXi) duelTag = '再过一招';
 
     choices.push({
+      label: '移步靠海丝绒牌桌 · 玩一局「国王 · 农民 · 乞丐」（筹码诈唬 × 潮汐加压）',
+      tag: '✦ 新牌局',
+      onSelect: function () {
+        closeCaption();
+        if (window.MidnightECardUI && window.MidnightECardUI.open) {
+          window.MidnightECardUI.open();
+        }
+      }
+    });
+
+    choices.push({
       label: '坐下来玩一局「三杯试饮」' + (state.seriousMode ? '（完全体·认真局）' : ''),
       tag: duelTag,
       isSerious: state.seriousMode,
@@ -1135,6 +1353,28 @@
         onSelect: function () {
           closeCaption();
           $('cg-modal').classList.remove('is-hidden');
+        }
+      });
+    }
+
+    if (profSnap.l1Cleared && window.MidnightActs && window.MidnightActs.openAct2 && Lore) {
+      choices.push({
+        label: Lore.get('xiExtra.directJump.toL2Label', ''),
+        tag: Lore.get('xiExtra.directJump.toL2Tag', ''),
+        onSelect: function () {
+          closeCaption();
+          window.MidnightActs.openAct2({ skipIntro: false });
+        }
+      });
+    }
+
+    if (window.MidnightActs && window.MidnightActs.openAct3Door && Lore) {
+      choices.push({
+        label: Lore.get('xiExtra.directJump.toL3Label', ''),
+        tag: Lore.get('xiExtra.directJump.toL3Tag', ''),
+        onSelect: function () {
+          closeCaption();
+          window.MidnightActs.openAct3Door();
         }
       });
     }
@@ -1156,6 +1396,43 @@
 
     if (state.sugarClicks > 0) {
       list.push(t.aboutSugar);
+    }
+
+    // M1 动态追加：黑猫十一伏笔话题 & 博客最新文章/Now 近况话题（全部取自 lore.json + blog-feed.json）
+    if (Lore) {
+      var elevenTopic = Lore.get('xiExtra.elevenTopic');
+      if (elevenTopic && elevenTopic.id && Array.isArray(elevenTopic.lines)) {
+        list.push(elevenTopic);
+      }
+      var blogTopicCfg = Lore.get('xiExtra.blogFeedTopic');
+      if (blogTopicCfg && blogTopicCfg.id) {
+        var feed = Lore.getFeed();
+        var dynLines = [];
+        if (feed && feed.latestPosts && feed.latestPosts[0]) {
+          dynLines.push({
+            sprite: 'welcome',
+            text: Lore.formatStr(blogTopicCfg.postTemplate, {
+              title: feed.latestPosts[0].title,
+              date: feed.latestPosts[0].date
+            })
+          });
+        }
+        if (feed && feed.now && feed.now.summary) {
+          dynLines.push({
+            sprite: 'playful',
+            text: Lore.formatStr(blogTopicCfg.nowTemplate, { summary: feed.now.summary })
+          });
+        }
+        if (!dynLines.length && blogTopicCfg.fallback) {
+          dynLines.push({ sprite: 'welcome', text: blogTopicCfg.fallback });
+        }
+        list.push({
+          id: blogTopicCfg.id,
+          label: blogTopicCfg.label,
+          tag: blogTopicCfg.tag,
+          lines: dynLines
+        });
+      }
     }
 
     var choices = list.map(function (topic) {
@@ -1276,6 +1553,23 @@
      顶部 HUD、左右方向箭头与小地图绑定
      ------------------------------------------------------------------------ */
   function bindHudButtons() {
+    if ($('btn-jump-act2')) {
+      $('btn-jump-act2').addEventListener('click', function () {
+        state.sound.unlock();
+        if (window.MidnightActs && window.MidnightActs.openAct2) {
+          window.MidnightActs.openAct2({ skipIntro: false });
+        }
+      });
+    }
+    if ($('btn-jump-act3')) {
+      $('btn-jump-act3').addEventListener('click', function () {
+        state.sound.unlock();
+        if (window.MidnightActs && window.MidnightActs.openAct3Door) {
+          window.MidnightActs.openAct3Door();
+        }
+      });
+    }
+
     $('btn-audio').addEventListener('click', function () {
       state.sound.unlock();
       var nextMute = !state.sound.muted;
@@ -1364,7 +1658,11 @@
     state.mode = 'duel';
     state.targeting = null;
     state.xiFlippedCard = null;
+    state.seenCardUids = {};
     state.lastResultWasLoss = false;
+    clearAimArc();
+    var fxLayer = $('duel-fx-layer');
+    if (fxLayer) fxLayer.innerHTML = '';
     resetRoundHesitation();
 
     $('app').setAttribute('data-mode', 'duel');
@@ -1680,6 +1978,7 @@
 
       btn.innerHTML =
         '<div class="cup-visual" ' + auraStyle + '>' +
+          '<span class="cup-reveal-beam"></span>' +
           '<img class="cup-art-img" src="' + DATA.assets.duelCup + '" alt="试饮盅">' +
           '<span class="cup-liquid-orb"></span>' +
         '</div>' +
@@ -1701,6 +2000,8 @@
           }
         }
         state.lastHoveredSlot = idx;
+        state.cupHoverStartedAt = Date.now();
+        state.cupHoverSlot = idx;
 
         clearHoverTimer();
         var delay = (state.lastAromaSlot !== null && state.lastAromaSlot !== idx) ? 1550 : 2200;
@@ -1719,6 +2020,11 @@
       });
 
       btn.addEventListener('pointerleave', function () {
+        if (Profile && state.cupHoverSlot === idx && state.cupHoverStartedAt > 0) {
+          Profile.recordHoverDuration((Date.now() - state.cupHoverStartedAt) / 1000);
+        }
+        state.cupHoverStartedAt = 0;
+        state.cupHoverSlot = null;
         clearHoverTimer();
         clearTouchHoldTimer();
       });
@@ -1737,6 +2043,11 @@
       btn.addEventListener('pointercancel', clearTouchHoldTimer);
 
       btn.addEventListener('click', function () {
+        if (Profile && state.cupHoverSlot === idx && state.cupHoverStartedAt > 0) {
+          Profile.recordHoverDuration((Date.now() - state.cupHoverStartedAt) / 1000);
+        }
+        state.cupHoverStartedAt = 0;
+        state.cupHoverSlot = null;
         clearHoverTimer();
         clearTouchHoldTimer();
         handleCupClick(idx);
@@ -1745,50 +2056,477 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     竖版星海塔罗牌纹章工厂 + 发牌 3D 翻面 + 3D 扇形倾斜 + 星轨瞄准 + 飞牌爆发
+     ------------------------------------------------------------------------ */
+  function isReducedMotionPref() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function getCardTierClass(cardId) {
+    if (cardId === 'aroma' || cardId === 'water') return 'tier-light';
+    if (cardId === 'feint') return 'tier-mind';
+    if (cardId === 'swap' || cardId === 'spike') return 'tier-tipsy';
+    return 'tier-climax';
+  }
+
+  function getCardRoman(cardId) {
+    var map = {
+      aroma: 'I', water: 'II', feint: 'III',
+      swap: 'IV', spike: 'V', courtesy: 'VI', doubleToast: 'VII',
+      xi_swap: '★', xi_spike: '★', xi_mist: '★', xi_seal: '★'
+    };
+    return map[cardId] || '✦';
+  }
+
+  function buildTarotEmblemSVG(cardId) {
+    var g = '#f5d89a';
+    var a = '#dfb06a';
+    var s = '#78c4bc';
+    var r = '#e38690';
+    var shapes = '';
+
+    if (cardId === 'aroma') {
+      shapes =
+        '<circle cx="32" cy="34" r="21" fill="none" stroke="' + s + '" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="3 3"/>' +
+        '<path d="M22 40 L42 40 L39 50 Q32 54 25 50 Z" fill="rgba(120,196,188,0.2)" stroke="' + g + '" stroke-width="1.6"/>' +
+        '<path d="M27 54 L37 54 M32 50 L32 54" stroke="' + a + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M26 36 C24 29 31 27 28 19 C26 14 31 11 33 10" fill="none" stroke="' + s + '" stroke-width="1.7" stroke-linecap="round"/>' +
+        '<path d="M35 36 C38 30 33 25 37 18 C39 14 37 12 36 11" fill="none" stroke="' + g + '" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M46 16 L47.5 19.5 L51 21 L47.5 22.5 L46 26 L44.5 22.5 L41 21 L44.5 19.5 Z" fill="' + g + '"/>';
+    } else if (cardId === 'water') {
+      shapes =
+        '<path d="M21 20 L43 20 L40 50 Q32 54 24 50 Z" fill="rgba(120,196,188,0.16)" stroke="' + g + '" stroke-width="1.6"/>' +
+        '<ellipse cx="32" cy="31" rx="10" ry="2.8" fill="rgba(120,196,188,0.36)" stroke="' + s + '" stroke-width="1.2"/>' +
+        '<rect x="27" y="25" width="9" height="9" rx="1.8" transform="rotate(18 31.5 29.5)" fill="rgba(220,248,255,0.28)" stroke="' + g + '" stroke-width="1.2"/>' +
+        '<path d="M16 42 Q24 38 32 42 T48 42" fill="none" stroke="' + s + '" stroke-width="1.3" stroke-opacity="0.72"/>' +
+        '<circle cx="20" cy="15" r="2" fill="' + s + '"/><circle cx="46" cy="14" r="1.5" fill="' + g + '"/>';
+    } else if (cardId === 'feint') {
+      shapes =
+        '<path d="M32 48 L12 24 A28 28 0 0 1 52 24 Z" fill="rgba(155,187,240,0.16)" stroke="' + g + '" stroke-width="1.6"/>' +
+        '<path d="M32 48 L21 19 M32 48 L32 16 M32 48 L43 19" stroke="' + a + '" stroke-width="1.1" stroke-opacity="0.8"/>' +
+        '<path d="M22 30 Q32 22 42 30 Q32 38 22 30 Z" fill="rgba(12,18,34,0.85)" stroke="' + g + '" stroke-width="1.4"/>' +
+        '<circle cx="32" cy="30" r="3.4" fill="#9bbbf0"/>' +
+        '<circle cx="33" cy="29" r="1.2" fill="#fff"/>';
+    } else if (cardId === 'swap') {
+      shapes =
+        '<path d="M16 26 L26 26 L24 38 Q21 41 18 38 Z" fill="rgba(223,176,106,0.2)" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<path d="M38 26 L48 26 L46 38 Q43 41 40 38 Z" fill="rgba(120,196,188,0.22)" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<path d="M20 19 Q32 8 44 18" fill="none" stroke="' + g + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M40 15 L45 18.5 L40.5 22" fill="none" stroke="' + g + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M44 45 Q32 56 20 46" fill="none" stroke="' + s + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M24 49 L19 45.5 L23.5 42" fill="none" stroke="' + s + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="32" cy="32" r="2.6" fill="' + g + '"/>';
+    } else if (cardId === 'spike' || cardId === 'xi_spike') {
+      shapes =
+        '<path d="M18 14 L38 34" stroke="' + g + '" stroke-width="2.1" stroke-linecap="round"/>' +
+        '<ellipse cx="42" cy="38" rx="6.5" ry="4" transform="rotate(35 42 38)" fill="rgba(223,176,106,0.3)" stroke="' + g + '" stroke-width="1.5"/>' +
+        '<path d="M34 40 C34 40 28 48 34 53 C40 48 34 40 34 40 Z" fill="' + a + '" stroke="' + g + '" stroke-width="1.2"/>' +
+        '<path d="M23 44 C23 44 20 49 23 52 C26 49 23 44 23 44 Z" fill="' + r + '"/>' +
+        '<path d="M46 14 L47.6 18 L51.5 19.5 L47.6 21 L46 25 L44.4 21 L40.5 19.5 L44.4 18 Z" fill="' + g + '"/>';
+    } else if (cardId === 'courtesy') {
+      shapes =
+        '<path d="M14 44 L50 44" stroke="' + g + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M18 44 A14 14 0 0 1 46 44" fill="rgba(227,134,144,0.22)" stroke="' + g + '" stroke-width="1.7"/>' +
+        '<circle cx="32" cy="27" r="3" fill="' + g + '"/>' +
+        '<path d="M26 14 A8 8 0 1 0 38 22 A6 6 0 1 1 26 14 Z" fill="' + g + '" opacity="0.88"/>';
+    } else if (cardId === 'doubleToast') {
+      shapes =
+        '<g transform="rotate(-14 24 38)"><path d="M15 20 L29 20 L27 36 Q22 40 17 36 Z" fill="rgba(227,134,144,0.28)" stroke="' + g + '" stroke-width="1.6"/><path d="M22 38 L22 50 M17 50 L27 50" stroke="' + a + '" stroke-width="1.6" stroke-linecap="round"/></g>' +
+        '<g transform="rotate(14 40 38)"><path d="M35 20 L49 20 L47 36 Q42 40 37 36 Z" fill="rgba(223,176,106,0.28)" stroke="' + g + '" stroke-width="1.6"/><path d="M42 38 L42 50 M37 50 L47 50" stroke="' + a + '" stroke-width="1.6" stroke-linecap="round"/></g>' +
+        '<path d="M32 9 L33.8 14.5 L39 16 L33.8 17.5 L32 23 L30.2 17.5 L25 16 L30.2 14.5 Z" fill="' + g + '"/>';
+    } else if (cardId === 'xi_swap') {
+      shapes =
+        '<circle cx="32" cy="32" r="19" fill="none" stroke="' + g + '" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+        '<path d="M18 26 Q32 14 46 26 M46 38 Q32 50 18 38" fill="none" stroke="' + r + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="22" cy="32" r="4" fill="' + g + '"/><circle cx="42" cy="32" r="4" fill="' + s + '"/>';
+    } else if (cardId === 'xi_mist') {
+      shapes =
+        '<path d="M14 36 Q22 28 32 34 T50 32" fill="none" stroke="' + g + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M16 44 Q26 38 36 43 T50 42" fill="none" stroke="' + s + '" stroke-width="1.8" stroke-linecap="round"/>' +
+        '<path d="M24 20 A10 10 0 1 0 40 28 A8 8 0 1 1 24 20 Z" fill="' + g + '"/>';
+    } else {
+      // xi_seal
+      shapes =
+        '<path d="M14 32 Q32 18 50 32 Q32 46 14 32 Z" fill="rgba(227,134,144,0.22)" stroke="' + g + '" stroke-width="1.8"/>' +
+        '<circle cx="32" cy="32" r="6" fill="' + r + '" stroke="' + g + '" stroke-width="1.4"/>' +
+        '<circle cx="32" cy="32" r="2.2" fill="#fff"/>';
+    }
+
+    return '<svg class="tarot-emblem-svg" viewBox="0 0 64 64" aria-hidden="true">' + shapes + '</svg>';
+  }
+
+  function buildTarotArtMarkup(card) {
+    var def = (card && DATA.cards && DATA.cards[card.id]) ? DATA.cards[card.id] : null;
+    var src = (card && card.artImg) || (def && def.artImg) || null;
+    var pos = (card && card.artPos) || (def && def.artPos) || '50% 50%';
+    if (src) {
+      return '<img class="tarot-art-img" src="' + src + '" alt="' + (card ? card.name : '') + '" style="object-position:' + pos + ';">';
+    }
+    return buildTarotEmblemSVG(card ? card.id : 'aroma');
+  }
+
+  function animateDealCardFromDeck(cardEl, staggerIndex) {
+    if (!cardEl || isReducedMotionPref()) return;
+    var deckEl = $('duel-deck-stack');
+    if (!deckEl) return;
+    var deckRect = deckEl.getBoundingClientRect();
+    var cardRect = cardEl.getBoundingClientRect();
+    if (!deckRect.width || !cardRect.width) return;
+
+    var dx = (deckRect.left + deckRect.width * 0.5) - (cardRect.left + cardRect.width * 0.5);
+    var dy = (deckRect.top + deckRect.height * 0.5) - (cardRect.top + cardRect.height * 0.5);
+    var delay = staggerIndex * 115;
+
+    cardEl.classList.add('is-dealing-flip');
+    var inner = cardEl.querySelector('.tarot-card-inner');
+    if (inner) inner.style.animationDelay = delay + 'ms';
+
+    var fanY = cardEl.style.getPropertyValue('--fan-y') || '0px';
+    var fanRot = cardEl.style.getPropertyValue('--fan-rot') || '0deg';
+
+    if (typeof cardEl.animate === 'function') {
+      cardEl.animate([
+        { transform: 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) rotate(-18deg) scale(0.56)', opacity: 0.15 },
+        { transform: 'translate3d(' + (dx * 0.32).toFixed(1) + 'px,' + (dy * 0.35 - 38).toFixed(1) + 'px,0) rotate(-5deg) scale(0.95)', opacity: 1, offset: 0.55 },
+        { transform: 'translate3d(0px,' + fanY + ',0) rotate(' + fanRot + ') scale(1)', opacity: 1 }
+      ], {
+        duration: 540,
+        delay: delay,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'backwards'
+      });
+    }
+
+    setTimeout(function () {
+      if (state.sound && state.sound.playCardDeal) state.sound.playCardDeal();
+      deckEl.classList.remove('is-dealing');
+      void deckEl.offsetWidth;
+      deckEl.classList.add('is-dealing');
+    }, delay + 15);
+
+    setTimeout(function () {
+      cardEl.classList.remove('is-dealing-flip');
+      if (inner) inner.style.animationDelay = '';
+    }, delay + 620);
+  }
+
+  function applyFanHoverParting(gridEl, hoveredIndex) {
+    if (!gridEl) return;
+    var cards = gridEl.querySelectorAll('.tarot-card');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.remove('is-left-of-hover', 'is-right-of-hover');
+      if (hoveredIndex >= 0 && i < hoveredIndex) cards[i].classList.add('is-left-of-hover');
+      else if (hoveredIndex >= 0 && i > hoveredIndex) cards[i].classList.add('is-right-of-hover');
+    }
+  }
+
+  function clearAimArc() {
+    var svg = $('duel-aim-svg');
+    if (svg) svg.classList.add('is-hidden');
+  }
+
+  function updateAimArc(targetX, targetY) {
+    var svg = $('duel-aim-svg');
+    if (!svg || !state.targeting || state.mode !== 'duel') {
+      clearAimArc();
+      return;
+    }
+    var activeCard = document.querySelector('#hand-grid .tarot-card.is-active');
+    if (!activeCard) {
+      clearAimArc();
+      return;
+    }
+    var r = activeCard.getBoundingClientRect();
+    var sx = r.left + r.width * 0.5;
+    var sy = r.top + 16;
+    var ex = typeof targetX === 'number' ? targetX : sx;
+    var ey = typeof targetY === 'number' ? targetY : (sy - 140);
+
+    // 若光标正悬停在某只酒盅上，自动轻吸附至杯身中心
+    var hoveredCup = document.querySelector('#cups-row .cup-slot.is-targeting:hover');
+    if (hoveredCup) {
+      var cr = hoveredCup.getBoundingClientRect();
+      ex = cr.left + cr.width * 0.5;
+      ey = cr.top + cr.height * 0.42;
+    }
+
+    var cx = (sx + ex) * 0.5;
+    var cy = Math.min(sy, ey) - Math.min(130, Math.max(54, Math.hypot(ex - sx, ey - sy) * 0.32));
+    var d = 'M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1);
+
+    svg.classList.remove('is-hidden');
+    var pathEl = $('duel-aim-path');
+    var glowEl = $('duel-aim-glow');
+    var tipEl = $('duel-aim-tip');
+    if (pathEl) pathEl.setAttribute('d', d);
+    if (glowEl) glowEl.setAttribute('d', d);
+    if (tipEl) {
+      tipEl.setAttribute('cx', ex.toFixed(1));
+      tipEl.setAttribute('cy', ey.toFixed(1));
+    }
+  }
+
+  function bindAimTracker() {
+    if (state.aimBound) return;
+    state.aimBound = true;
+    document.addEventListener('pointermove', function (e) {
+      state.lastPointerX = e.clientX;
+      state.lastPointerY = e.clientY;
+      if (state.targeting && state.mode === 'duel') {
+        updateAimArc(e.clientX, e.clientY);
+      }
+    });
+  }
+
+  function spawnImpactBurst(x, y) {
+    var layer = $('duel-fx-layer');
+    if (!layer || isReducedMotionPref()) return;
+    var ring = document.createElement('div');
+    ring.className = 'card-impact-ring';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    layer.appendChild(ring);
+    setTimeout(function () { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 560);
+
+    for (var i = 0; i < 8; i++) {
+      var sp = document.createElement('div');
+      sp.className = 'card-spark';
+      var ang = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
+      var dist = 34 + Math.random() * 34;
+      sp.style.left = x + 'px';
+      sp.style.top = y + 'px';
+      sp.style.setProperty('--sx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      sp.style.setProperty('--sy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+      layer.appendChild(sp);
+      (function (node) {
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 580);
+      })(sp);
+    }
+  }
+
+  function launchCardFlightAndBurst(cardUid, targetEl) {
+    var layer = $('duel-fx-layer');
+    if (!layer) return;
+    if (state.sound && state.sound.playCardCast) state.sound.playCardCast();
+
+    var srcCard = cardUid ? document.querySelector('#hand-grid .tarot-card[data-uid="' + cardUid + '"]') : null;
+    var tx = window.innerWidth * 0.5;
+    var ty = window.innerHeight * 0.48;
+    if (targetEl) {
+      var tr = targetEl.getBoundingClientRect();
+      tx = tr.left + tr.width * 0.5;
+      ty = tr.top + tr.height * 0.42;
+    }
+
+    if (isReducedMotionPref() || !srcCard || typeof srcCard.animate !== 'function') {
+      spawnImpactBurst(tx, ty);
+      return;
+    }
+
+    var sr = srcCard.getBoundingClientRect();
+    var ghost = srcCard.cloneNode(true);
+    ghost.className = 'tarot-card flying-card-ghost ' + getCardTierClass(srcCard.dataset.cardId || '');
+    ghost.style.left = sr.left + 'px';
+    ghost.style.top = sr.top + 'px';
+    ghost.style.width = sr.width + 'px';
+    ghost.style.height = sr.height + 'px';
+    ghost.style.transform = 'none';
+    layer.appendChild(ghost);
+
+    var dx = tx - (sr.left + sr.width * 0.5);
+    var dy = ty - (sr.top + sr.height * 0.5);
+
+    var anim = ghost.animate([
+      { transform: 'translate3d(0,0,0) scale(1.06) rotate(0deg)', opacity: 1 },
+      { transform: 'translate3d(' + (dx * 0.65).toFixed(1) + 'px,' + (dy * 0.65 - 28).toFixed(1) + 'px,0) scale(1.12) rotate(5deg)', opacity: 1, offset: 0.52 },
+      { transform: 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(0.42) rotate(12deg)', opacity: 0 }
+    ], { duration: 400, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+
+    setTimeout(function () {
+      spawnImpactBurst(tx, ty);
+      if (targetEl) {
+        targetEl.classList.remove('is-hit-pulse');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('is-hit-pulse');
+      }
+    }, 240);
+
+    anim.finished.then(function () {
+      if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    }).catch(function () {
+      if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    });
+  }
+
+  function spawnTableFloatText(anchorEl, text, tone) {
+    var layer = $('duel-fx-layer');
+    if (!layer || !text) return;
+    var x = window.innerWidth * 0.5;
+    var y = window.innerHeight * 0.44;
+    if (anchorEl) {
+      var r = anchorEl.getBoundingClientRect();
+      x = r.left + r.width * 0.5;
+      y = r.top + Math.min(28, r.height * 0.25);
+    }
+    var el = document.createElement('div');
+    el.className = 'duel-float-num' + (tone ? (' is-' + tone) : '');
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    layer.appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 1280);
+  }
+
+  function showXiCenterCardReveal(xiAction) {
+    var layer = $('duel-fx-layer');
+    if (!layer || !xiAction || isReducedMotionPref()) return;
+    if (state.sound && state.sound.playCardDeal) state.sound.playCardDeal();
+
+    var wrap = document.createElement('div');
+    wrap.className = 'xi-stage-card-wrap';
+    wrap.innerHTML =
+      '<div class="xi-stage-card-inner">' +
+        '<div class="tarot-face tarot-face-back"><img src="' + DATA.assets.duelCardBack + '" alt=""></div>' +
+        '<div class="tarot-face tarot-face-front xi-stage-face-front">' +
+          '<span class="tarot-corner-stars" aria-hidden="true"></span>' +
+          '<div class="tarot-head">' +
+            '<span class="tarot-tier">XI · 翻牌</span>' +
+            '<span class="tarot-cost">★ 王牌</span>' +
+          '</div>' +
+          '<div class="tarot-art-frame">' + buildTarotEmblemSVG(xiAction.type) + '</div>' +
+          '<div class="tarot-title">' + xiAction.cardName + '</div>' +
+          '<p class="tarot-desc">' + (xiAction.desc || '汐暗置的牌桌奇招') + '</p>' +
+        '</div>' +
+      '</div>';
+    layer.appendChild(wrap);
+    setTimeout(function () {
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    }, 1420);
+  }
+
   function renderHandGrid() {
     var grid = $('hand-grid');
     grid.innerHTML = '';
     var eng = state.engine;
     var hand = eng.guest.hand;
+    bindAimTracker();
 
     if (hand.length === 0) {
       grid.innerHTML = '<div class="hand-empty-note">手牌已打完，直接点击吧台酒盅即可。</div>';
+      clearAimArc();
       return;
     }
 
-    hand.forEach(function (card) {
+    var count = hand.length;
+    var newCardEls = [];
+
+    hand.forEach(function (card, index) {
       var check = eng.canPlayCard(card.uid);
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'skill-card';
-      if (!check.ok) btn.classList.add('is-locked');
+      btn.className = 'tarot-card ' + getCardTierClass(card.id);
+      btn.dataset.uid = card.uid;
+      btn.dataset.cardId = card.id;
+
+      // 计算对称弧形扇面角度与拱高
+      var mid = (count - 1) / 2;
+      var offset = index - mid;
+      var rot = (offset * 5.2).toFixed(2) + 'deg';
+      var arcY = Math.round(Math.abs(offset) * Math.abs(offset) * 7) + 'px';
+      btn.style.setProperty('--fan-rot', rot);
+      btn.style.setProperty('--fan-y', arcY);
+      btn.style.setProperty('--fan-z', String(2 + index));
+
+      var isWaitingShuffle = eng.phase === 'PREVIEW_MENU' && eng.guest.tipsy >= card.minTipsy;
+      if (!check.ok) btn.classList.add(isWaitingShuffle ? 'is-waiting-shuffle' : 'is-locked');
       if (state.targeting && state.targeting.cardUid === card.uid) btn.classList.add('is-active');
       var upgraded = card.upgradeAt !== null && eng.guest.tipsy >= card.upgradeAt;
       if (upgraded) btn.classList.add('is-upgraded');
 
-      var reqLabel = card.minTipsy === 0 ? card.tier : ('微醺 ' + card.minTipsy + '°+');
-      if (upgraded) reqLabel = '★ 进阶激活';
-
+      var costBadge = upgraded ? '★ 进阶' : (card.minTipsy === 0 ? '0°' : (card.minTipsy + '°+'));
       var lockBanner = '';
       if (!check.ok) {
-        if (eng.phase === 'PREVIEW_MENU') lockBanner = '盖盅洗杯后可用';
-        else if (eng.guest.tipsy < card.minTipsy) lockBanner = '🔒 微醺 ' + card.minTipsy + '° 后可用';
-        else lockBanner = '🔒 本回合暂不可用';
+        if (eng.phase === 'PREVIEW_MENU') lockBanner = '盖盅后可用';
+        else if (eng.guest.tipsy < card.minTipsy) lockBanner = '🔒 微醺 ' + card.minTipsy + '° 解锁';
+        else lockBanner = '🔒 本轮暂不可用';
       }
 
       btn.disabled = eng.phase !== 'CARD_AND_PICK' || state.busy || !check.ok;
       btn.title = check.ok ? card.detail : check.reason;
       btn.innerHTML =
-        '<div class="skill-card-head">' +
-          '<span class="skill-name">【' + card.name + '】</span>' +
-          '<span class="skill-req">' + reqLabel + '</span>' +
-        '</div>' +
-        '<p class="skill-desc">' + (upgraded && card.upgradeHint ? card.upgradeHint : card.summary) + '</p>' +
-        (lockBanner ? '<div class="skill-lock-reason">' + lockBanner + '</div>' : '');
+        '<div class="tarot-card-inner">' +
+          '<div class="tarot-face tarot-face-back">' +
+            '<img src="' + DATA.assets.duelCardBack + '" alt="">' +
+          '</div>' +
+          '<div class="tarot-face tarot-face-front">' +
+            '<span class="tarot-corner-stars" aria-hidden="true"></span>' +
+            '<span class="tarot-foil" aria-hidden="true"></span>' +
+            '<div class="tarot-head">' +
+              '<span class="tarot-tier">' + getCardRoman(card.id) + ' · ' + card.tier + '</span>' +
+              '<span class="tarot-cost">' + costBadge + '</span>' +
+            '</div>' +
+            '<div class="tarot-art-frame">' + buildTarotArtMarkup(card) + '</div>' +
+            '<div class="tarot-title">' + card.name + '</div>' +
+            '<p class="tarot-desc">' + (upgraded && card.upgradeHint ? card.upgradeHint : card.summary) + '</p>' +
+            (lockBanner ? '<div class="tarot-lock-ribbon">' + lockBanner + '</div>' : '') +
+          '</div>' +
+        '</div>';
+
+      // 悬停邻牌让位 + 3D 透视倾斜 + 鎏金扫光
+      btn.addEventListener('pointerenter', function (ev) {
+        if (ev.pointerType !== 'mouse' || btn.disabled) return;
+        applyFanHoverParting(grid, index);
+        if (state.sound && state.sound.playHoverTick) state.sound.playHoverTick();
+      });
+      btn.addEventListener('pointermove', function (ev) {
+        if (ev.pointerType !== 'mouse' || btn.disabled) return;
+        var rect = btn.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var px = (ev.clientX - rect.left) / rect.width;
+        var py = (ev.clientY - rect.top) / rect.height;
+        var tiltY = ((px - 0.5) * 18).toFixed(2) + 'deg';
+        var tiltX = ((0.5 - py) * 14).toFixed(2) + 'deg';
+        btn.style.setProperty('--tilt-x', tiltX);
+        btn.style.setProperty('--tilt-y', tiltY);
+        var foil = btn.querySelector('.tarot-foil');
+        if (foil) {
+          foil.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          foil.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        }
+      });
+      btn.addEventListener('pointerleave', function () {
+        applyFanHoverParting(grid, -1);
+        btn.style.setProperty('--tilt-x', '0deg');
+        btn.style.setProperty('--tilt-y', '0deg');
+      });
 
       btn.addEventListener('click', function () { handleCardClick(card); });
       grid.appendChild(btn);
+
+      if (!state.seenCardUids[card.uid]) {
+        state.seenCardUids[card.uid] = true;
+        newCardEls.push(btn);
+      }
     });
+
+    if (newCardEls.length > 0) {
+      requestAnimationFrame(function () {
+        newCardEls.forEach(function (el, idx) {
+          animateDealCardFromDeck(el, idx);
+        });
+      });
+    }
+
+    if (state.targeting) {
+      requestAnimationFrame(function () {
+        updateAimArc(state.lastPointerX || window.innerWidth * 0.5, state.lastPointerY || window.innerHeight * 0.45);
+      });
+    } else {
+      clearAimArc();
+    }
   }
 
   function bindDuelControls() {
@@ -1808,8 +2546,20 @@
 
     $('btn-cancel-target').addEventListener('click', function () {
       state.targeting = null;
+      clearAimArc();
       renderDuelState();
     });
+
+    if ($('duel-deck-stack')) {
+      $('duel-deck-stack').addEventListener('click', function () {
+        if (state.busy) return;
+        if (state.sound && state.sound.playCardDeal) state.sound.playCardDeal();
+        var dk = $('duel-deck-stack');
+        dk.classList.remove('is-dealing');
+        void dk.offsetWidth;
+        dk.classList.add('is-dealing');
+      });
+    }
 
     $('btn-next-round').addEventListener('click', function () {
       if (state.busy) return;
@@ -1825,6 +2575,7 @@
       clearTouchHoldTimer();
       stopSeriousTimer();
       stopMontyTimer();
+      clearAimArc();
       $('app').setAttribute('data-guest-tipsy', 'low');
       $('app').removeAttribute('data-climax');
       enterRoom('counter', false);
@@ -1838,6 +2589,7 @@
       if (res.hitLie) {
         state.sound.playBreakShatter();
         triggerBreakSplash('论破 · BREAK!', "NO, THAT'S WRONG!  汐 +14°", '');
+        spawnTableFloatText($('xi-tipsy-val'), '论破！汐 +14°', 'good');
         if (state.mascots) state.mascots.trigger('both', 'happy', 2.6);
         var bMsg = res.line + '（第 ' + (res.slot + 1) + ' 号杯明牌：《' + res.revealedName + '》' + res.revealedAbv + '°，汐心虚 +14°！）';
         if (res.matchOver) {
@@ -1851,6 +2603,7 @@
       } else {
         state.sound.playCounterRebound();
         triggerBreakSplash('反驳弹回 · COUNTER!', '那是真话！你动摇 +12°', 'counter');
+        spawnTableFloatText($('guest-tipsy-val'), '动摇 +12°', 'danger');
         if (state.mascots) state.mascots.trigger('claude', 'nervous', 2.4);
         var cMsg = res.line + '（第 ' + (res.slot + 1) + ' 号杯确实是《' + res.revealedName + '》' + res.revealedAbv + '°，你动摇 +12°！）';
         if (res.matchOver) {
@@ -1929,6 +2682,10 @@
     stopMontyTimer();
     $('monty-overlay').classList.add('is-hidden');
     state.sound.playCardFlip();
+    var pickedOneBased = (state.engine && state.engine.montyState) ? (state.engine.montyState.pickedSlot + 1) : 1;
+    if (Profile) {
+      Profile.recordL1MontySwitch(pickedOneBased, !!doSwitch);
+    }
     var res = state.engine.resolveMontyHall(doSwitch);
     handlePostSelectionStep(res);
   }
@@ -1951,6 +2708,9 @@
 
   function finishClashChoice(stance) {
     $('clash-overlay').classList.add('is-hidden');
+    if (Profile) {
+      Profile.recordL1Clash(stance);
+    }
     var res = state.engine.resolveStanceClash(stance);
     if (res && res.clashInfo) {
       var ct = res.clashInfo.clashType;
@@ -1996,7 +2756,10 @@
       if (turn.xiAction) {
         state.xiFlippedCard = turn.xiAction;
         speech += ' （翻牌【' + turn.xiAction.cardName + '】：' + turn.xiAction.line + '）';
-        triggerEyeCutIn(turn.xiAction.line, 'serious', 'XI CARD · ' + turn.xiAction.cardName);
+        showXiCenterCardReveal(turn.xiAction);
+        setTimeout(function () {
+          triggerEyeCutIn(turn.xiAction.line, 'serious', 'XI CARD · ' + turn.xiAction.cardName);
+        }, isReducedMotionPref() ? 0 : 420);
         if (state.mascots) state.mascots.trigger('gemini', 'alert', 2.6);
       }
       renderDuelState(speech, turn.xiAction ? 'playful' : null);
@@ -2021,13 +2784,22 @@
 
     if (state.targeting && state.targeting.cardUid === card.uid) {
       state.targeting = null;
+      clearAimArc();
       renderDuelState();
       return;
     }
 
     if (card.targetMode === 'none' || card.targetMode === 'double_pick') {
+      launchCardFlightAndBurst(card.uid, $('duel-tabletop'));
       var res = state.engine.playCard(card.uid, {});
       if (res.ok) {
+        if (card.id === 'water') {
+          spawnTableFloatText($('guest-tipsy-val'), '缓神 -15°', 'good');
+        } else if (card.id === 'courtesy') {
+          spawnTableFloatText($('duel-tabletop'), '客随主便 · 汐先择杯', 'good');
+        } else if (card.id === 'doubleToast') {
+          spawnTableFloatText($('duel-tabletop'), '替你干了 · 连饮两盅', 'danger');
+        }
         var isBold = card.id === 'courtesy' || card.id === 'doubleToast';
         if (isBold) triggerEyeCutIn(res.reactionLine, 'blush', 'COUNTER · 牌桌博弈');
         renderDuelState(res.reactionLine, isBold ? 'flustered' : 'thinking');
@@ -2051,6 +2823,10 @@
     if (state.targeting) {
       var tgt = state.targeting;
       if (tgt.mode === 'single_cup') {
+        var cupEls1 = $('cups-row').querySelectorAll('.cup-slot');
+        var targetCupEl = cupEls1[slotIndex] || null;
+        launchCardFlightAndBurst(tgt.cardUid, targetCupEl);
+        clearAimArc();
         var r1 = state.engine.playCard(tgt.cardUid, { slot: slotIndex });
         if (r1.ok) {
           state.targeting = null;
@@ -2059,8 +2835,12 @@
           if (r1.cardId === 'aroma') {
             state.lastAromaSlot = slotIndex;
             msg += ' —— 第 ' + (slotIndex + 1) + ' 号杯是《' + r1.revealedName + '》（' + r1.revealedAbv + '°）。';
+            spawnTableFloatText(targetCupEl, '闻香 · ' + r1.revealedAbv + '°', 'good');
           } else if (r1.cardId === 'spike') {
             state.lastSpikeAt = Date.now();
+            spawnTableFloatText(targetCupEl, '暗添基酒 ×2!', 'danger');
+          } else if (r1.cardId === 'feint') {
+            spawnTableFloatText(targetCupEl, '虚晃诱饵', '');
           }
           renderDuelState(msg, r1.cardId === 'spike' ? 'flustered' : 'thinking');
         }
@@ -2081,11 +2861,15 @@
         }
         var slotA = tgt.firstSlot;
         var slotB = slotIndex;
+        var cupEls2 = $('cups-row').querySelectorAll('.cup-slot');
+        launchCardFlightAndBurst(tgt.cardUid, cupEls2[slotB] || $('duel-tabletop'));
+        clearAimArc();
         var r2 = state.engine.playCard(tgt.cardUid, { slotA: slotA, slotB: slotB });
         if (r2.ok) {
           state.targeting = null;
           state.busy = true;
           state.sound.playCupSlide();
+          spawnTableFloatText($('duel-tabletop'), '移杯换位 ⇄', '');
           var fastAfterSpike = state.lastSpikeAt && (Date.now() - state.lastSpikeAt < 4500);
           var els = $('cups-row').querySelectorAll('.cup-slot');
           FX.CupAnimator.animateSwap(els[slotA], els[slotB], 400).then(function () {
@@ -2166,6 +2950,17 @@
     } else {
       renderDuelState(summary, reactSprite);
     }
+
+    // 揭杯飘字反馈（落在对应酒盅上方）
+    var revealCups = $('cups-row').querySelectorAll('.cup-slot');
+    if (outcome.guestSlots && outcome.guestSlots.length && revealCups[outcome.guestSlots[0]]) {
+      spawnTableFloatText(revealCups[outcome.guestSlots[0]], '你 +' + outcome.guestDelta + '°', outcome.guestDelta >= 30 ? 'danger' : '');
+    }
+    if (typeof outcome.xiSlot === 'number' && revealCups[outcome.xiSlot]) {
+      setTimeout(function () {
+        spawnTableFloatText(revealCups[outcome.xiSlot], '汐 +' + outcome.xiDelta + '°', outcome.xiDelta >= 30 ? 'good' : '');
+      }, 180);
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -2188,11 +2983,13 @@
       var wasFirstBeat = !state.beatenXi;
       state.memory.wins = (state.memory.wins || 0) + 1;
       savePersistentMemory(state.memory);
+      if (Profile) Profile.markL1Cleared();
       state.beatenXi = true;
       state.spottedKey = true;
 
       // 关键设计：绝不由汐主动送钥匙！赢下后银钥匙只是滑露在吧台边缘，由玩家回吧台亲手顺走！
       saveSessionState();
+      refreshActDirectJumpButtons();
       updateCounterSilverKeyProp();
       updateInventoryPill();
       updateObjectivePill();
@@ -2250,6 +3047,7 @@
       $('ending-dialogue').textContent = endCfg.guestLoss.line;
       $('coaster-preview').classList.add('is-hidden');
       $('btn-download-coaster').classList.add('is-hidden');
+      $('btn-play-again').textContent = (Lore && Lore.get('meta.skipRetryBtn')) || '再来一局';
       $('btn-back-to-bar').textContent = '退回门外海堤醒醒神';
     }
 
@@ -2336,6 +3134,54 @@
       }
     });
   }
+
+  window.MidnightBarHost = {
+    getSound: function () { return state.sound; },
+    getMascots: function () { return state.mascots; },
+    triggerEyeCutIn: triggerEyeCutIn,
+    triggerBreakSplash: triggerBreakSplash,
+    enterActMode: function () {
+      state.mode = 'act';
+      var appEl = $('app');
+      if (appEl) appEl.setAttribute('data-mode', 'act');
+      var reticle = $('dr-reticle');
+      if (reticle) reticle.classList.add('is-hidden');
+      if (state.diorama) state.diorama.setMode('act');
+    },
+    suspendAudioForAct: function () {
+      window.MidnightBarHost.enterActMode();
+      state.sound.setPianoTrack('off');
+      if (state.sound.oceanGain && state.sound.ctx) {
+        state.sound.oceanGain.gain.setTargetAtTime(0, state.sound.ctx.currentTime, 0.25);
+      }
+    },
+    resumeAudioFromAct: function () {
+      if (state.sound.oceanGain && state.sound.ctx && !state.sound.muted) {
+        var target = state.room === 'exterior' ? 0.032 : 0.012;
+        state.sound.oceanGain.gain.setTargetAtTime(target, state.sound.ctx.currentTime, 0.35);
+      }
+      if (state.pianoActive) {
+        state.sound.setPianoTrack(state.pianoTrack);
+      }
+    },
+    syncSidebar: function () {
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'midnight-bar:sync' }, '*'); } catch (e) {}
+      }
+      refreshActDirectJumpButtons();
+    },
+    refreshActUnlocks: refreshActDirectJumpButtons,
+    returnToBar: function () {
+      var actsRoot = $('acts-root');
+      if (actsRoot) {
+        actsRoot.classList.add('is-hidden');
+        actsRoot.innerHTML = '';
+      }
+      window.MidnightBarHost.resumeAudioFromAct();
+      refreshActDirectJumpButtons();
+      enterRoom('counter', false);
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

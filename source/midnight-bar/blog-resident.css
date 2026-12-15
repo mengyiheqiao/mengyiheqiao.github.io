@@ -283,6 +283,53 @@
   box-shadow: 0 4px 16px rgba(32, 108, 152, 0.36);
 }
 
+/* 卡片底部极克制的「清除记忆」操作行（不破坏冰蓝毛玻璃平衡） */
+.mb-win-footer {
+  position: relative;
+  z-index: 2;
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mb-win-fan-note {
+  font-size: 0.66rem;
+  color: rgba(58, 79, 102, 0.66);
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .mb-win-fan-note {
+  color: rgba(236, 240, 241, 0.5);
+}
+
+.mb-win-clear-btn {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(58, 79, 102, 0.72);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.mb-win-clear-btn:hover {
+  color: #1e7c82;
+  background: rgba(62, 184, 190, 0.12);
+}
+
+[data-theme="dark"] .mb-win-clear-btn {
+  color: rgba(236, 240, 241, 0.58);
+}
+
+[data-theme="dark"] .mb-win-clear-btn:hover {
+  color: #a8dcff;
+  background: rgba(93, 173, 226, 0.14);
+}
+
 /* ==========================================================================
    原地无缝推门剧场浮层（直接在博客页面上打开，零跳转不打断阅读）
    ========================================================================== */

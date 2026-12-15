@@ -125,7 +125,9 @@
       summary: def.summary,
       detail: def.detail,
       upgradeAt: def.upgradeAt,
-      upgradeHint: def.upgradeHint || null
+      upgradeHint: def.upgradeHint || null,
+      artImg: def.artImg || null,
+      artPos: def.artPos || '50% 50%'
     };
   };
 

@@ -434,7 +434,9 @@
         summary: '偷看 1 杯的真实度数',
         detail: '凑近分辨指定 1 盅的真实度数；若自身微醺 ≥50°，顺带标出另 1 盅「非最烈」。',
         upgradeAt: 50,
-        upgradeHint: '微醺 ≥50° 进阶：额外排除 1 杯非最烈'
+        upgradeHint: '微醺 ≥50° 进阶：额外排除 1 杯非最烈',
+        artImg: 'assets/card-aroma.webp',
+        artPos: '50% 36%'
       },
       water: {
         id: 'water',
@@ -444,7 +446,9 @@
         targetMode: 'none',
         summary: '微醺值 -15°（仅限首张）',
         detail: '喝半杯冰水把节奏压稳（-15°）。本回合出过其他牌后不可使用，且用后直接准备选杯。',
-        upgradeAt: null
+        upgradeAt: null,
+        artImg: 'assets/card-water.webp',
+        artPos: '50% 48%'
       },
       feint: {
         id: 'feint',
@@ -454,7 +458,9 @@
         targetMode: 'single_cup',
         summary: '对 1 杯做假动作，诱使汐主动避开它',
         detail: '故意朝某只酒盅虚点示意，反向欺骗汐的读心判断，逼她绕开这杯或一头撞进你设好的烈酒坑。',
-        upgradeAt: null
+        upgradeAt: null,
+        artImg: 'assets/card-feint.webp',
+        artPos: '50% 50%'
       },
       swap: {
         id: 'swap',
@@ -464,7 +470,9 @@
         targetMode: 'two_cups',
         summary: '当面调换两杯位置',
         detail: '互换任意两只试饮盅的位置，既能避雷，也能打乱汐刚锁定的位置记忆。',
-        upgradeAt: null
+        upgradeAt: null,
+        artImg: 'assets/card-swap.webp',
+        artPos: '50% 50%'
       },
       spike: {
         id: 'spike',
@@ -474,7 +482,9 @@
         targetMode: 'single_cup',
         summary: '指定 1 杯度数 ×2',
         detail: '往指定酒盅暗添一勺高浓度基酒，使其本轮度数 ×2（最高 ×4）。',
-        upgradeAt: null
+        upgradeAt: null,
+        artImg: 'assets/card-spike.webp',
+        artPos: '50% 48%'
       },
       courtesy: {
         id: 'courtesy',
@@ -484,7 +494,9 @@
         targetMode: 'none',
         summary: '让汐先选，你再挑剩的',
         detail: '让汐先盲选锁定 1 杯，你从剩下的两杯中从容择一。',
-        upgradeAt: null
+        upgradeAt: null,
+        artImg: 'assets/card-courtesy.webp',
+        artPos: '50% 48%'
       },
       doubleToast: {
         id: 'doubleToast',
@@ -494,7 +506,9 @@
         targetMode: 'double_pick',
         summary: '你连饮 2 杯(70%)，逼她喝第 3 杯',
         detail: '主动选 2 杯一饮而尽（两杯总度数按 70% 折算），逼汐喝下最后第 3 杯！',
-        upgradeAt: null
+        upgradeAt: null,
+        artImg: 'assets/card-doubleToast.webp',
+        artPos: '50% 46%'
       }
     },
 

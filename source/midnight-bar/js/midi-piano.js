@@ -416,9 +416,16 @@
     this.activeVoices = [];
   };
 
+  function registerTrack(trackId, url) {
+    if (trackId && url) {
+      TRACK_FILES[trackId] = url;
+    }
+  }
+
   root.MidnightMidiPiano = {
     MidiPianoPlayer: MidiPianoPlayer,
     TRACK_FILES: TRACK_FILES,
+    registerTrack: registerTrack,
     parseMidiBuffer: parseMidiBuffer
   };
 })(typeof window !== 'undefined' ? window : globalThis);

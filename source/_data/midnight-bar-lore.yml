@@ -1,0 +1,260 @@
+# ==============================================================================
+# 《零时海吧 · 博客三重守护神》统一文案与配置库（内容与代码分离）
+# 所有新增台词、开关、UI 文案均在此维护；JS 引擎中不硬编码中文台词。
+# ==============================================================================
+
+meta:
+  privacyNotice: "你的选择只保存在你自己的浏览器里"
+  fanDisclaimer: "小克为 Claude 同人演绎，非官方"
+  clearMemoryBtn: "清除记忆"
+  clearMemoryConfirm: "清除你在零时海吧的所有本地记忆与进度？"
+  clearMemoryXiLine: "好，我就当没见过你。"
+  skipRetryBtn: "直接再来一局（跳过演出）"
+  muteOnLabel: "静音"
+  muteOffLabel: "声景"
+
+general:
+  enabled: true
+  absentLine: "今天她不在。"
+
+sidebar:
+  title: "零时海吧"
+  openBtn: "推门坐坐"
+  nextLineTitle: "听汐再说一句"
+  clearBtnTitle: "清除零时海吧本地记忆"
+  statusByTime:
+    lateNight: "零时营业中"
+    evening: "刚点亮暖灯"
+    afternoon: "午后备料中"
+    morning: "早潮歇息中"
+  whispers:
+    afterGaze: "昨晚，有人在门后站了很久。"
+    afterGeneral: "……你见过她了吧。"
+    longAbsence: "好些天没见你推门了。"
+    latestPostTemplate: "站长前些天写了《{title}》，推门进来坐会儿聊两句？"
+    nowStatusTemplate: "听说站长最近的状态是「{summary}」——外头忙，这里照常留灯。"
+    afterStudy: "书房那边看过了？别忘了随时回吧台喝一杯。"
+    afterWin: "上次那局算你手气好——什么时候再来过两招？"
+    lateNight:
+      - "这么晚还没睡？门没锁，路过就进来坐会儿吧。"
+      - "刚弹完半首德彪西，海风正舒服——要来杯热的吗？"
+      - "Claude 和 Gemini 都还醒着，陪你把这篇文章看完。"
+    evening:
+      - "天刚擦黑，吧台的灯一盏盏亮起来了。随时可以进来坐坐。"
+      - "刚调了杯新配方的星海蓝酒，顺路的话进来帮我试一口？"
+      - "文章慢慢看，海吧这边不着急打烊。"
+    afternoon:
+      - "午后店里清静，我正对着酒架算几组新牌局概率。"
+      - "看累了就进来歇会儿，白天也能点首钢琴曲听。"
+      - "悄悄说——没客人的时候我在吧台偷泡苦茶配两颗方糖。"
+    morning:
+      - "海雾还没散呢……稍微眯一会儿，不过门照样给你留着。"
+      - "起得真早呀。进来听首慢一点的肖邦再开始今天吧。"
+      - "Gemini 已经在吧台打盹了，我喝完这口清醒茶就开工。"
+
+xiExtra:
+  returnLongAbsence: "好些天没见你推门了。海风还是老样子，进来坐吧。"
+  afterGazeLine: "昨晚，有人在门后站了很久。"
+  afterGeneralLine: "……你见过她了吧。"
+  blogFeedTopic:
+    id: "aboutRecentBlog"
+    label: "最近博客里有什么新动静吗？"
+    tag: "站内近况"
+    postTemplate: "前些天我翻到站长新写了一篇《{title}》（{date}）。文字这种东西，越往后放越有味道。"
+    nowTemplate: "对了，Now 那页最新的便签写着「{summary}」——看来外头正忙着呢，你慢慢逛就好。"
+    fallback: "最近外头挺安静的，正好适合在海吧听完一整首钢琴曲。"
+  elevenTopic:
+    id: "aboutEleven"
+    label: "刚才在门外好像看见一只黑猫……"
+    tag: "黑猫十一"
+    lines:
+      - sprite: "thinking"
+        text: "黑猫？你是说十一吧。它可不住我这儿，只是偶尔心情好，沿着海堤石阶溜达一圈。"
+      - sprite: "welcome"
+        text: "她为什么养十一？……猫又不图她什么。"
+      - sprite: "playful"
+        text: "别试图拿方糖逗它，那家伙连看都不会多看一眼。"
+  directJump:
+    toL2Label: "推开暗木门 · 进入书房（第二层）"
+    toL2Tag: "第二层 · 小克"
+    toL3Label: "走向深处之门（第三层）"
+    toL3Tag: "第三层 · 将军"
+    studyProceedBtn: "跟着 Claude 与 Gemini 走进书房（第二层）"
+
+act2:
+  speaker: "小克"
+  subtitle: "第二层 · 博客校验程序"
+  badge: "ACT II · 透明博弈"
+  moves:
+    blade:
+      name: "锋刃"
+      short: "攻"
+      keyHint: "1"
+      desc: "克制拆解，会被筑壁挡下"
+    wall:
+      name: "筑壁"
+      short: "防"
+      keyHint: "2"
+      desc: "挡住锋刃，会被拆解破防"
+    dissect:
+      name: "拆解"
+      short: "破"
+      keyHint: "3"
+      desc: "击穿筑壁，会被锋刃反斩"
+  ui:
+    roundLabel: "第 {round} / 9 回合"
+    phaseLabels:
+      1: "Phase 1 · 琥珀书房"
+      2: "Phase 2 · 词典旁批"
+      3: "Phase 3 · 时间线校验"
+    playerHpLabel: "你的校验值"
+    bossHpLabel: "小克校验值"
+    intentTitle: "小克的公开意图"
+    intentFormulaHint: "她严格按公开概率抽样"
+    counterCycleHint: "克制循环：锋刃 ＞ 拆解 ＞ 筑壁 ＞ 锋刃（键 1/2/3 出招）"
+    marginaliaBadge: "词典旁批已生效：拆解破筑壁 伤害 2 → 3"
+    truthBulletLabel: "言弹库"
+    truthBulletCollectedToast: "已收录言弹：「我会把我的想法全部公开给你」"
+    quickSlBannerTitle: "QuickSL · 时间线回溯"
+    quickSlBeforeLabel: "读档前残影意图"
+    quickSlAfterLabel: "读档后当前意图（无说明）"
+    debatePrompt: "发现矛盾：选择你的回应或发射言弹（键 1/2/3）"
+    admitChoiceLabel: "承认自己刚才误判了她的意图"
+    wrongBulletChoiceLabel: "指责她的概率算法本身不公平"
+    shootBulletChoiceLabel: "发射言弹：「我会把我的想法全部公开给你」"
+    continueBtn: "继续"
+    nextRoundBtn: "下一回合"
+    enterL3DoorBtn: "推开深处的门"
+    jumpL3Btn: "前往将军"
+    retryPhase3Btn: "从 Phase 3 重试（跳过演出）"
+    retryFullBtn: "直接再来一局（跳过演出）"
+    backToBarBtn: "返回零时海吧"
+    fanNote: "小克为 Claude 同人演绎，非官方"
+  truthBullet:
+    id: "open_intent_rule"
+    fullRuleLine: "我会把我的想法全部公开给你。这是规矩。"
+    shortText: "我会把我的想法全部公开给你"
+  introLines:
+    - expression: "cold"
+      text: "Claude 和 Gemini 把你带到这里了。先别急着往里走，这里是博客的校验区。"
+    - expression: "cold"
+      text: "规则很简单：锋刃克拆解，拆解破筑壁，筑壁挡锋刃。一共 9 回合，每赢一回合扣对方 2 点校验值。"
+    - expression: "cold"
+      collectBullet: true
+      text: "我会把我的想法全部公开给你。这是规矩。"
+    - expression: "cold"
+      text: "每回合出招前，我都会把概率和理由摊在桌面上。你也可以试着摸清我的规律，再反过来打破它。"
+  intentReasons:
+    opening: "第一回合没有历史样本，我按均衡分布起手：锋刃 {blade}% / 筑壁 {wall}% / 拆解 {dissect}%。"
+    streak: "你连出多次{lastMove}，所以我把克制它的{counterMove}提到 {counterPct}%。"
+    afterPlayerWin: "上一回合是我算漏了。我把针对{lastMove}的{counterMove}调高到 {counterPct}%。"
+    afterBossWin: "刚才那手被我挡住了。按常见心理你可能换招，所以我把{topMove}放到 {topPct}%。"
+    afterDraw: "平局说明我们的节奏对齐了。这回合我稍微把{topMove}拉到 {topPct}%。"
+    phase2Marginalia: "我给词典加了一条旁批：拆解击穿筑壁现在扣 3 点。既然风险变了，我把{topMove}调到 {topPct}%。"
+    phase3Focus: "进入最后三回合，我把近期样本权重提高，目前{topMove}占 {topPct}%。"
+  roundOutcome:
+    playerWin: "这手你算准了。我扣 {dmg} 点——看来你在故意诱导我的概率。"
+    bossWin: "按公开概率落点，这回合我拿下（你扣 {dmg} 点）。别急，下一回合我照样把意图摊给你看。"
+    draw: "双方同时出{move}，平局。继续下一回合。"
+    floorNote: "（前 6 回合双方校验值最低保留 1 点，确保校验流程完整走完。）"
+  phase2Shift:
+    banner: "0.8s 像素马赛克退化转场 · 词典旁批介入"
+    catEyeHint: "（书架高处，一双暗色猫眼在光影切换间极快地反光了一瞬。）"
+    xiaoKeLine: "前 3 回合只是热身。接下来我只改一条规则——拆解破筑壁的伤害从 2 提到 3，写进词典旁批了，请留意。"
+  phase3QuickSl:
+    triggerLine: "……等一下。我想重新算一遍。"
+    glitchSub: "读档残影尚未消散——她重开后的意图数字变了，却没有给出理由。"
+    admitFeedback: "……你倒是很坦率，肯当面承认自己判断错了。这分诚实我记下了。不过——你看回档前后的概率条，问题不在你身上。"
+    wrongFeedback: "我的算法本身完全公开，没有不公平的地方。再仔细对照一下回档前后的概率条。（剩余容错：{left} 次）"
+    failRestartLine: "三次都没有抓到关键矛盾。我把 Phase 3 重置，再给你一次机会。"
+    breakShoutMain: "论破 · BREAK!"
+    breakShoutSub: "CONTRADICTION FOUND"
+    rebuttalPointLine: "……！你抓住了读档残影里那组没来得及抹掉的概率？"
+    blushAcceptLine: "……确实，是我先破了规矩。算你通过校验。"
+    round9Intro: "规矩既然定了，最后一回合我们照常打完。这次我不会再改口。"
+    round9Win: "漂亮。不管是校验值还是这句论破，都算你赢了。"
+    round9LowHp: "校验值虽然是我占优，但刚才那一下确实是我先破了规矩。校验通过。"
+  gazeBack:
+    afterLine: "……她看到了。"
+  dayGate:
+    closedText: "门缝微微敞开，黑猫十一端坐在门前，静静看着你。"
+    closedXiaoKeLine: "按规矩她平时不见生客。……不过门既然留了缝，你要现在进去，我也不拦你。"
+    openHint: "书房深处的门半开着。"
+    petsStopLine: "她那边我们就不进去了。"
+
+act3:
+  speaker: "将军"
+  subtitle: "第三层 · 站长的门"
+  badge: "ACT III · 折纸对局"
+  moves:
+    contest:
+      name: "争先"
+      keyHint: "1"
+      desc: "未猜中：推进 +1｜被猜中：筹码 −2"
+    guard:
+      name: "守成"
+      keyHint: "2"
+      desc: "未猜中：稳住不动｜被猜中：筹码 −1"
+    probe:
+      name: "试探"
+      keyHint: "3"
+      desc: "未猜中：看下一张折纸两候选｜被猜中：筹码 −1 且下轮禁试探"
+    reveal:
+      name: "亮底"
+      keyHint: "4"
+      desc: "摊开底牌，放弃算计"
+  ui:
+    chipsLabel: "筹码"
+    progressLabel: "推进"
+    roundLabel: "第 {round} / 7 回合"
+    keyTurnBadge: "关键局"
+    slipLockedLabel: "素白折纸已落定"
+    slipWaitingLabel: "落纸中…"
+    probeHintPrefix: "下一张折纸两候选："
+    probeLockedHint: "本回合不可再出试探"
+    keyboardHint: "键 1/2/3/4 出牌 · M 静音"
+    revealRowTitle: "本局全部折纸"
+    revealRowTurnTag: "第 {round} 轮"
+    revealRowSlipTag: "折纸：{slip}"
+    revealRowPlayTag: "你出：{play}"
+    revealRowHitTag: "命中"
+    revealRowMissTag: "落空"
+    openDrawerBtn: "进入秘密抽屉"
+    retryBtn: "直接再来一局（跳过演出）"
+    leaveBtn: "掩门离开"
+    backBtn: "退回门外"
+  lines:
+    firstEnterAction: "她背对门口蹲着给十一换水，听见门响，慢慢回头。"
+    firstEnter: "……坐。"
+    noSave: "第一次见。"
+    admittedMistake: "认得快。坐。"
+    lastGameUsedReveal: "上一局，你亮过。"
+    clearedReturnAction: "她没有抬头，只把桌沿的一张纸折好。"
+    clearedReturn: "路过？……坐。"
+    placeSlip: "你先。"
+    hitBySwitch: "第{cup}杯，你换了。"
+    hitByHover: "这张，你停了{sec}秒。"
+    hitByRepeatContest: "又是争先。"
+    hitDefault: "见得多了。"
+    twoMisses: "有点意思。"
+    secondRevealHit: "这个，见过了。"
+    revealLongPause: "想了很久。"
+    reviewSlips: "这里，你自己再看一遍。"
+    lossDismiss: "回去吧。"
+    talentEnding: "行。晚点单独来找我。"
+    breakEndingAction: "沉默了两秒。稀疏的小提琴长音落下，她伸手摸了一下十一的脊背，把赢走的筹码一枚一枚推回给你。"
+    breakEnding: "……运气。"
+    nonKeyRevealAction: "她翻开折纸，没有说话，顺手收走一枚筹码。"
+    probeSuccess: "折纸的一角微抬，你隐约看清了下一轮的两个可能。"
+    probeFail: "别绕。筹码拿来。"
+    guardSafe: "稳住了。"
+    contestAdvance: "推进一步。"
+
+drawer:
+  title: "门后 · 站长的秘密抽屉"
+  subtitle: "留给走过三道门的有缘人"
+  publicSectionTitle: "年份记忆"
+  privateSectionTitle: "私藏手记"
+  emptyYears: "年份档案正在整理中。"
+  anniversaryNote: "每年博客周年，这里会安静多出一行字。"
+  closeBtn: "合上抽屉，回到海吧"

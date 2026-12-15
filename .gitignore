@@ -59,3 +59,6 @@ codex*.exe
 
 music-src/node_modules/
 music-src/.vite/
+
+# 零时海吧私人秘密抽屉条目（永不提交、不进公开构建）
+source/_data/private/

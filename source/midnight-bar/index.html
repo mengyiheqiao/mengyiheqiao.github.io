@@ -6,6 +6,9 @@
   <title>零时海吧 · 汐的夜半角落</title>
   <link rel="icon" href="/img/favicon.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/ecard.css">
+  <link rel="stylesheet" href="css/act2-xiaoke.css">
+  <link rel="stylesheet" href="css/act3-general.css">
 </head>
 <body>
   <div id="app" class="bar-app" data-room="exterior" data-mode="explore" data-guest-tipsy="low">
@@ -26,6 +29,21 @@
           <div class="plane plane-mid" aria-hidden="true">
             <div id="prop-exterior-shell" class="mid-prop mid-shell-glint" data-room-only="exterior">
               <span class="shell-sparkle">🐚</span>
+            </div>
+            <!-- 第一层黑猫十一远景客串（不可点击、无提示，门外海堤走过一次） -->
+            <div id="exterior-cat-eleven" class="mid-prop exterior-cat-eleven" data-room-only="exterior" aria-hidden="true">
+              <svg viewBox="0 0 36 22" width="36" height="22" aria-hidden="true">
+                <path d="M5 17 C2 14 2 9 6 7 C8 6 9 8 8 10" fill="none" stroke="#090c14" stroke-width="2.2" stroke-linecap="round"/>
+                <rect x="8" y="10" width="16" height="8" rx="3" fill="#090c14"/>
+                <circle cx="26" cy="9" r="4.6" fill="#090c14"/>
+                <polygon points="22.5,6.5 23.5,2.2 26.2,5.6" fill="#090c14"/>
+                <polygon points="26.2,5.6 29.2,2.2 29.8,6.8" fill="#090c14"/>
+                <circle cx="27.2" cy="8.7" r="0.85" fill="#d8b56c"/>
+                <rect class="cat-leg-a" x="10" y="16" width="2.4" height="5.2" rx="1" fill="#090c14"/>
+                <rect class="cat-leg-b" x="14.5" y="16" width="2.4" height="5.2" rx="1" fill="#090c14"/>
+                <rect class="cat-leg-b" x="20" y="16" width="2.4" height="5.2" rx="1" fill="#090c14"/>
+                <rect class="cat-leg-a" x="23.5" y="16" width="2.4" height="5.2" rx="1" fill="#090c14"/>
+              </svg>
             </div>
             <div class="mid-prop mid-chime-sway" data-room-only="exterior"></div>
             <div class="mid-prop mid-candle-glow" data-room-only="lounge"></div>
@@ -94,6 +112,15 @@
                 </div>
                 <span class="prop-float-tag">三杯试饮</span>
               </button>
+
+              <!-- 5. 汐的星月牌盒（点击打开私房牌局菜单：三杯试饮 / 国王·农民·乞丐） -->
+              <button id="prop-card-box" class="counter-prop prop-card-box" type="button" aria-label="打开汐的星月牌盒">
+                <div class="mini-cardbox-stack" aria-hidden="true">
+                  <img src="assets/duel-cardback.webp" alt="" class="mini-box-card is-back">
+                  <img src="assets/duel-cardback.webp" alt="" class="mini-box-card is-front">
+                </div>
+                <span class="prop-float-tag">✦ 星月牌盒</span>
+              </button>
             </div>
           </div>
 
@@ -138,6 +165,8 @@
           <button class="mini-room-btn is-current" data-goto="counter" type="button">主吧台</button>
           <button class="mini-room-btn" data-goto="piano" type="button">钢琴海窗</button>
         </nav>
+        <button id="btn-jump-act2" class="icon-pill is-hidden" type="button"></button>
+        <button id="btn-jump-act3" class="icon-pill is-hidden" type="button"></button>
         <button id="btn-audio" class="icon-pill" type="button" aria-pressed="false">🔊 声景</button>
         <button id="btn-reset-progress" class="icon-pill" type="button" title="重置本次造访进度">↺ 重置</button>
         <a class="icon-pill back-home-link" href="/">← 栖息地</a>
@@ -257,6 +286,7 @@
       </div>
 
       <div id="duel-tabletop" class="duel-tabletop">
+        <div class="duel-table-felt" aria-hidden="true"></div>
         <div id="table-prompt" class="table-prompt"></div>
         <div id="cups-row" class="cups-row"></div>
         <div id="round-next-row" class="round-next-row is-hidden">
@@ -264,14 +294,37 @@
         </div>
       </div>
 
+      <!-- 实体星月叠层牌堆（发牌/抽牌动画起点） -->
+      <button id="duel-deck-stack" class="duel-deck-stack" type="button" title="零时星月牌堆 · 每轮自动补牌">
+        <span class="deck-card-layer layer-3" aria-hidden="true"><img src="assets/duel-cardback.webp" alt=""></span>
+        <span class="deck-card-layer layer-2" aria-hidden="true"><img src="assets/duel-cardback.webp" alt=""></span>
+        <span class="deck-card-layer layer-1" aria-hidden="true"><img src="assets/duel-cardback.webp" alt=""></span>
+        <span id="deck-stack-badge" class="deck-stack-badge">星月牌堆</span>
+      </button>
+
       <button id="duel-mascot-dock" class="duel-mascot-dock" type="button" title="戳戳 Claude & Gemini 应援">
         <canvas id="duel-mascot-canvas" width="160" height="90"></canvas>
       </button>
 
       <div class="duel-fan-dock">
-        <button id="btn-cancel-target" class="dr-mini-btn is-hidden" type="button" style="margin-bottom:6px;">取消选牌</button>
+        <button id="btn-cancel-target" class="dr-mini-btn is-hidden" type="button" style="margin-bottom:8px;">取消选牌</button>
         <div id="hand-grid" class="hand-fan"></div>
       </div>
+
+      <!-- 星轨瞄准弧线层 & 飞牌/飘字/汐中场翻牌特效层 -->
+      <svg id="duel-aim-svg" class="duel-aim-svg is-hidden" aria-hidden="true">
+        <defs>
+          <linearGradient id="aim-gold-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f5d89a" stop-opacity="0.35"/>
+            <stop offset="55%" stop-color="#dfb06a" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#78c4bc" stop-opacity="1"/>
+          </linearGradient>
+        </defs>
+        <path id="duel-aim-glow" class="duel-aim-glow" d=""></path>
+        <path id="duel-aim-path" class="duel-aim-path" d=""></path>
+        <circle id="duel-aim-tip" class="duel-aim-tip" cx="-50" cy="-50" r="7"></circle>
+      </svg>
+      <div id="duel-fx-layer" class="duel-fx-layer" aria-hidden="true"></div>
 
       <!-- 机制 ②：敌意三门问题（Monty Hall Gambit）极限抉择浮层 -->
       <div id="monty-overlay" class="tactic-overlay is-hidden">
@@ -356,7 +409,8 @@
           </div>
         </div>
         <div id="study-end-actions" class="study-end-actions is-hidden">
-          <button id="btn-show-xi-cg" class="dr-mini-btn is-accent" type="button">查看汐的夜吧留影 CG</button>
+          <button id="btn-enter-act2" class="dr-mini-btn is-accent is-hidden" type="button"></button>
+          <button id="btn-show-xi-cg" class="dr-mini-btn" type="button">查看汐的夜吧留影 CG</button>
           <button id="btn-close-study" class="dr-mini-btn" type="button">轻轻掩上门，回到吧台</button>
         </div>
       </div>
@@ -402,14 +456,32 @@
       <span class="reticle-ring"></span>
       <span class="reticle-core"></span>
     </div>
+
+    <!-- 访客隐私提示与同人声明（由 lore.json 注入） -->
+    <footer id="mb-privacy-bar" class="mb-privacy-bar" aria-live="polite">
+      <span id="mb-privacy-text"></span>
+      <span class="mb-privacy-sep" aria-hidden="true">·</span>
+      <span id="mb-fan-disclaimer"></span>
+    </footer>
+
+    <!-- 第二层「小克」/ 第三层「将军」/ 秘密抽屉独立挂载层 -->
+    <div id="acts-root" class="acts-root is-hidden"></div>
   </div>
 
+  <script src="js/player-profile.js"></script>
+  <script src="js/lore-store.js"></script>
   <script src="js/story-data.js"></script>
   <script src="js/duel-engine.js"></script>
   <script src="js/midi-piano.js"></script>
   <script src="js/fx-audio.js"></script>
   <script src="js/mascots.js"></script>
   <script src="js/diorama-25d.js"></script>
+  <script src="js/ecard-engine.js"></script>
+  <script src="js/ecard-ui.js"></script>
+  <script src="js/act3-general-engine.js"></script>
+  <script src="js/act3-general-ui.js"></script>
+  <script src="js/act2-xiaoke-engine.js"></script>
+  <script src="js/act2-xiaoke-ui.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
