@@ -430,9 +430,9 @@
         <li><span>移动 / 雪橇转向与控速</span><span class="kbd">W A S D</span></li>
         <li><span>转动视角 / 瞄准</span><span class="kbd">鼠标</span></li>
         <li><span>交互 / 翻页 / 掐时机</span><span class="kbd">E / 空格 / 左键</span></li>
-        <li><span>菜单与剧情选择</span><span class="kbd">1 - 4</span></li>
-        <li><span>合奏四轨</span><span class="kbd">A S D F</span></li>
-        <li><span>物品栏 / 跳过或暂停</span><span class="kbd">Tab / Esc</span></li>
+        <li><span>菜单与剧情选择</span><span class="kbd">1 - 8 / 鼠标点击</span></li>
+        <li><span>合奏四轨 / 跳过合奏</span><span class="kbd">A S D F / 长按空格</span></li>
+        <li><span>手账与物品栏 / 暂停</span><span class="kbd">Tab / Esc</span></li>
       </ul>
     </div>
   </div>
@@ -556,9 +556,9 @@
 
       var config = {
         arguments: [],
-        dataUrl: "Build/Web.data",
-        frameworkUrl: "Build/Web.framework.js",
-        codeUrl: "Build/Web.wasm",
+        dataUrl: "Build/Web.data?v=20261215",
+        frameworkUrl: "Build/Web.framework.js?v=20261215",
+        codeUrl: "Build/Web.wasm?v=20261215",
         streamingAssetsUrl: "StreamingAssets",
         fullscreenElementID: "unity-fullscreen-container",
         companyName: "DefaultCompany",
@@ -581,7 +581,7 @@
         loadingOverlay.classList.remove("is-hidden");
 
         var script = document.createElement("script");
-        script.src = "Build/Web.loader.js";
+        script.src = "Build/Web.loader.js?v=20261215";
         script.onload = function () {
           createUnityInstance(canvas, config, function (progress) {
             var pct = Math.min(100, Math.max(0, Math.round(progress * 100)));

@@ -1,0 +1,630 @@
+/* ==========================================================================
+   《零时海吧》第二层「小克 · 透明博弈」灰盒样式、0.8s 马赛克转场与回眸特写
+   ========================================================================== */
+
+.act2-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(165deg, #1b1614 0%, #241914 54%, #121014 100%);
+  color: #f4ebe1;
+  font-family: "PingFang SC", "Noto Sans SC", sans-serif;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: filter 0.35s ease, background 0.5s ease;
+}
+
+.act2-stage.phase-2 {
+  background: linear-gradient(165deg, #15100d 0%, #27160e 52%, #0e0b10 100%);
+}
+
+.act2-stage.phase-3 {
+  background: linear-gradient(165deg, #130f16 0%, #221318 52%, #0b0a10 100%);
+}
+
+.act2-stage.is-gaze-dim {
+  filter: brightness(0.7);
+}
+
+.act2-stage.is-glitch-rewind {
+  animation: act2-glitch-shake 0.72s steps(6) 1;
+}
+
+@keyframes act2-glitch-shake {
+  0% { transform: translate(0, 0); filter: hue-rotate(0deg); }
+  20% { transform: translate(-8px, 2px); filter: hue-rotate(-25deg) contrast(1.25); }
+  45% { transform: translate(7px, -3px); filter: hue-rotate(25deg) saturate(1.4); }
+  75% { transform: translate(-4px, 1px); filter: contrast(1.15); }
+  100% { transform: translate(0, 0); filter: none; }
+}
+
+.act2-bg-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.act2-stage.phase-2 .act2-scanlines,
+.act2-stage.phase-3 .act2-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(232, 132, 68, 0.04) 0px,
+    rgba(232, 132, 68, 0.04) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+}
+
+/* Phase 2 角落放大像素 Clawd 投影（轻量 CSS 像素块） */
+.act2-clawd-proj {
+  position: absolute;
+  right: 26px;
+  bottom: 24px;
+  width: 72px;
+  height: 54px;
+  background: rgba(217, 135, 91, 0.22);
+  border: 2px solid rgba(240, 168, 126, 0.34);
+  box-shadow: 0 0 28px rgba(217, 135, 91, 0.2);
+}
+.act2-clawd-proj::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 8px;
+  height: 12px;
+  background: rgba(255, 224, 190, 0.42);
+  box-shadow: 30px 0 0 rgba(255, 224, 190, 0.42);
+}
+
+/* 黑猫十一第二层客串：Phase 2 切场时书架高处反光猫眼一闪而过 */
+.act2-shelf-cateyes {
+  position: absolute;
+  left: 16%;
+  top: 14%;
+  width: 6px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f0cc7a;
+  box-shadow: 12px 0 0 #f0cc7a, 0 0 10px #f0cc7a, 12px 0 10px #f0cc7a;
+}
+
+/* 0.8s CSS 像素马赛克退化转场 */
+.act2-mosaic-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(232, 132, 68, 0.22) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(232, 132, 68, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-color: rgba(16, 11, 9, 0.62);
+  backdrop-filter: blur(8px) contrast(1.4);
+  animation: act2-mosaic-pulse 0.8s steps(5) forwards;
+}
+
+@keyframes act2-mosaic-pulse {
+  0% { opacity: 0; background-size: 4px 4px; }
+  35% { opacity: 1; background-size: 26px 26px; }
+  75% { opacity: 0.9; background-size: 18px 18px; }
+  100% { opacity: 0; background-size: 4px 4px; }
+}
+
+.act2-topbar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(240, 178, 124, 0.16);
+  background: rgba(16, 12, 11, 0.72);
+}
+
+.act2-top-left,
+.act2-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.act2-badge {
+  padding: 2px 9px;
+  border-radius: 4px;
+  background: rgba(224, 138, 76, 0.2);
+  border: 1px solid rgba(240, 168, 126, 0.45);
+  color: #ffd3a8;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.act2-phase-pill,
+.act2-round-pill {
+  font-size: 0.76rem;
+  color: rgba(244, 235, 225, 0.78);
+}
+
+.act2-bullet-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 206, 102, 0.16);
+  border: 1px solid rgba(255, 206, 102, 0.52);
+  color: #ffe29a;
+  font-size: 0.72rem;
+}
+
+.act2-mini-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(244, 235, 225, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4ebe1;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.act2-mini-btn:hover {
+  border-color: #f0a87e;
+}
+
+.act2-main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: min(880px, 94vw);
+  margin: 0 auto;
+  padding: 16px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.act2-arena-top {
+  display: grid;
+  grid-template-columns: 1fr 180px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.act2-hp-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(240, 178, 124, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.act2-hp-label {
+  font-size: 0.74rem;
+  color: rgba(244, 235, 225, 0.68);
+}
+
+.act2-hp-val {
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.act2-hp-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.act2-hp-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+.act2-hp-fill.is-player { background: linear-gradient(90deg, #4db8c2, #7ad8e0); }
+.act2-hp-fill.is-boss { background: linear-gradient(90deg, #d9824c, #f2b47c); }
+
+/* 灰盒角色立绘占位卡（M3 换入清理好的 char_cold/point/blush 弹丸立绘） */
+.act2-avatar-card {
+  height: 112px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(240, 168, 126, 0.42);
+  background: linear-gradient(160deg, rgba(66, 38, 26, 0.85), rgba(28, 20, 18, 0.92));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  text-align: center;
+}
+.act2-avatar-card.is-point { border-color: #ffbe6b; box-shadow: 0 0 22px rgba(255, 190, 107, 0.25); }
+.act2-avatar-card.is-blush { border-color: #f08fa0; box-shadow: 0 0 22px rgba(240, 143, 160, 0.28); }
+.act2-avatar-tag { font-size: 0.84rem; font-weight: 700; color: #ffe1bf; }
+.act2-avatar-glyph { font-size: 0.72rem; letter-spacing: 0.12em; color: rgba(255, 225, 191, 0.55); }
+.act2-expr-pill {
+  font-family: monospace;
+  font-size: 0.68rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffd3a8;
+}
+
+.act2-marginalia-banner {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(232, 132, 68, 0.18);
+  border-left: 3px solid #f2a65a;
+  color: #ffe0ba;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.act2-intent-panel,
+.act2-quicksl-panel {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(18, 14, 13, 0.86);
+  border: 1px solid rgba(240, 178, 124, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.act2-intent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.act2-intent-title { font-size: 0.86rem; font-weight: 700; color: #ffd9b3; }
+.act2-intent-sub { font-size: 0.72rem; color: rgba(244, 235, 225, 0.58); }
+
+.act2-intent-bars,
+.act2-qsl-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.act2-prob-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 42px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.act2-prob-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.act2-prob-fill {
+  height: 100%;
+  transition: width 0.32s ease;
+}
+.act2-prob-fill.is-blade { background: #e87a5d; }
+.act2-prob-fill.is-wall { background: #64b5c9; }
+.act2-prob-fill.is-dissect { background: #e6b85c; }
+
+.act2-dialogue-text {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: #f7efe6;
+}
+
+.act2-qsl-head {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffb870;
+}
+.act2-qsl-sub,
+.act2-qsl-prompt {
+  margin: 0;
+  font-size: 0.82rem;
+  color: rgba(244, 235, 225, 0.82);
+}
+
+.act2-qsl-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.act2-qsl-box {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(240, 178, 124, 0.35);
+}
+.act2-qsl-box.is-after {
+  border-style: solid;
+  border-color: rgba(240, 108, 120, 0.55);
+}
+.act2-qsl-lbl {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+  color: #ffd3a8;
+}
+
+.act2-debate-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.act2-debate-btn {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(244, 235, 225, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4ebe1;
+  text-align: left;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.act2-debate-btn:hover { border-color: #f0a87e; background: rgba(240, 168, 126, 0.14); }
+.act2-debate-btn.is-bullet {
+  border-color: rgba(255, 212, 112, 0.62);
+  background: rgba(255, 206, 102, 0.12);
+  color: #fff2c6;
+  font-weight: 700;
+}
+.act2-debate-btn kbd {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  font-family: monospace;
+  font-size: 0.74rem;
+}
+
+.act2-moves-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.act2-move-btn {
+  padding: 14px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(240, 178, 124, 0.34);
+  background: rgba(34, 24, 20, 0.9);
+  color: #f4ebe1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.act2-move-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #ffd3a8;
+  background: rgba(54, 36, 28, 0.95);
+}
+.act2-move-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.act2-move-head { display: flex; justify-content: space-between; align-items: center; }
+.act2-move-name { font-size: 1rem; }
+.act2-move-key {
+  font-family: monospace;
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border: 1px solid rgba(244, 235, 225, 0.24);
+  border-radius: 4px;
+}
+.act2-move-desc { font-size: 0.74rem; color: rgba(244, 235, 225, 0.68); line-height: 1.45; }
+
+.act2-cycle-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 0.74rem;
+  color: rgba(244, 235, 225, 0.56);
+}
+
+.act2-intro-actions,
+.act2-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.act2-btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(240, 178, 124, 0.42);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4ebe1;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.act2-btn.is-accent {
+  background: linear-gradient(135deg, #e08e52, #c96f3b);
+  border-color: #ffd3a8;
+  color: #1a100a;
+  font-weight: 700;
+}
+
+.act2-footer {
+  position: relative;
+  z-index: 2;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 0.68rem;
+  color: rgba(244, 235, 225, 0.46);
+}
+
+/* 回眸特写全屏演出（无台词，暗红门缝 + 十一 + 眼部横条切入） */
+.act2-gaze-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(7, 6, 8, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.act2-gaze-crack {
+  width: 6px;
+  height: 54vh;
+  background: linear-gradient(180deg, transparent, #8e1e26, #c6353e, #8e1e26, transparent);
+  box-shadow: 0 0 38px rgba(178, 40, 48, 0.78);
+}
+
+.act2-gaze-cat {
+  position: absolute;
+  bottom: 24vh;
+  width: 34px;
+  height: 28px;
+  border-radius: 10px 10px 4px 4px;
+  background: #060608;
+  border: 1px solid rgba(190, 62, 68, 0.32);
+}
+.act2-gaze-cat::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 9px;
+  width: 5px;
+  height: 3px;
+  background: #e2be74;
+  box-shadow: 12px 0 0 #e2be74;
+}
+
+.act2-gaze-eyes {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 38%;
+  height: 110px;
+  background: #0c0c10;
+  border-top: 2px solid rgba(164, 38, 46, 0.78);
+  border-bottom: 1px solid rgba(235, 228, 220, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: act2-gaze-slice 0.24s ease-out;
+}
+
+@keyframes act2-gaze-slice {
+  from { transform: scaleX(0.15); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+.act2-gaze-pupil {
+  width: 190px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 50%, #7d5742 0%, #241815 24%, #0f0d0e 58%, transparent 76%);
+  transition: background-position 0.25s ease;
+}
+.act2-gaze-pupil.is-at-player {
+  background: radial-gradient(circle at 50% 50%, #986d52 0%, #261a16 26%, #0f0d0e 60%, transparent 78%);
+}
+
+/* 隔天门禁界面 */
+.act2-gate-screen {
+  width: 100%;
+  height: 100%;
+  background: #0e0e12;
+  color: #e6dfd5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+}
+
+.act2-gate-door {
+  position: relative;
+  width: 110px;
+  height: 170px;
+  border: 1px solid rgba(221, 217, 210, 0.24);
+  background: linear-gradient(180deg, #17161a, #0e0d10);
+}
+.act2-gate-door.is-ajar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 12px;
+  background: linear-gradient(180deg, rgba(164, 38, 46, 0.38), rgba(118, 22, 30, 0.16));
+  box-shadow: -4px 0 18px rgba(152, 34, 42, 0.35);
+}
+.act2-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.act2-gate-cat {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 24px;
+  border-radius: 8px 8px 4px 4px;
+  background: #050507;
+}
+.act2-gate-cat::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  width: 4px;
+  height: 2px;
+  background: #d8b56c;
+  box-shadow: 10px 0 0 #d8b56c;
+}
+
+.act2-gate-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: rgba(230, 223, 213, 0.68);
+}
+
+.act2-gate-line,
+.act2-gate-pets-line {
+  margin: 0;
+  font-size: 1.06rem;
+  letter-spacing: 0.06em;
+}
+
+.act2-stage .is-hidden {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .act2-arena-top { grid-template-columns: 1fr; }
+  .act2-moves-grid { grid-template-columns: 1fr; }
+  .act2-qsl-compare { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act2-stage.is-glitch-rewind,
+  .act2-mosaic-veil,
+  .act2-gaze-eyes {
+    animation: none !important;
+  }
+}

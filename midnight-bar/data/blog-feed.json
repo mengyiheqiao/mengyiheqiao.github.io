@@ -1,0 +1,222 @@
+{
+  "generatedAt": "2026-12-15",
+  "totalPosts": 37,
+  "latestPosts": [
+    {
+      "title": "红色极光",
+      "date": "2026-11-20",
+      "year": "2026",
+      "path": "/2026/11/20/红色极光/"
+    },
+    {
+      "title": "大连，八月的海",
+      "date": "2026-10-29",
+      "year": "2026",
+      "path": "/2026/10/29/大连游记/"
+    },
+    {
+      "title": "百宝匣：把常用工具和踩过的坑装进一个箱子",
+      "date": "2026-10-29",
+      "year": "2026",
+      "path": "/2026/10/29/百宝匣/"
+    },
+    {
+      "title": "诗句",
+      "date": "2026-10-16",
+      "year": "2026",
+      "path": "/2026/10/16/诗句/"
+    },
+    {
+      "title": "回归现实生活",
+      "date": "2026-04-26",
+      "year": "2026",
+      "path": "/2026/04/26/回归现实生活/"
+    }
+  ],
+  "yearMemories": [
+    {
+      "year": "2026",
+      "count": 14,
+      "items": [
+        {
+          "title": "红色极光",
+          "date": "2026-11-20",
+          "path": "/2026/11/20/红色极光/"
+        },
+        {
+          "title": "大连，八月的海",
+          "date": "2026-10-29",
+          "path": "/2026/10/29/大连游记/"
+        }
+      ]
+    },
+    {
+      "year": "2025",
+      "count": 20,
+      "items": [
+        {
+          "title": "19岁",
+          "date": "2025-12-31",
+          "path": "/2025/12/31/19岁/"
+        },
+        {
+          "title": "七海表情包",
+          "date": "2025-12-27",
+          "path": "/2025/12/27/七海表情包/"
+        }
+      ]
+    },
+    {
+      "year": "2023",
+      "count": 2,
+      "items": [
+        {
+          "title": "月花蝉，灿星河（24/6/22）",
+          "date": "2023-06-22",
+          "path": "/2023/06/22/月花蝉，灿星河/"
+        },
+        {
+          "title": "神奇的某音律诗歌（23年某月末日）",
+          "date": "2023-03-03",
+          "path": "/2023/03/03/诗歌/"
+        }
+      ]
+    },
+    {
+      "year": "2022",
+      "count": 1,
+      "items": [
+        {
+          "title": "8月27日",
+          "date": "2022-08-27",
+          "path": "/2022/08/27/8月27日/"
+        }
+      ]
+    }
+  ],
+  "now": {
+    "updated": "2026-04-12",
+    "intro": "这一页只记录此刻，不追求完整，只给未来的自己留一张短笺。",
+    "summary": "最近状态：睡觉，修站， / 在玩：素晴日，codex",
+    "cards": [
+      {
+        "title": "最近状态",
+        "content": "睡觉，修站，"
+      },
+      {
+        "title": "在玩",
+        "content": "素晴日，codex"
+      },
+      {
+        "title": "在想",
+        "content": "该如何快速掌握并运用规律呢"
+      },
+      {
+        "title": "最近更新",
+        "content": "加入了光阴长河"
+      }
+    ]
+  },
+  "musicTracks": [
+    {
+      "id": "clair-de-lune",
+      "title": "月光",
+      "titleLatin": "Clair de Lune",
+      "composer": "德彪西",
+      "file": "/music/midi/deb_clai.mid",
+      "serious": false,
+      "night": true
+    },
+    {
+      "id": "moonlight-1",
+      "title": "月光奏鸣曲 · 第一乐章",
+      "titleLatin": "Moonlight Sonata, Op. 27 No. 2 (I)",
+      "composer": "贝多芬",
+      "file": "/music/midi/mond_1.mid",
+      "serious": false,
+      "night": true
+    },
+    {
+      "id": "nocturne-op27-2",
+      "title": "夜曲 Op.27 No.2",
+      "titleLatin": "Nocturne in D♭ major, Op. 27 No. 2",
+      "composer": "肖邦",
+      "file": "/music/midi/chpn_op27_2.mid",
+      "serious": false,
+      "night": true
+    },
+    {
+      "id": "traumerei",
+      "title": "梦幻曲",
+      "titleLatin": "Träumerei, Op. 15 No. 7",
+      "composer": "舒曼",
+      "file": "/music/midi/scn15_7.mid",
+      "serious": false,
+      "night": false
+    },
+    {
+      "id": "raindrop",
+      "title": "雨滴前奏曲",
+      "titleLatin": "Prelude in D♭ major, Op. 28 No. 15",
+      "composer": "肖邦",
+      "file": "/music/midi/chpn-p15.mid",
+      "serious": false,
+      "night": true
+    },
+    {
+      "id": "bwv-846",
+      "title": "C 大调前奏曲",
+      "titleLatin": "Prelude in C major, BWV 846",
+      "composer": "巴赫",
+      "file": "/music/midi/bach_846.mid",
+      "serious": false,
+      "night": false
+    },
+    {
+      "id": "call-of-silence-animenz",
+      "title": "Call of Silence (A叔改编)",
+      "titleLatin": "Attack on Titan S2 · Animenz Arr.",
+      "composer": "泽野弘之 · Animenz 改编",
+      "file": "/music/midi/acg/call_of_silence_animenz.mid",
+      "serious": false,
+      "night": true
+    },
+    {
+      "id": "this-game-animenz",
+      "title": "This Game (A叔改编)",
+      "titleLatin": "No Game No Life OP · Animenz Arr.",
+      "composer": "Animenz 改编",
+      "file": "/music/midi/acg/animenz_this_game.mid",
+      "serious": true,
+      "night": false
+    },
+    {
+      "id": "unravel-piano",
+      "title": "Unravel · 东京喰种",
+      "titleLatin": "Tokyo Ghoul OP · Piano Solo",
+      "composer": "TK · 钢琴独奏",
+      "file": "/music/midi/acg/unravel_piano.mid",
+      "serious": false,
+      "night": true
+    },
+    {
+      "id": "glassy-sky",
+      "title": "Glassy Sky · 琉璃苍穹",
+      "titleLatin": "Tokyo Ghoul √A · Yutaka Yamada",
+      "composer": "山田丰",
+      "file": "/music/midi/acg/glassy_sky.mid",
+      "serious": false,
+      "night": true
+    },
+    {
+      "id": "ashes-of-dreams",
+      "title": "Ashes of Dreams · 尼尔钢琴集",
+      "titleLatin": "NieR Piano Collections",
+      "composer": "冈部启一",
+      "file": "/music/midi/acg/nier_ashes_of_dreams.mid",
+      "serious": false,
+      "night": true
+    }
+  ],
+  "privateDrawerEntries": []
+}
