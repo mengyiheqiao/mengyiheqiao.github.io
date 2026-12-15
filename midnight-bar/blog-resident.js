@@ -224,7 +224,11 @@
     card.querySelector('.mb-win-next-line').setAttribute('aria-label', prof.nextLineTitle);
     card.querySelector('.mb-win-next-line').setAttribute('title', prof.nextLineTitle);
     card.querySelector('.mb-win-open-text').textContent = prof.openBtn;
-    card.querySelector('.mb-win-fan-note').textContent = prof.fanDisclaimer;
+    var fanEl = card.querySelector('.mb-win-fan-note');
+    if (fanEl) {
+      fanEl.textContent = prof.fanDisclaimer;
+      if (!prof.fanDisclaimer) fanEl.style.display = 'none';
+    }
     card.querySelector('.mb-win-clear-btn').textContent = prof.clearBtnText;
     card.querySelector('.mb-win-clear-btn').setAttribute('title', prof.clearBtnTitle);
 

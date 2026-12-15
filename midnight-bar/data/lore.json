@@ -1,7 +1,7 @@
 {
   "meta": {
-    "privacyNotice": "你的选择只保存在你自己的浏览器里",
-    "fanDisclaimer": "小克为 Claude 同人演绎，非官方",
+    "privacyNotice": "",
+    "fanDisclaimer": "",
     "clearMemoryBtn": "清除记忆",
     "clearMemoryConfirm": "清除你在零时海吧的所有本地记忆与进度？",
     "clearMemoryXiLine": "好，我就当没见过你。",
@@ -146,7 +146,7 @@
       "retryPhase3Btn": "从 Phase 3 重试（跳过演出）",
       "retryFullBtn": "直接再来一局（跳过演出）",
       "backToBarBtn": "返回零时海吧",
-      "fanNote": "小克为 Claude 同人演绎，非官方"
+      "fanNote": ""
     },
     "truthBullet": {
       "id": "open_intent_rule",

@@ -244,10 +244,18 @@
 
   function applyLoreAndFeedToLayer1() {
     if (!Lore) return;
+    var privText = Lore.get('meta.privacyNotice', '');
+    var fanText = Lore.get('meta.fanDisclaimer', '');
+    var privBar = $('mb-privacy-bar');
     var privEl = $('mb-privacy-text');
     var fanEl = $('mb-fan-disclaimer');
-    if (privEl) privEl.textContent = Lore.get('meta.privacyNotice', '');
-    if (fanEl) fanEl.textContent = Lore.get('meta.fanDisclaimer', '');
+    if (privEl) privEl.textContent = privText;
+    if (fanEl) fanEl.textContent = fanText;
+    if (privBar) {
+      var sepEl = privBar.querySelector('.mb-privacy-sep');
+      if (sepEl) sepEl.classList.toggle('is-hidden', !(privText && fanText));
+      privBar.classList.toggle('is-hidden', !(privText || fanText));
+    }
 
     // 同步 /music/tracks.json 中的新增曲目到钢琴曲谱架
     var feed = Lore.getFeed();
@@ -1741,10 +1749,11 @@
       return;
     }
     var eng = state.engine;
-    if (eng.xi.tipsy >= 65) setXiSprite('tipsy', false);
+    var xiRatio = eng.xi.tipsy / (eng.xiMaxTipsy || 180);
+    if (xiRatio >= 0.65) setXiSprite('tipsy', false);
     else if (state.seriousMode) setXiSprite('shuffling', false);
     else if (eng.phase === 'PREVIEW_MENU') setXiSprite('thinking', false);
-    else if (eng.xi.tipsy >= 30) setXiSprite('playful', false);
+    else if (xiRatio >= 0.30) setXiSprite('playful', false);
     else setXiSprite('welcome', false);
   }
 
@@ -1831,12 +1840,15 @@
     $('duel-round-badge').textContent = '第 ' + eng.round + ' 轮';
     $('duel-shells-badge').textContent = '🐚 × ' + eng.guest.shells;
 
-    $('guest-tipsy-val').textContent = eng.guest.tipsy + ' / 100°';
-    $('xi-tipsy-val').textContent = eng.xi.tipsy + ' / 100°';
-    $('guest-tipsy-bar').style.width = Math.min(100, eng.guest.tipsy) + '%';
-    $('xi-tipsy-bar').style.width = Math.min(100, eng.xi.tipsy) + '%';
+    var gMax = eng.guestMaxTipsy || 150;
+    var xMax = eng.xiMaxTipsy || 180;
+    $('guest-tipsy-val').textContent = eng.guest.tipsy + ' / ' + gMax + '°';
+    $('xi-tipsy-val').textContent = eng.xi.tipsy + ' / ' + xMax + '°';
+    $('guest-tipsy-bar').style.width = Math.min(100, (eng.guest.tipsy / gMax) * 100).toFixed(1) + '%';
+    $('xi-tipsy-bar').style.width = Math.min(100, (eng.xi.tipsy / xMax) * 100).toFixed(1) + '%';
 
-    var tipsyTier = eng.guest.tipsy >= 65 ? 'high' : (eng.guest.tipsy >= 35 ? 'mid' : 'low');
+    var gRatio = eng.guest.tipsy / gMax;
+    var tipsyTier = gRatio >= 0.65 ? 'high' : (gRatio >= 0.35 ? 'mid' : 'low');
     $('app').setAttribute('data-guest-tipsy', tipsyTier);
     $('app').setAttribute('data-climax', eng.isClimax() ? '1' : '0');
     if (state.mascots) state.mascots.setContext({ inDuel: true, guestTipsy: eng.guest.tipsy });
@@ -2588,10 +2600,11 @@
       if (!res.ok) return;
       if (res.hitLie) {
         state.sound.playBreakShatter();
-        triggerBreakSplash('论破 · BREAK!', "NO, THAT'S WRONG!  汐 +14°", '');
-        spawnTableFloatText($('xi-tipsy-val'), '论破！汐 +14°', 'good');
+        var sh = res.xiPenalty || 20;
+        triggerBreakSplash('论破 · BREAK!', "NO, THAT'S WRONG!  汐 +" + sh + '°', '');
+        spawnTableFloatText($('xi-tipsy-val'), '论破！汐 +' + sh + '°', 'good');
         if (state.mascots) state.mascots.trigger('both', 'happy', 2.6);
-        var bMsg = res.line + '（第 ' + (res.slot + 1) + ' 号杯明牌：《' + res.revealedName + '》' + res.revealedAbv + '°，汐心虚 +14°！）';
+        var bMsg = res.line + '（第 ' + (res.slot + 1) + ' 号杯明牌：《' + res.revealedName + '》' + res.revealedAbv + '°，汐心虚 +' + sh + '°！）';
         if (res.matchOver) {
           state.busy = true;
           stopSeriousTimer();
@@ -2602,10 +2615,11 @@
         }
       } else {
         state.sound.playCounterRebound();
-        triggerBreakSplash('反驳弹回 · COUNTER!', '那是真话！你动摇 +12°', 'counter');
-        spawnTableFloatText($('guest-tipsy-val'), '动摇 +12°', 'danger');
+        var bk = res.guestPenalty || 16;
+        triggerBreakSplash('反驳弹回 · COUNTER!', '那是真话！你动摇 +' + bk + '°', 'counter');
+        spawnTableFloatText($('guest-tipsy-val'), '动摇 +' + bk + '°', 'danger');
         if (state.mascots) state.mascots.trigger('claude', 'nervous', 2.4);
-        var cMsg = res.line + '（第 ' + (res.slot + 1) + ' 号杯确实是《' + res.revealedName + '》' + res.revealedAbv + '°，你动摇 +12°！）';
+        var cMsg = res.line + '（第 ' + (res.slot + 1) + ' 号杯确实是《' + res.revealedName + '》' + res.revealedAbv + '°，你动摇 +' + bk + '°！）';
         if (res.matchOver) {
           state.busy = true;
           stopSeriousTimer();
@@ -2794,7 +2808,7 @@
       var res = state.engine.playCard(card.uid, {});
       if (res.ok) {
         if (card.id === 'water') {
-          spawnTableFloatText($('guest-tipsy-val'), '缓神 -15°', 'good');
+          spawnTableFloatText($('guest-tipsy-val'), '缓神 -22°', 'good');
         } else if (card.id === 'courtesy') {
           spawnTableFloatText($('duel-tabletop'), '客随主便 · 汐先择杯', 'good');
         } else if (card.id === 'doubleToast') {
@@ -2915,7 +2929,7 @@
 
     stopSeriousTimer();
     state.sound.playRevealChime(outcome.guestDelta >= 32 || outcome.xiDelta >= 32);
-    if (outcome.guestTipsy >= 70) {
+    if ((outcome.guestTipsy / (state.engine.guestMaxTipsy || 150)) >= 0.68) {
       setTimeout(function () { state.sound.playHeartbeatSoft(); }, 250);
     }
 
@@ -2929,7 +2943,7 @@
 
     var reactSprite = null;
     if (outcome.xiDelta >= 32) {
-      reactSprite = outcome.xiTipsy >= 65 ? 'tipsy' : 'flustered';
+      reactSprite = (outcome.xiTipsy / (state.engine.xiMaxTipsy || 180)) >= 0.65 ? 'tipsy' : 'flustered';
     } else if (outcome.guestDelta >= 32) {
       reactSprite = 'playful';
     }

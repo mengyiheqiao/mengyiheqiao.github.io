@@ -152,11 +152,9 @@
       var stage = container.querySelector('#ecard-stage');
       stage.classList.toggle('is-midnight', !!engine.midnightMode);
 
-      // 顶部状态胶囊
+      // 顶部状态胶囊（无限轮筹码清零生死战）
       var roundEl = container.querySelector('#ecard-round-pill');
-      var roundLabel = engine.round <= engine.maxRounds
-        ? ('第 ' + engine.round + ' / ' + engine.maxRounds + ' 轮')
-        : '终极加赛轮';
+      var roundLabel = '第 ' + engine.round + ' 轮 · 筹码生死战';
       roundEl.textContent = roundLabel + ' · ' + (engine.playerSide === 'king' ? '你执国王方 👑' : '你执乞丐方 🗝️');
       roundEl.className = 'ecard-pill ' + (engine.playerSide === 'king' ? 'is-side-king' : 'is-side-slave');
 
@@ -169,6 +167,28 @@
       var seriousPill = container.querySelector('#ecard-serious-pill');
       if (seriousPill) {
         seriousPill.classList.toggle('is-hidden', !engine.xiSerious);
+      }
+
+      var decreePill = container.querySelector('#ecard-decree-pill');
+      if (decreePill) {
+        decreePill.classList.toggle('is-hidden', !engine.activeDecree);
+        if (engine.activeDecree) {
+          decreePill.textContent = engine.activeDecree.badge;
+          decreePill.title = engine.activeDecree.desc;
+        }
+      }
+
+      // 左侧规则条实时反映当前约法
+      var ruleStrip = container.querySelector('#ecard-rule-strip');
+      if (ruleStrip) {
+        var regM = engine.getRegicideMultiplier ? engine.getRegicideMultiplier() : 3;
+        var baseHtml =
+          '<strong>克制：</strong>国王 ＞ 农民 ＞ 乞丐 ＞ 国王（<strong>弑君 ×' + regM + '</strong>）<br>' +
+          '<strong>潮汐：</strong>农民平局倍率 <strong>+1</strong>；翻牌前可加注诈唬';
+        if (engine.activeDecree) {
+          baseHtml += '<div class="ecard-rule-decree-line"><strong>' + engine.activeDecree.badge + '：</strong>' + engine.activeDecree.shortRule + '</div>';
+        }
+        ruleStrip.innerHTML = baseHtml;
       }
 
       var watchBtn = container.querySelector('#ecard-watch-btn');
@@ -225,15 +245,37 @@
         geminiEl.innerHTML = '<span class="ecard-pet-name">Gemini</span>' + engine.geminiCue.bubble;
       }
 
-      // 中央潮汐倍率罗盘
+      // 中央潮汐倍率罗盘（随《血月弑君》《静默加码》动态变化）
       var med = container.querySelector('#ecard-tide-medallion');
       med.classList.toggle('is-high', engine.tideMultiplier >= 2);
       container.querySelector('#ecard-tide-mult').textContent = '×' + engine.tideMultiplier;
+      var regMult = engine.getRegicideMultiplier ? engine.getRegicideMultiplier() : 3;
       var potNormal = engine.baseStake * engine.tideMultiplier;
-      var potRegicide = engine.baseStake * 3 * engine.tideMultiplier;
+      var potRegicide = engine.baseStake * regMult * engine.tideMultiplier;
+      var silentNote = (engine.activeDecree && engine.activeDecree.id === 'silent_double') ? ' · 禁加注' : '';
       container.querySelector('#ecard-tide-sub').innerHTML =
-        '底池 <strong>' + potNormal + '✦</strong> · 弑君 <strong>' + potRegicide + '✦</strong>' +
-        (engine.xiRaised ? '（汐已加码）' : '');
+        '底池 <strong>' + potNormal + '✦</strong> · 弑君(×' + regMult + ') <strong>' + potRegicide + '✦</strong>' +
+        (engine.xiRaised ? '（汐已加码）' : silentNote);
+
+      // 明月照牌 / 血月弑君 桌面明牌情报提示条
+      var expEl = container.querySelector('#ecard-exposed-hint');
+      if (expEl && engine.getExposedInfo) {
+        var exp = engine.getExposedInfo();
+        var cnMap = { king: '👑 国王', citizen: '⚓ 农民', slave: '🗝️ 乞丐' };
+        if (exp && exp.mode === 'open_hand') {
+          var statusTxt = exp.xiStillInHand
+            ? ('汐手牌中明置：' + cnMap[exp.xiExposedCardId] + '（尚未打出）')
+            : ('汐原明置的 ' + cnMap[exp.xiExposedCardId] + ' 已离手（可能正扣在桌上！）');
+          expEl.textContent = '🌙 明月照牌 · ' + statusTxt;
+          expEl.classList.remove('is-hidden');
+        } else if (exp && exp.mode === 'blood_regicide') {
+          var who = exp.kingSide === 'xi' ? '汐' : '你';
+          expEl.textContent = '🩸 血月探照 · 连平 2 手：' + who + (exp.kingStillInHand ? '手里仍攥着【国王】！' : '已经打出了【国王】！');
+          expEl.classList.remove('is-hidden');
+        } else {
+          expEl.classList.add('is-hidden');
+        }
+      }
 
       renderBoardSlots();
       renderCenterActions();
@@ -300,7 +342,9 @@
       }
 
       if (engine.phase === 'DRAW_PAUSE' && engine.lastTurnResult) {
-        banner.textContent = '农民 × 农民 平局！潮汐倍率升至 ×' + engine.tideMultiplier;
+        banner.textContent = engine.lastTurnResult.rebellionDraw
+          ? ('《残局下克上》国王撞平农民！潮汐倍率升至 ×' + engine.tideMultiplier)
+          : ('农民 × 农民 平局！潮汐倍率升至 ×' + engine.tideMultiplier);
         banner.className = 'ecard-outcome-banner';
         bar.innerHTML = '<button id="ecard-act-next-turn" class="ecard-act-btn is-primary" type="button">继续下一手 (Enter)</button>';
         bar.querySelector('#ecard-act-next-turn').addEventListener('click', handleContinueAfterDraw);
@@ -309,17 +353,21 @@
 
       if (engine.phase === 'ROUND_OVER' && engine.lastTurnResult) {
         var r = engine.lastTurnResult;
+        var rMult = engine.getRegicideMultiplier ? engine.getRegicideMultiplier() : 3;
         if (r.outcome === 'xi_fold') {
           banner.textContent = '汐被筹码诈退弃牌！你赢走 +' + r.chipDelta + '✦';
           banner.className = 'ecard-outcome-banner is-win';
         } else if (r.outcome === 'player_fold') {
           banner.textContent = '及时弃牌止损（' + r.chipDelta + '✦）';
           banner.className = 'ecard-outcome-banner is-loss';
+        } else if (r.outcome === 'draw') {
+          banner.textContent = '全手牌耗尽平局收场！筹码不变';
+          banner.className = 'ecard-outcome-banner';
         } else if (r.winner === 'player') {
-          banner.textContent = (r.regicide ? '🗡️ 乞丐弑君 ×3！' : '本轮胜出！') + '赢得 +' + r.chipDelta + '✦';
+          banner.textContent = (r.regicide ? ('🗡️ 乞丐弑君 ×' + rMult + '！') : '本轮胜出！') + '赢得 +' + r.chipDelta + '✦';
           banner.className = 'ecard-outcome-banner is-win';
         } else {
-          banner.textContent = (r.regicide ? '遭汐弑君 ×3！' : '汐拿下本轮') + '（' + r.chipDelta + '✦）';
+          banner.textContent = (r.regicide ? ('遭汐弑君 ×' + rMult + '！') : '汐拿下本轮') + '（' + r.chipDelta + '✦）';
           banner.className = 'ecard-outcome-banner is-loss';
         }
         bar.innerHTML = '<button id="ecard-act-next-round" class="ecard-act-btn is-primary" type="button">进入下一轮（互换攻守）▶</button>';
@@ -364,10 +412,14 @@
         btn.style.setProperty('--fan-y', Math.round(Math.abs(off) * Math.abs(off) * 5.5) + 'px');
         btn.style.setProperty('--fan-z', String(2 + idx));
 
+        var isExposed = !!(engine.playerExposedCardUid && engine.playerExposedCardUid === card.uid);
         btn.innerHTML =
           '<div class="tarot-card-inner">' +
             '<div class="tarot-face tarot-face-back"><img src="' + getCardBackUrl() + '" alt=""></div>' +
-            '<div class="tarot-face tarot-face-front ecard-card-front">' + buildCardFrontInner(card, String(idx + 1)) + '</div>' +
+            '<div class="tarot-face tarot-face-front ecard-card-front">' +
+              buildCardFrontInner(card, String(idx + 1)) +
+              (isExposed ? '<span class="ecard-exposed-tag">👁️ 已亮明</span>' : '') +
+            '</div>' +
           '</div>';
 
         if (shouldDealAnim) {
@@ -452,13 +504,14 @@
       }
 
       if (result.regicide) {
+        var rMult2 = engine.getRegicideMultiplier ? engine.getRegicideMultiplier() : 3;
         playSfx('playBreakShatter');
         playSfx('playChipClink', 4);
         if (root.MidnightBarHost && root.MidnightBarHost.triggerBreakSplash) {
           if (result.winner === 'player') {
-            root.MidnightBarHost.triggerBreakSplash('弑君 · REGICIDE! ×3', '乞丐击穿国王 · 卷走 +' + result.chipDelta + '✦', '');
+            root.MidnightBarHost.triggerBreakSplash('弑君 · REGICIDE! ×' + rMult2, '乞丐击穿国王 · 卷走 +' + result.chipDelta + '✦', '');
           } else {
-            root.MidnightBarHost.triggerBreakSplash('遭汐弑君 · ×3!', '国王落入乞丐刀口 · ' + result.chipDelta + '✦', 'counter');
+            root.MidnightBarHost.triggerBreakSplash('遭汐弑君 · ×' + rMult2 + '!', '国王落入乞丐刀口 · ' + result.chipDelta + '✦', 'counter');
           }
         }
         updateXiSeat(result.winner === 'player' ? 'flustered' : 'playful', result.winner === 'player');
@@ -552,11 +605,34 @@
       triggerMascotsForTurn();
     }
 
+    function showDecreeAnnouncement() {
+      if (!container || !engine || !engine.activeDecree) return;
+      var dec = engine.activeDecree;
+      playSfx('playCutInSting');
+      if (root.MidnightBarHost && root.MidnightBarHost.triggerEyeCutIn) {
+        root.MidnightBarHost.triggerEyeCutIn(dec.xiQuote, 'serious', 'RULE UPDATE · 临时约法');
+      }
+      var modal = container.querySelector('#ecard-decree-modal');
+      if (!modal) return;
+      var kicker = modal.querySelector('.ecard-decree-kicker');
+      if (kicker) kicker.textContent = 'RULE UPDATE · 第 ' + engine.round + ' 轮海吧临时约法';
+      var okBtn = modal.querySelector('#ecard-decree-ok');
+      if (okBtn) okBtn.textContent = '接受约法 · 开始第 ' + engine.round + ' 轮 ▶';
+      container.querySelector('#ecard-decree-name').textContent = dec.name;
+      container.querySelector('#ecard-decree-quote').textContent = '汐：「' + dec.xiQuote + '」';
+      container.querySelector('#ecard-decree-desc').textContent = dec.desc;
+      modal.classList.remove('is-hidden');
+    }
+
     function handleStartNextRound() {
       if (busy || !engine || engine.phase !== 'ROUND_OVER') return;
       playSfx('playWaxSeal', false);
       engine.startNextRound();
       renderAll();
+      if (engine.decreeJustAnnounced && engine.activeDecree) {
+        engine.decreeJustAnnounced = false;
+        showDecreeAnnouncement();
+      }
       triggerMascotsForTurn();
     }
 
@@ -700,10 +776,16 @@
             '<img id="ecard-xi-img" class="ecard-xi-img" src="' + getSpriteUrl('playful') + '" alt="汐">' +
           '</div>' +
 
+          '<!-- 前景牌桌实景遮挡层（精准沿 69.2% 胡桃木桌沿裁切，把汐腰部以下自然藏到桌后） -->' +
+          '<div class="ecard-table-fg-wrap" aria-hidden="true">' +
+            '<img class="ecard-bg-img ecard-table-fg" src="assets/bg-card-table.webp" alt="">' +
+          '</div>' +
+
           '<header class="ecard-topbar">' +
             '<div class="ecard-top-left">' +
               '<span class="ecard-pill is-title">✦ 国王 · 农民 · 乞丐</span>' +
               '<span id="ecard-round-pill" class="ecard-pill"></span>' +
+              '<span id="ecard-decree-pill" class="ecard-pill is-decree is-hidden"></span>' +
               '<span id="ecard-serious-pill" class="ecard-pill is-serious is-hidden">★ 汐已认真 · 读心牌王</span>' +
               '<span id="ecard-mirror-pill" class="ecard-pill is-mirror is-hidden"></span>' +
             '</div>' +
@@ -727,7 +809,7 @@
                   '<div id="ecard-xi-pips" class="ecard-pips"></div>' +
                 '</div>' +
               '</div>' +
-              '<div class="ecard-rule-strip">' +
+              '<div id="ecard-rule-strip" class="ecard-rule-strip">' +
                 '<strong>克制：</strong>国王 ＞ 农民 ＞ 乞丐 ＞ 国王（<strong>弑君 ×3</strong>）<br>' +
                 '<strong>潮汐：</strong>农民平局倍率 <strong>+1</strong>；翻牌前可加注诈唬' +
               '</div>' +
@@ -750,6 +832,7 @@
             '</div>' +
 
             '<div class="ecard-center-hub">' +
+              '<div id="ecard-exposed-hint" class="ecard-exposed-hint is-hidden"></div>' +
               '<div id="ecard-tide-medallion" class="ecard-tide-medallion">' +
                 '<span class="ecard-tide-kicker">TIDE MULTIPLIER · 潮汐倍率</span>' +
                 '<strong id="ecard-tide-mult" class="ecard-tide-mult">×1</strong>' +
@@ -780,6 +863,19 @@
           '</div>' +
 
           '<div id="ecard-fx-layer" class="ecard-fx-layer" aria-hidden="true"></div>' +
+
+          '<!-- 第 3 轮下半场临时约法（局中改规则）翻牌公告弹窗 -->' +
+          '<div id="ecard-decree-modal" class="ecard-modal-backdrop is-hidden">' +
+            '<div class="ecard-modal-card ecard-decree-card">' +
+              '<span class="ecard-decree-kicker">RULE UPDATE · 第 3 轮海吧临时约法</span>' +
+              '<h3 id="ecard-decree-name" class="ecard-decree-title"></h3>' +
+              '<p id="ecard-decree-quote" class="ecard-decree-quote"></p>' +
+              '<div id="ecard-decree-desc" class="ecard-decree-desc"></div>' +
+              '<div class="ecard-modal-actions" style="justify-content:center;">' +
+                '<button id="ecard-decree-ok" class="ecard-act-btn is-primary" type="button">接受约法 · 继续下半场 ▶</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
 
           '<!-- 星月火漆 SHA-256 羊皮验印弹窗 -->' +
           '<div id="ecard-audit-modal" class="ecard-modal-backdrop is-hidden">' +
@@ -833,6 +929,10 @@
       function closeAudit() { mountEl.querySelector('#ecard-audit-modal').classList.add('is-hidden'); }
       mountEl.querySelector('#ecard-audit-close').addEventListener('click', closeAudit);
       mountEl.querySelector('#ecard-audit-close-2').addEventListener('click', closeAudit);
+      mountEl.querySelector('#ecard-decree-ok').addEventListener('click', function () {
+        mountEl.querySelector('#ecard-decree-modal').classList.add('is-hidden');
+        playSfx('playCardFlip');
+      });
 
       mountEl.querySelector('#ecard-mute-btn').addEventListener('click', function () {
         var s = getSound();
@@ -861,6 +961,14 @@
       // 键盘快捷键：1~5 出牌 / Enter 翻牌或下一手 / R 加注 / F 弃牌 / V 验印 / M 静音 / Esc 关弹窗
       keyHandler = function (e) {
         if (!container || container.classList.contains('is-hidden')) return;
+        var decOpen = !container.querySelector('#ecard-decree-modal').classList.contains('is-hidden');
+        if (decOpen) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+            e.preventDefault();
+            container.querySelector('#ecard-decree-modal').classList.add('is-hidden');
+          }
+          return;
+        }
         var auditOpen = !container.querySelector('#ecard-audit-modal').classList.contains('is-hidden');
         if (e.key === 'Escape' && auditOpen) { closeAudit(); return; }
         if (auditOpen) return;

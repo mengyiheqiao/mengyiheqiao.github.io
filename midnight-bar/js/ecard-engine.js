@@ -48,6 +48,41 @@
     }
   };
 
+  var RULE_DECREES = [
+    {
+      id: 'open_hand',
+      name: '《明月照牌》',
+      badge: '📜 约法 · 明月照牌',
+      shortRule: '双方每轮随机明置 1 张手牌',
+      desc: '下半场每轮开局，月光随机照亮双方各 1 张手牌——信息差当场摊开，敢不敢迎着明牌反制？',
+      xiQuote: '打到下半场了，藏得太严实没意思。——接下来追加约法《明月照牌》，让月光替我们各翻开一张手牌♪'
+    },
+    {
+      id: 'silent_double',
+      name: '《静默加码》',
+      badge: '📜 约法 · 静默加码',
+      shortRule: '禁止加注与弃牌，起手倍率再 +1',
+      desc: '下半场撤掉推注与弃牌退路，但起手潮汐倍率直接额外 +1（常规 ×2 起步、零时局 ×3 起步）！',
+      xiQuote: '后两轮不许拿筹码虚张声势，也不许逃跑——倍率直接加一格，纯靠读心硬碰硬。'
+    },
+    {
+      id: 'blood_regicide',
+      name: '《血月弑君》',
+      badge: '📜 约法 · 血月弑君',
+      shortRule: '乞丐弑君赔率暴涨至 ×4，连平 2 手揭露国王去向',
+      desc: '下半场乞丐击穿国王赔率升为 ×4！且一旦农民连平两手，桌面将直接揭露国王方手里是否还攥着国王。',
+      xiQuote: '嫌 ×3 还不够心跳？后两轮改《血月弑君》——乞丐抓到国王直接 ×4，敢不敢来赌命？'
+    },
+    {
+      id: 'endgame_rebellion',
+      name: '《残局下克上》',
+      badge: '📜 约法 · 残局下克上',
+      shortRule: '第 4~5 手残局，国王不再压制农民而是撞平涨倍率',
+      desc: '拖到最后两张手牌（第 4~5 手）时，国王撞上农民将不再胜出，而是撞平并继续抬高潮汐倍率！',
+      xiQuote: '总爱把国王捂到最后两张可太赖皮了。下半场改规矩——第 4 手起，国王压不住农民哦♪'
+    }
+  ];
+
   /* ------------------------------------------------------------------------
      标准 FIPS 180-4 纯 JS SHA-256（与浏览器 crypto.subtle / Node crypto 比特一致）
      ------------------------------------------------------------------------ */
@@ -213,6 +248,7 @@
   }
 
   ECardDuelEngine.CARD_DEFS = CARD_DEFS;
+  ECardDuelEngine.RULE_DECREES = RULE_DECREES;
   ECardDuelEngine.sha256Hex = sha256Hex;
   ECardDuelEngine.formatWaxCrest = formatWaxCrest;
   ECardDuelEngine.isRealMidnightWindow = isRealMidnightWindow;
@@ -222,7 +258,7 @@
     this.totalChips = 20;
     this.playerChips = 10;
     this.xiChips = 10;
-    this.maxRounds = 4;
+    this.deathmatch = true; // 无限轮筹码清零生死战：直到一方筹码归 0 才分胜负
     this.round = 0;
     this.turnInRound = 0;
     this.midnightMode = false;
@@ -253,6 +289,14 @@
     this.mirrorTargetTurn = null;
     this.mirrorLabel = null;
     this.roundPlan = null; // { id, label, targetAceTurn, bluffTurn, readNote }
+
+    // 第 3 轮「下半场临时约法」（局中改规则）
+    this.activeDecree = null;
+    this.decreeJustAnnounced = false;
+    this.xiExposedCardUid = null;
+    this.xiExposedCardId = null;
+    this.playerExposedCardUid = null;
+    this.playerExposedCardId = null;
 
     this.stats = {
       playerRaises: 0,
@@ -485,11 +529,49 @@
     var realMid = options.realMidnight != null ? !!options.realMidnight : isRealMidnightWindow();
     this.realMidnightWindow = realMid;
     this.midnightMode = options.midnightMode != null ? !!options.midnightMode : realMid;
+    this.forcedDecreeId = options.forceDecreeId || null;
     if (options.pastMemory !== undefined) {
       this.pastMemory = options.pastMemory;
     }
     this.round = 0;
     return this.startNextRound();
+  };
+
+  ECardDuelEngine.prototype.getRegicideMultiplier = function () {
+    return (this.activeDecree && this.activeDecree.id === 'blood_regicide') ? 4 : 3;
+  };
+
+  ECardDuelEngine.prototype.getExposedInfo = function () {
+    if (!this.activeDecree) return null;
+    if (this.activeDecree.id === 'open_hand') {
+      var xiStillHolding = false;
+      for (var i = 0; i < this.xiHand.length; i++) {
+        if (this.xiHand[i].uid === this.xiExposedCardUid) { xiStillHolding = true; break; }
+      }
+      var xiInSeal = !!(this.currentSeal && this.currentSeal.cardObj && this.currentSeal.cardObj.uid === this.xiExposedCardUid);
+      return {
+        mode: 'open_hand',
+        xiExposedCardId: this.xiExposedCardId,
+        xiStillInHand: xiStillHolding,
+        xiMayBeSealedOrPlayed: !xiStillHolding,
+        xiInSealHidden: xiInSeal,
+        playerExposedCardUid: this.playerExposedCardUid,
+        playerExposedCardId: this.playerExposedCardId
+      };
+    }
+    if (this.activeDecree.id === 'blood_regicide' && this.discardCount >= 2) {
+      var kingSideHand = this.xiSide === 'king' ? this.xiHand : this.playerHand;
+      var kingStillInHand = false;
+      for (var j = 0; j < kingSideHand.length; j++) {
+        if (kingSideHand[j].id === 'king') { kingStillInHand = true; break; }
+      }
+      return {
+        mode: 'blood_regicide',
+        kingSide: this.xiSide === 'king' ? 'xi' : 'player',
+        kingStillInHand: kingStillInHand
+      };
+    }
+    return null;
   };
 
   ECardDuelEngine.prototype.startNextRound = function () {
@@ -507,12 +589,52 @@
     this.playerPendingCard = null;
     this.lastTurnResult = null;
 
-    this.playerSide = (this.round % 2 === 1 && this.round <= 4) ? 'king' : 'slave';
+    this.playerSide = (this.round % 2 === 1) ? 'king' : 'slave';
     this.xiSide = this.playerSide === 'king' ? 'slave' : 'king';
     this.playerHand = makeHandForSide(this.playerSide, this.uidCounter);
     this.xiHand = makeHandForSide(this.xiSide, this.uidCounter);
 
+    // 无限轮生死战：每逢第 3、6、9… 轮刷新一条新的海吧临时约法（尽量不与上一条重复）
+    this.decreeJustAnnounced = false;
+    this.xiExposedCardUid = null;
+    this.xiExposedCardId = null;
+    this.playerExposedCardUid = null;
+    this.playerExposedCardId = null;
+
+    if (this.round >= 3 && this.round % 3 === 0) {
+      var chosenDecree = null;
+      if (this.forcedDecreeId) {
+        for (var d = 0; d < RULE_DECREES.length; d++) {
+          if (RULE_DECREES[d].id === this.forcedDecreeId) { chosenDecree = RULE_DECREES[d]; break; }
+        }
+      }
+      if (!chosenDecree) {
+        var prevId = this.activeDecree ? this.activeDecree.id : null;
+        var pool = RULE_DECREES.filter(function (dec) { return dec.id !== prevId; });
+        chosenDecree = pickOne(pool.length ? pool : RULE_DECREES, this.rng);
+      }
+      this.activeDecree = chosenDecree;
+      this.decreeJustAnnounced = true;
+    }
+
+    if (this.activeDecree && this.activeDecree.id === 'silent_double') {
+      this.tideMultiplier += 1;
+    } else if (this.activeDecree && this.activeDecree.id === 'open_hand') {
+      var xExp = pickOne(this.xiHand, this.rng);
+      var pExp = pickOne(this.playerHand, this.rng);
+      this.xiExposedCardUid = xExp.uid;
+      this.xiExposedCardId = xExp.id;
+      this.playerExposedCardUid = pExp.uid;
+      this.playerExposedCardId = pExp.id;
+    }
+
     this.planRoundTactic();
+    // 约法适配：残局下克上时，汐执国王不会计划第 4~5 手出国王；若明月照牌暴露了玩家乞丐/国王，汐适度修正目标回合
+    if (this.activeDecree && this.activeDecree.id === 'endgame_rebellion' && this.xiSide === 'king' && this.roundPlan) {
+      if (this.roundPlan.targetAceTurn >= 4) {
+        this.roundPlan.targetAceTurn = pickOne([1, 2, 3], this.rng);
+      }
+    }
     return this.beginTurn();
   };
 
@@ -719,6 +841,7 @@
   };
 
   ECardDuelEngine.prototype.canRaiseNow = function () {
+    if (this.activeDecree && this.activeDecree.id === 'silent_double') return false;
     if (this.phase !== 'STANDOFF' || this.xiRaised || this.playerRaised) return false;
     return this.playerChips >= 2 && this.xiChips >= 2;
   };
@@ -743,7 +866,8 @@
     // 汐仅凭自己的暗牌、战术蓝图和玩家筹码/弃牌倾向决定是否主动推注施压
     var xiCardId = this.currentSeal.cardId;
     var plan = this.roundPlan || {};
-    var xiCanAfford = this.xiChips >= 2 && this.playerChips >= 2;
+    var raiseForbidden = !!(this.activeDecree && this.activeDecree.id === 'silent_double');
+    var xiCanAfford = !raiseForbidden && this.xiChips >= 2 && this.playerChips >= 2;
     var xiRaiseProb = 0;
     if (xiCanAfford) {
       if (xiCardId === 'slave' && (plan.id === 'SNIPE_KING' || plan.id === 'LEVEL2_COUNTER' || plan.id === 'BAIT_TIDE')) {
@@ -898,15 +1022,8 @@
   };
 
   ECardDuelEngine.prototype.checkIfMatchEndedAfterRound = function () {
+    // 筹码清零生死战：仅当一方筹码彻底输光（0 ✦）才结束对局！
     if (this.playerChips <= 0 || this.xiChips <= 0) {
-      this.finishMatch();
-      return true;
-    }
-    if (this.round >= this.maxRounds && this.playerChips !== this.xiChips) {
-      this.finishMatch();
-      return true;
-    }
-    if (this.round >= this.maxRounds + 1) {
       this.finishMatch();
       return true;
     }
@@ -937,14 +1054,22 @@
       if (pCard.id === 'citizen') this.stats.bluffShowdowns += 1;
     }
 
-    // 情况 1：农民 × 农民 -> 潮汐加压（倍率 +1）
-    if (pCard.id === 'citizen' && xCard.id === 'citizen') {
+    // 情况 1：农民 × 农民，或《残局下克上》第 4~5 手国王撞农民 -> 潮汐加压（倍率 +1）
+    var isRebellionDraw = !!(
+      this.activeDecree &&
+      this.activeDecree.id === 'endgame_rebellion' &&
+      this.turnInRound >= 4 &&
+      ((pCard.id === 'king' && xCard.id === 'citizen') || (pCard.id === 'citizen' && xCard.id === 'king'))
+    );
+    if ((pCard.id === 'citizen' && xCard.id === 'citizen') || isRebellionDraw) {
       this.discardCount += 1;
       this.tideMultiplier += 1;
-      this.markAuditRevealed(seal, pCard.id, revealedAt, 'draw');
+      this.markAuditRevealed(seal, pCard.id, revealedAt, isRebellionDraw ? 'rebellion_draw' : 'draw');
 
       this.xiMood = this.tideMultiplier >= 3 || this.xiSerious ? 'shuffling' : 'thinking';
-      if (xiCalledRaise && caughtBluffSpam) {
+      if (isRebellionDraw) {
+        this.xiSpeech = '《残局下克上》触发——第 ' + this.turnInRound + ' 手国王压不住农民！平局弃牌，潮汐倍率升到 ×' + this.tideMultiplier + '！';
+      } else if (xiCalledRaise && caughtBluffSpam) {
         this.xiSpeech = '我早看出你爱拿农民乱推注了——直接跟死你！潮汐倍率涨到 ×' + this.tideMultiplier + '，下回别再演这套。';
       } else if (xiCalledRaise) {
         this.xiSpeech = '呵，果然是拿农民诈唬——撞平！潮汐倍率涨到 ×' + this.tideMultiplier + '，你这套牌路我记下了。';
@@ -952,8 +1077,13 @@
         this.xiSpeech = '农民撞平，潮汐倍率涨到 ×' + this.tideMultiplier + '。越往后拖，容错越低哦。';
       }
 
+      // 极端情况：若双方手牌已全部耗尽（第 5 手触发下克上撞平），按平局结束本轮
+      var outOfCards = this.playerHand.length === 0 || this.xiHand.length === 0;
+      var matchOverOnEmpty = outOfCards ? this.checkIfMatchEndedAfterRound() : false;
+
       this.lastTurnResult = {
         outcome: 'draw',
+        rebellionDraw: isRebellionDraw,
         winner: null,
         regicide: false,
         chipDelta: 0,
@@ -962,12 +1092,13 @@
         seal: seal,
         xiCalledRaise: xiCalledRaise,
         newMultiplier: this.tideMultiplier,
-        roundEnded: false,
-        matchOver: false,
+        roundEnded: outOfCards,
+        matchOver: matchOverOnEmpty,
+        matchWinner: this.matchWinner,
         xiSpeech: this.xiSpeech
       };
 
-      this.phase = 'DRAW_PAUSE';
+      this.phase = matchOverOnEmpty ? 'MATCH_OVER' : (outOfCards ? 'ROUND_OVER' : 'DRAW_PAUSE');
       return { ok: true, result: this.lastTurnResult };
     }
 
@@ -994,7 +1125,8 @@
     if (winner === 'player') this.stats.playerWinsInMatch += 1;
     this.refreshSeriousState();
 
-    var multFactor = regicide ? 3 : 1;
+    var regMult = this.getRegicideMultiplier();
+    var multFactor = regicide ? regMult : 1;
     var rawPot = this.baseStake * multFactor * this.tideMultiplier;
     var chipDelta = 0;
 
@@ -1020,13 +1152,13 @@
     var plan = this.roundPlan || {};
     if (winner === 'player' && regicide) {
       this.xiMood = 'flustered';
-      this.xiSpeech = '……！！乞丐直接捅穿了我的国王？！×3 倍率被你卷走 ' + chipDelta + ' 枚筹码……行，下一轮我要动真格了！';
+      this.xiSpeech = '……！！乞丐直接捅穿了我的国王？！×' + regMult + ' 倍率被你卷走 ' + chipDelta + ' 枚筹码……行，下一轮我要动真格了！';
     } else if (winner === 'xi' && regicide) {
       this.xiMood = 'playful';
       if (plan.id === 'SNIPE_KING' || plan.id === 'LEVEL2_COUNTER') {
-        this.xiSpeech = '正中下怀——我早就蹲好你第 ' + this.turnInRound + ' 手拍国王了！弑君 ×3，这 ' + Math.abs(chipDelta) + ' 枚筹码收下咯♪';
+        this.xiSpeech = '正中下怀——我早就蹲好你第 ' + this.turnInRound + ' 手拍国王了！弑君 ×' + regMult + '，这 ' + Math.abs(chipDelta) + ' 枚筹码收下咯♪';
       } else {
-        this.xiSpeech = '抓到了——你的国王正好撞在我的乞丐刀口上♪ 弑君 ×3，这 ' + Math.abs(chipDelta) + ' 枚筹码归我啦！';
+        this.xiSpeech = '抓到了——你的国王正好撞在我的乞丐刀口上♪ 弑君 ×' + regMult + '，这 ' + Math.abs(chipDelta) + ' 枚筹码归我啦！';
       }
     } else if (winner === 'xi' && xCard.id === 'citizen' && pCard.id === 'slave' && plan.id === 'DODGE_AMBUSH') {
       this.xiMood = 'playful';

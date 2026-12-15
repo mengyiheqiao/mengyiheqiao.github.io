@@ -236,7 +236,10 @@
       mountEl.querySelector('#act2-retry-btn').textContent = loreGet('act2.ui.retryFullBtn');
       mountEl.querySelector('#act2-end-bar-btn').textContent = loreGet('act2.ui.backToBarBtn');
       mountEl.querySelector('#act2-back-btn').textContent = loreGet('act2.ui.backToBarBtn');
-      mountEl.querySelector('#act2-fan-note').textContent = loreGet('act2.ui.fanNote');
+      var act2FanText = loreGet('act2.ui.fanNote');
+      mountEl.querySelector('#act2-fan-note').textContent = act2FanText;
+      var act2Footer = mountEl.querySelector('.act2-footer');
+      if (act2Footer && !act2FanText) act2Footer.classList.add('is-hidden');
 
       var muteBtn = mountEl.querySelector('#act2-mute-btn');
       function updateMuteBtn() {
