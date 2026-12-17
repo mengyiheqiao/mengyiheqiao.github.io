@@ -17,6 +17,8 @@
     var busy = false;
     var timers = [];
     var dealtRound = -1;
+    var suspenseUsedRound = -1;
+    var climaxLocked = false;
 
     function schedule(fn, ms) {
       var id = setTimeout(fn, ms);
@@ -125,9 +127,10 @@
     function syncAtmosphere() {
       if (!container || !engine) return;
       var stage = container.querySelector('#ecard-stage');
-      var mode = engine.midnightMode
-        ? 'midnight'
-        : ((engine.playerChips <= 3 || engine.xiChips <= 3 || engine.tideMultiplier >= 3 || engine.xiSerious) ? 'climax' : 'duel');
+      if (engine.playerChips <= 3 || engine.xiChips <= 3 || engine.xiSerious) {
+        climaxLocked = true;
+      }
+      var mode = engine.midnightMode ? 'midnight' : (climaxLocked ? 'climax' : 'duel');
       if (stage) {
         stage.classList.toggle('is-climax', mode === 'climax');
       }
@@ -144,6 +147,9 @@
       clearTimers();
       playSfx('cancelSuspenseReveal');
       busy = false;
+      dealtRound = -1;
+      suspenseUsedRound = -1;
+      climaxLocked = false;
       mascots = null;
       if (keyHandler) {
         document.removeEventListener('keydown', keyHandler);
@@ -511,16 +517,17 @@
       var res = engine.playerSetCard(cardUid);
       if (!res.ok) return;
       if (res.xiRaised) {
-        playSfx('playChipClink', 2);
         if (root.MidnightBarHost && root.MidnightBarHost.triggerEyeCutIn) {
-          root.MidnightBarHost.triggerEyeCutIn(res.xiSpeech, 'serious', 'RAISE · 汐主动加码');
+          schedule(function () {
+            if (!container || !engine) return;
+            root.MidnightBarHost.triggerEyeCutIn(res.xiSpeech, 'serious', 'RAISE · 汐主动加码');
+          }, 110);
         }
       }
       renderAll();
     }
 
     function applyShowdownFeedback(result) {
-      playSfx('playWaxSeal', true);
       if (result.outcome === 'draw') {
         playSfx('playCardFlip');
         var med = container.querySelector('#ecard-tide-medallion');
@@ -536,7 +543,10 @@
       if (result.regicide) {
         var rMult2 = engine.getRegicideMultiplier ? engine.getRegicideMultiplier() : 3;
         playSfx('playBreakShatter');
-        playSfx('playChipClink', 4);
+        schedule(function () {
+          if (!container || !engine) return;
+          playSfx('playChipClink', 2);
+        }, 150);
         if (root.MidnightBarHost && root.MidnightBarHost.triggerBreakSplash) {
           if (result.winner === 'player') {
             root.MidnightBarHost.triggerBreakSplash('弑君 · REGICIDE! ×' + rMult2, '乞丐击穿国王 · 卷走 +' + result.chipDelta + '✦', '');
@@ -546,7 +556,7 @@
         }
         updateXiSeat(result.winner === 'player' ? 'flustered' : 'playful', result.winner === 'player');
       } else {
-        playSfx('playChipClink', Math.min(3, Math.abs(result.chipDelta)));
+        playSfx('playChipClink', Math.min(2, Math.abs(result.chipDelta)));
       }
 
       if (result.chipDelta > 0) {
@@ -583,15 +593,22 @@
       }
     }
 
+    function shouldTriggerSuspense(extraCritical) {
+      if (!engine || suspenseUsedRound === engine.round) return false;
+      var pot = engine.baseStake * engine.tideMultiplier;
+      var matchPoint = (engine.playerChips <= pot || engine.xiChips <= pot);
+      return !!(extraCritical || matchPoint || engine.tideMultiplier >= 3);
+    }
+
     function runSuspenseThenReveal(isHighStakes, performFn) {
       var xiCard = container.querySelector('#ecard-xi-slot .ecard-board-card');
       var pCard = container.querySelector('#ecard-player-slot .ecard-board-card');
-      if (xiCard) xiCard.classList.add('is-suspense');
-      if (pCard) pCard.classList.add('is-suspense');
-
       var snd = getSound();
       if (isHighStakes && snd && typeof snd.playSuspenseReveal === 'function') {
-        snd.playSuspenseReveal(1050, function () {
+        suspenseUsedRound = engine.round;
+        if (xiCard) xiCard.classList.add('is-suspense');
+        if (pCard) pCard.classList.add('is-suspense');
+        snd.playSuspenseReveal(460, function () {
           if (!container || !engine) return;
           performFn();
         });
@@ -599,14 +616,14 @@
         schedule(function () {
           if (!container || !engine) return;
           performFn();
-        }, 180);
+        }, 85);
       }
     }
 
     function handleShowdown() {
       if (busy || !engine || engine.phase !== 'STANDOFF') return;
       busy = true;
-      var highStakes = !!(engine.tideMultiplier >= 2 || engine.xiRaised || engine.playerChips <= 4 || engine.xiChips <= 4 || engine.round >= 3);
+      var highStakes = shouldTriggerSuspense(false);
       runSuspenseThenReveal(highStakes, function () {
         var res = engine.resolveShowdown();
         if (!res.ok) { busy = false; return; }
@@ -620,8 +637,7 @@
       playSfx('playChipClink', 2);
       busy = true;
       var speechEl = container.querySelector('#ecard-speech-text');
-      if (speechEl) speechEl.textContent = '……接下了。等三声心跳，一起翻开。';
-      var highStakes = !!(engine.tideMultiplier >= 2 || engine.playerChips <= 4 || engine.xiChips <= 4 || engine.round >= 2);
+      if (speechEl) speechEl.textContent = '……接下了。一起翻开。';
       var res = engine.playerRaise();
       if (!res.ok) { busy = false; return; }
       if (res.xiFolded) {
@@ -639,8 +655,9 @@
         busy = false;
         return;
       }
-      // 汐跟注硬接 -> 保留背面悬念静音，随后同步 3D 翻牌与反馈
-      runSuspenseThenReveal(highStakes || !!(res.result && (res.result.regicide || res.result.matchOver)), function () {
+      var highStakes = shouldTriggerSuspense(!!(res.result && (res.result.regicide || res.result.matchOver)));
+      // 汐跟注硬接 -> 同步 3D 翻牌与反馈（仅高倍率/赛点加短悬念）
+      runSuspenseThenReveal(highStakes, function () {
         renderAll();
         flipAndFeedback(res.result);
       });
@@ -661,7 +678,7 @@
 
     function handleContinueAfterDraw() {
       if (busy || !engine || engine.phase !== 'DRAW_PAUSE') return;
-      playSfx('playWaxSeal', false);
+      playSfx('playCardFlip');
       engine.continueAfterDraw();
       renderAll();
       triggerMascotsForTurn();
@@ -688,7 +705,6 @@
 
     function handleStartNextRound() {
       if (busy || !engine || engine.phase !== 'ROUND_OVER') return;
-      playSfx('playWaxSeal', false);
       engine.startNextRound();
       renderAll();
       if (engine.decreeJustAnnounced && engine.activeDecree) {
@@ -801,6 +817,8 @@
     function startNewMatch(midnightFlag) {
       var past = (root.MidnightProfile && root.MidnightProfile.load) ? root.MidnightProfile.load().ecard : null;
       dealtRound = -1;
+      suspenseUsedRound = -1;
+      climaxLocked = false;
       engine.startMatch({
         midnightMode: midnightFlag,
         pastMemory: past

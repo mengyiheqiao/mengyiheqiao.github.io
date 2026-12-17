@@ -400,6 +400,11 @@
         if (!$('vn-choices').classList.contains('is-hidden')) return;
         e.preventDefault();
         advanceCaption();
+      } else if ((e.code === 'Space' || e.code === 'Enter') && state.mode === 'duel' && !state.busy && state.engine && state.engine.phase === 'ROUND_END') {
+        if ($('ending-overlay').classList.contains('is-hidden') && $('cg-modal').classList.contains('is-hidden')) {
+          e.preventDefault();
+          $('btn-next-round').click();
+        }
       } else if (e.code === 'Escape') {
         if (!$('cg-modal').classList.contains('is-hidden')) {
           $('cg-modal').classList.add('is-hidden');
@@ -1876,6 +1881,8 @@
 
   function renderDuelState(speechText, spriteOverride) {
     var eng = state.engine;
+    var duelHudEl = $('duel-hud');
+    if (duelHudEl) duelHudEl.setAttribute('data-phase', eng.phase || '');
     $('duel-round-badge').textContent = '第 ' + eng.round + ' 轮';
     $('duel-shells-badge').textContent = '🐚 × ' + eng.guest.shells;
 
@@ -3038,7 +3045,7 @@
     if (isDramatic && state.sound && state.sound.playSuspenseReveal) {
       stopSeriousTimer();
       state.busy = true;
-      state.sound.playSuspenseReveal(1050, function () {
+      state.sound.playSuspenseReveal(760, function () {
         if (state.mode !== 'duel') return;
         state.busy = false;
         completeCupReveal(outcome);
