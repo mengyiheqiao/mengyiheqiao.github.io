@@ -132,6 +132,7 @@
     touchHoldTimer: null,
     lastAromaSlot: null,
     lastSpikeAt: 0,
+    breakSplashUsedInMatch: false,
     cutinTimer: null,
     breakSplashTimer: null,
     seriousTimerId: null,
@@ -499,6 +500,11 @@
     }
   }
 
+  function setLightingState(lightMode) {
+    var appEl = $('app');
+    if (appEl) appEl.setAttribute('data-light', lightMode || 'explore');
+  }
+
   function enterRoom(roomName, withTransition, entryBiasX) {
     closeCaption();
     state.mode = 'explore';
@@ -506,10 +512,14 @@
     clearHoverTimer();
     clearTouchHoldTimer();
     stopIdleWhispers();
+    if (state.sound && state.sound.cancelSuspenseReveal) {
+      state.sound.cancelSuspenseReveal();
+    }
 
     var appEl = $('app');
     appEl.setAttribute('data-room', roomName);
     appEl.setAttribute('data-mode', 'explore');
+    setLightingState('explore');
     appEl.classList.remove('is-scanning');
     $('duel-hud').classList.add('is-hidden');
     $('ending-overlay').classList.add('is-hidden');
@@ -576,6 +586,9 @@
       }
       if (state.ambient) state.ambient.setMode(isIndoor ? 'counter' : 'exterior');
       state.sound.setIndoorMode(isIndoor);
+      if (state.sound.setMusicMood) {
+        state.sound.setMusicMood(isIndoor ? 'chat' : 'door');
+      }
       handleCameraSpatialAudio(typeof entryBiasX === 'number' ? entryBiasX : 0);
       updateObjectivePill();
       renderHotspotsForRoom(roomName);
@@ -1668,12 +1681,14 @@
     state.xiFlippedCard = null;
     state.seenCardUids = {};
     state.lastResultWasLoss = false;
+    state.breakSplashUsedInMatch = false;
     clearAimArc();
     var fxLayer = $('duel-fx-layer');
     if (fxLayer) fxLayer.innerHTML = '';
     resetRoundHesitation();
 
     $('app').setAttribute('data-mode', 'duel');
+    setLightingState(state.seriousMode ? 'climax' : 'duel');
     $('app').classList.remove('is-scanning');
     $('dr-reticle').classList.add('is-hidden');
     $('ending-overlay').classList.add('is-hidden');
@@ -1686,6 +1701,10 @@
       bonusShells: state.bonusShells,
       seriousMode: state.seriousMode
     });
+
+    if (state.sound && state.sound.setMusicMood) {
+      state.sound.setMusicMood(setup.seriousMode ? 'climax' : 'duel');
+    }
 
     $('duel-serious-badge').classList.toggle('is-hidden', !setup.seriousMode);
 
@@ -1790,21 +1809,23 @@
     $('duel-timer-val').textContent = '8.0s';
     $('duel-timer-fill').style.width = '100%';
 
-    var lastSecInt = 8;
+    var beatAccMs = 0;
+    var beatTargetMs = state.sound && state.sound.getBeatIntervalMs ? state.sound.getBeatIntervalMs() : 520;
     state.seriousTimerId = setInterval(function () {
       if (state.mode !== 'duel' || state.engine.phase !== 'CARD_AND_PICK' || state.busy) return;
       state.seriousTimeLeft = Math.max(0, state.seriousTimeLeft - 0.1);
       $('duel-timer-val').textContent = state.seriousTimeLeft.toFixed(1) + 's';
       $('duel-timer-fill').style.width = ((state.seriousTimeLeft / 8.0) * 100).toFixed(1) + '%';
 
-      var curInt = Math.ceil(state.seriousTimeLeft);
-      if (curInt < lastSecInt) {
-        lastSecInt = curInt;
-        if (curInt <= 3 && curInt > 0) {
-          wrap.classList.add('is-critical');
-          state.sound.playTickUrgent(true);
-        } else if (curInt > 0) {
-          state.sound.playTickUrgent(false);
+      var isCrit = state.seriousTimeLeft <= 3.0 && state.seriousTimeLeft > 0;
+      wrap.classList.toggle('is-critical', isCrit);
+
+      beatAccMs += 100;
+      if (beatAccMs >= beatTargetMs) {
+        beatAccMs -= beatTargetMs;
+        beatTargetMs = state.sound && state.sound.getBeatIntervalMs ? state.sound.getBeatIntervalMs() : 520;
+        if (state.seriousTimeLeft > 0) {
+          state.sound.playTickUrgent(isCrit);
         }
       }
 
@@ -1835,6 +1856,24 @@
     }
   }
 
+  function updateTipsyGobletSvg(rectId, topId, ratio, isXi) {
+    var rect = $(rectId);
+    var topLine = $(topId);
+    if (!rect || !topLine) return;
+    var pct = Math.max(0, Math.min(1, ratio || 0));
+    var h = pct <= 0 ? 0 : Math.max(2.2, Math.round(pct * 18.5 * 10) / 10);
+    var y = 28 - h;
+    var color = isXi
+      ? (pct >= 0.7 ? '#cf6c77' : (pct >= 0.35 ? '#c48872' : '#7498cc'))
+      : (pct >= 0.7 ? '#d95b6c' : (pct >= 0.35 ? '#dfb06a' : '#6ab8b0'));
+    rect.setAttribute('y', String(y));
+    rect.setAttribute('height', String(h));
+    rect.setAttribute('fill', color);
+    topLine.setAttribute('y1', String(y));
+    topLine.setAttribute('y2', String(y));
+    topLine.setAttribute('opacity', pct <= 0 ? '0' : '0.88');
+  }
+
   function renderDuelState(speechText, spriteOverride) {
     var eng = state.engine;
     $('duel-round-badge').textContent = '第 ' + eng.round + ' 轮';
@@ -1846,11 +1885,18 @@
     $('xi-tipsy-val').textContent = eng.xi.tipsy + ' / ' + xMax + '°';
     $('guest-tipsy-bar').style.width = Math.min(100, (eng.guest.tipsy / gMax) * 100).toFixed(1) + '%';
     $('xi-tipsy-bar').style.width = Math.min(100, (eng.xi.tipsy / xMax) * 100).toFixed(1) + '%';
+    updateTipsyGobletSvg('guest-cup-liq', 'guest-cup-top', eng.guest.tipsy / gMax, false);
+    updateTipsyGobletSvg('xi-cup-liq', 'xi-cup-top', eng.xi.tipsy / xMax, true);
 
     var gRatio = eng.guest.tipsy / gMax;
     var tipsyTier = gRatio >= 0.65 ? 'high' : (gRatio >= 0.35 ? 'mid' : 'low');
+    var inClimax = eng.isClimax() || state.seriousMode;
     $('app').setAttribute('data-guest-tipsy', tipsyTier);
     $('app').setAttribute('data-climax', eng.isClimax() ? '1' : '0');
+    setLightingState(inClimax ? 'climax' : 'duel');
+    if (state.sound && state.sound.setMusicMood) {
+      state.sound.setMusicMood(inClimax ? 'climax' : 'duel');
+    }
     if (state.mascots) state.mascots.setContext({ inDuel: true, guestTipsy: eng.guest.tipsy });
 
     updateXiDuelStandee(spriteOverride);
@@ -2590,6 +2636,9 @@
       clearAimArc();
       $('app').setAttribute('data-guest-tipsy', 'low');
       $('app').removeAttribute('data-climax');
+      if (state.sound && state.sound.cancelSuspenseReveal) {
+        state.sound.cancelSuspenseReveal();
+      }
       enterRoom('counter', false);
     });
 
@@ -2599,9 +2648,15 @@
       var res = state.engine.fireDebateBullet();
       if (!res.ok) return;
       if (res.hitLie) {
-        state.sound.playBreakShatter();
         var sh = res.xiPenalty || 20;
-        triggerBreakSplash('论破 · BREAK!', "NO, THAT'S WRONG!  汐 +" + sh + '°', '');
+        if (!state.breakSplashUsedInMatch) {
+          state.breakSplashUsedInMatch = true;
+          state.sound.playBreakShatter();
+          triggerBreakSplash('论破 · BREAK!', "NO, THAT'S WRONG!  汐 +" + sh + '°', '');
+        } else {
+          state.sound.playCutInSting();
+          triggerEyeCutIn(res.line, 'blush', 'READ · 再次识破');
+        }
         spawnTableFloatText($('xi-tipsy-val'), '论破！汐 +' + sh + '°', 'good');
         if (state.mascots) state.mascots.trigger('both', 'happy', 2.6);
         var bMsg = res.line + '（第 ' + (res.slot + 1) + ' 号杯明牌：《' + res.revealedName + '》' + res.revealedAbv + '°，汐心虚 +' + sh + '°！）';
@@ -2904,29 +2959,7 @@
     handlePostSelectionStep(outcome);
   }
 
-  function handlePostSelectionStep(outcome) {
-    if (!outcome || !outcome.ok) return;
-
-    if (outcome.step === 'first_selected') {
-      state.sound.playCardFlip();
-      renderDuelState();
-      return;
-    }
-
-    if (outcome.step === 'monty_hall') {
-      state.sound.playCutInSting();
-      renderDuelState('等一下——先看看我掀开的这杯，再决定要不要换。', 'playful');
-      openMontyOverlay(outcome.monty);
-      return;
-    }
-
-    if (outcome.step === 'stance_clash') {
-      state.sound.playCardFlip();
-      renderDuelState('揭杯前最后一步：暗扣立场牌，稳饮还是逼酒？', 'shuffling');
-      openClashOverlay(outcome.clash);
-      return;
-    }
-
+  function completeCupReveal(outcome) {
     stopSeriousTimer();
     state.sound.playRevealChime(outcome.guestDelta >= 32 || outcome.xiDelta >= 32);
     if ((outcome.guestTipsy / (state.engine.guestMaxTipsy || 150)) >= 0.68) {
@@ -2975,6 +3008,45 @@
         spawnTableFloatText(revealCups[outcome.xiSlot], '汐 +' + outcome.xiDelta + '°', outcome.xiDelta >= 30 ? 'good' : '');
       }, 180);
     }
+  }
+
+  function handlePostSelectionStep(outcome) {
+    if (!outcome || !outcome.ok) return;
+
+    if (outcome.step === 'first_selected') {
+      state.sound.playCardFlip();
+      renderDuelState();
+      return;
+    }
+
+    if (outcome.step === 'monty_hall') {
+      state.sound.playCutInSting();
+      renderDuelState('等一下——先看看我掀开的这杯，再决定要不要换。', 'playful');
+      openMontyOverlay(outcome.monty);
+      return;
+    }
+
+    if (outcome.step === 'stance_clash') {
+      state.sound.playCardFlip();
+      renderDuelState('揭杯前最后一步：暗扣立场牌，稳饮还是逼酒？', 'shuffling');
+      openClashOverlay(outcome.clash);
+      return;
+    }
+
+    var isDramatic = (state.engine && state.engine.isClimax && state.engine.isClimax()) ||
+      outcome.matchOver || outcome.guestDelta >= 35 || outcome.xiDelta >= 35;
+    if (isDramatic && state.sound && state.sound.playSuspenseReveal) {
+      stopSeriousTimer();
+      state.busy = true;
+      state.sound.playSuspenseReveal(1050, function () {
+        if (state.mode !== 'duel') return;
+        state.busy = false;
+        completeCupReveal(outcome);
+      });
+      return;
+    }
+
+    completeCupReveal(outcome);
   }
 
   /* ------------------------------------------------------------------------
@@ -3152,6 +3224,7 @@
   window.MidnightBarHost = {
     getSound: function () { return state.sound; },
     getMascots: function () { return state.mascots; },
+    setLightingState: setLightingState,
     triggerEyeCutIn: triggerEyeCutIn,
     triggerBreakSplash: triggerBreakSplash,
     enterActMode: function () {
@@ -3190,6 +3263,9 @@
       if (actsRoot) {
         actsRoot.classList.add('is-hidden');
         actsRoot.innerHTML = '';
+      }
+      if (state.sound && state.sound.cancelSuspenseReveal) {
+        state.sound.cancelSuspenseReveal();
       }
       window.MidnightBarHost.resumeAudioFromAct();
       refreshActDirectJumpButtons();

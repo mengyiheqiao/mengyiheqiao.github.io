@@ -192,11 +192,22 @@
       maxEnd = Math.max(1, maxEnd - leadOffset);
     }
 
-    return { notes: notes, duration: maxEnd };
+    var tempoMap = [];
+    for (var s = 0; s < segments.length; s++) {
+      tempoMap.push({
+        time: Math.max(0, segments[s].sec - leadOffset),
+        secPerQuarter: Math.max(0.24, Math.min(1.5, segments[s].secPerTick * ticksPerQuarter))
+      });
+    }
+    if (tempoMap.length === 0) {
+      tempoMap.push({ time: 0, secPerQuarter: 0.5 });
+    }
+
+    return { notes: notes, duration: maxEnd, tempoMap: tempoMap };
   }
 
   /* ------------------------------------------------------------------------
-     真钢琴采样播放器（按需懒加载 + Lookahead 精确调度）
+     真钢琴采样播放器（按需懒加载 + 五态自适应分层 + Lookahead 精确调度）
      ------------------------------------------------------------------------ */
   function MidiPianoPlayer(ctx, outputNode, options) {
     this.ctx = ctx;
@@ -208,16 +219,76 @@
     this.samplesReady = false;
     this.failed = false;
 
-    this.midiCache = {}; // trackId -> { notes, duration }
+    this.midiCache = {}; // trackId -> { notes, duration, tempoMap }
     this.currentTrack = null;
+    this.currentParsed = null;
     this.playing = false;
     this.muted = false;
-    this.trackStartTime = 0;
+    this.anchorAudioTime = 0;
+    this.anchorSongTime = 0;
     this.noteCursor = 0;
     this.schedulerTimer = null;
     this.activeVoices = [];
     this.onFallback = (options && options.onFallback) || null;
+
+    this.mood = 'chat'; // door | chat | duel | climax | midnight
+    this.tempoScale = 1.0;
+    this.pitchScale = 1.0;
+    this.velScale = 1.0;
+    this.detuneCents = 0;
+    this.octaveDouble = false;
   }
+
+  MidiPianoPlayer.prototype.getSongPos = function (now) {
+    var t = typeof now === 'number' ? now : (this.ctx ? this.ctx.currentTime : 0);
+    return this.anchorSongTime + (t - this.anchorAudioTime) * this.tempoScale;
+  };
+
+  MidiPianoPlayer.prototype.reanchorTimeline = function (now, newTempoScale) {
+    var pos = this.getSongPos(now);
+    this.anchorSongTime = pos;
+    this.anchorAudioTime = now;
+    this.tempoScale = newTempoScale;
+  };
+
+  MidiPianoPlayer.prototype.setMood = function (mood) {
+    var m = mood || 'chat';
+    var cfg = {
+      door:     { tempo: 1.00, pitch: 1.00, vel: 0.85, detune: 0, oct: false },
+      chat:     { tempo: 1.00, pitch: 1.00, vel: 1.00, detune: 0, oct: false },
+      duel:     { tempo: 1.00, pitch: 1.00, vel: 1.00, detune: 0, oct: false },
+      climax:   { tempo: 1.08, pitch: 1.00, vel: 1.18, detune: 0, oct: true  },
+      midnight: { tempo: 0.90, pitch: 0.90, vel: 0.92, detune: 8, oct: false }
+    }[m] || { tempo: 1.00, pitch: 1.00, vel: 1.00, detune: 0, oct: false };
+
+    this.mood = m;
+    if (this.ctx && this.playing && this.currentParsed) {
+      this.reanchorTimeline(this.ctx.currentTime, cfg.tempo);
+    } else {
+      this.tempoScale = cfg.tempo;
+    }
+    this.pitchScale = cfg.pitch;
+    this.velScale = cfg.vel;
+    this.detuneCents = cfg.detune;
+    this.octaveDouble = cfg.oct;
+  };
+
+  MidiPianoPlayer.prototype.getBeatIntervalMs = function () {
+    var secPerQ = 0.5;
+    if (this.currentParsed && this.currentParsed.tempoMap && this.currentParsed.tempoMap.length) {
+      var pos = this.ctx ? this.getSongPos(this.ctx.currentTime) : 0;
+      var tm = this.currentParsed.tempoMap;
+      secPerQ = tm[0].secPerQuarter;
+      for (var i = tm.length - 1; i >= 0; i--) {
+        if (pos >= tm[i].time) {
+          secPerQ = tm[i].secPerQuarter;
+          break;
+        }
+      }
+    }
+    var ms = (secPerQ / (this.tempoScale || 1.0)) * 1000;
+    return Math.max(320, Math.min(880, Math.round(ms)));
+  };
 
   MidiPianoPlayer.prototype.ensureSamples = function () {
     if (this.samplesLoading || this.samplesReady || this.failed || !this.ctx) return Promise.resolve();
@@ -297,7 +368,9 @@
       .then(function (parsed) {
         if (!self.playing || self.currentTrack !== trackId) return;
         if (self.failed) return;
-        self.trackStartTime = self.ctx.currentTime + 0.12;
+        self.currentParsed = parsed;
+        self.anchorAudioTime = self.ctx.currentTime + 0.12;
+        self.anchorSongTime = 0;
         self.noteCursor = 0;
         self.startScheduler(parsed);
       })
@@ -310,34 +383,51 @@
   MidiPianoPlayer.prototype.startScheduler = function (parsed) {
     var self = this;
     if (this.schedulerTimer) clearInterval(this.schedulerTimer);
+    this.currentParsed = parsed;
     var lookaheadSec = 0.24;
 
     this.schedulerTimer = setInterval(function () {
       if (!self.playing || !self.ctx || self.ctx.state !== 'running') return;
       if (typeof document !== 'undefined' && document.hidden) {
         // Keep timeline paused while tab hidden
-        self.trackStartTime += 0.08;
+        self.anchorAudioTime += 0.08;
         return;
       }
       if (self.sampleList.length === 0) return;
 
       var now = self.ctx.currentTime;
-      var songPos = now - self.trackStartTime;
+      var songPos = self.getSongPos(now);
       var notes = parsed.notes;
 
       // Loop seamlessly after a gentle 2.2s breath
       if (songPos > parsed.duration + 2.2) {
-        self.trackStartTime = now + 0.15;
+        self.anchorAudioTime = now + 0.15;
+        self.anchorSongTime = 0;
         self.noteCursor = 0;
         return;
       }
 
+      var scale = self.tempoScale || 1.0;
       while (self.noteCursor < notes.length) {
         var n = notes[self.noteCursor];
-        var scheduledAt = self.trackStartTime + n.time;
+        var scheduledAt = self.anchorAudioTime + (n.time - self.anchorSongTime) / scale;
         if (scheduledAt > now + lookaheadSec) break;
         if (scheduledAt >= now - 0.06 && !self.muted) {
-          self.triggerSampleNote(n.midi, n.vel, Math.max(now, scheduledAt), n.dur);
+          var effectiveVel = n.vel * self.velScale;
+          var skip = false;
+          if (self.mood === 'door' && n.midi < 60) {
+            skip = true;
+          } else if (self.mood === 'duel') {
+            effectiveVel = n.midi < 62 ? (n.vel * 1.05) : (n.vel * 0.28);
+          }
+          if (!skip) {
+            var playAt = Math.max(now, scheduledAt);
+            var scaledDur = n.dur / scale;
+            self.triggerSampleNote(n.midi, effectiveVel, playAt, scaledDur);
+            if (self.octaveDouble && n.midi >= 67 && n.midi <= 92 && n.vel >= 0.45) {
+              self.triggerSampleNote(n.midi + 12, effectiveVel * 0.34, playAt, scaledDur * 0.9);
+            }
+          }
         }
         self.noteCursor += 1;
       }
@@ -357,8 +447,19 @@
     return best;
   };
 
-  MidiPianoPlayer.prototype.triggerSampleNote = function (midi, vel, when, dur) {
-    if (!this.ctx || !this.outputNode || this.sampleList.length === 0) return;
+  MidiPianoPlayer.prototype.playSamplePluck = function (midi, vel, dur, delay, targetNode) {
+    if (!this.ctx || this.sampleList.length === 0) return false;
+    var when = this.ctx.currentTime + (delay || 0);
+    this.triggerSampleNote(midi, vel || 0.35, when, dur || 0.4, {
+      rawPitch: true,
+      targetNode: targetNode || this.outputNode
+    });
+    return true;
+  };
+
+  MidiPianoPlayer.prototype.triggerSampleNote = function (midi, vel, when, dur, opts) {
+    var dest = (opts && opts.targetNode) || this.outputNode;
+    if (!this.ctx || !dest || this.sampleList.length === 0) return;
     // Cap concurrent voices for crisp mobile performance
     if (this.activeVoices.length > 36) {
       var oldest = this.activeVoices.shift();
@@ -373,12 +474,20 @@
       var src = this.ctx.createBufferSource();
       src.buffer = buf;
       var semitones = midi - nearest;
-      if (semitones !== 0) {
-        src.playbackRate.setValueAtTime(Math.pow(2, semitones / 12), when);
+      var rate = Math.pow(2, semitones / 12);
+      if (!(opts && opts.rawPitch) && this.pitchScale !== 1.0) {
+        rate *= this.pitchScale;
+      }
+      if (!(opts && opts.rawPitch) && this.detuneCents > 0) {
+        var cents = (Math.random() * 2 - 1) * this.detuneCents;
+        rate *= Math.pow(2, cents / 1200);
+      }
+      if (Math.abs(rate - 1.0) > 0.0005) {
+        src.playbackRate.setValueAtTime(rate, when);
       }
 
       var gain = this.ctx.createGain();
-      var peak = Math.max(0.06, Math.min(0.68, vel * 0.56));
+      var peak = Math.max(0.05, Math.min(0.74, vel * 0.56));
       var releaseEnd = when + Math.min(3.8, dur + 0.72);
 
       gain.gain.setValueAtTime(0.0001, when);
@@ -387,7 +496,7 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, releaseEnd);
 
       src.connect(gain);
-      gain.connect(this.outputNode);
+      gain.connect(dest);
       src.start(when);
       src.stop(releaseEnd + 0.05);
 

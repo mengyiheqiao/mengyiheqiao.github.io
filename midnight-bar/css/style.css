@@ -27,6 +27,13 @@
   --cam-x: 0;
   --cam-y: 0;
   --cam-zoom: 1;
+
+  /* 统一三档节奏与三模式光影变量 */
+  --dur-explore: 600ms;
+  --dur-duel: 250ms;
+  --dur-break: 80ms;
+  --light-vignette: radial-gradient(ellipse 92% 76% at 50% 48%, rgba(6, 10, 18, 0), rgba(6, 10, 18, 0.32) 100%);
+  --stage-light-filter: brightness(1) saturate(1);
 }
 
 *, *::before, *::after {
@@ -85,6 +92,17 @@ button {
   background: #050811;
 }
 
+.bar-app[data-light="duel"] {
+  --light-vignette: radial-gradient(ellipse 56% 52% at 50% 47%, rgba(255, 224, 174, 0.04) 0%, rgba(7, 8, 15, 0.42) 56%, rgba(4, 5, 11, 0.78) 100%);
+  --stage-light-filter: brightness(0.86) contrast(1.04);
+}
+.bar-app[data-light="climax"],
+.bar-app[data-light="midnight"] {
+  --light-vignette:
+    radial-gradient(ellipse 58% 54% at 50% 45%, rgba(223, 176, 106, 0.09) 0%, rgba(8, 18, 42, 0.56) 58%, rgba(4, 9, 24, 0.84) 100%);
+  --stage-light-filter: brightness(0.84) saturate(0.92) hue-rotate(-10deg) contrast(1.06);
+}
+
 .diorama-stage {
   position: relative;
   width: 100%;
@@ -95,7 +113,8 @@ button {
     scale(var(--cam-zoom))
     rotateY(calc(var(--cam-x) * 2.2deg))
     rotateX(calc(var(--cam-y) * -1.4deg));
-  transition: filter 0.35s ease;
+  filter: var(--stage-light-filter);
+  transition: filter var(--dur-explore) ease;
 }
 
 .diorama-stage.is-dollying {
@@ -140,7 +159,8 @@ button {
 .room-atmosphere {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 92% 76% at 50% 48%, rgba(6, 10, 18, 0), rgba(6, 10, 18, 0.32) 100%);
+  background: var(--light-vignette);
+  transition: background var(--dur-explore) ease, opacity var(--dur-explore) ease;
 }
 
 /* Layer 1: 中景微动光影 */
@@ -150,6 +170,7 @@ button {
 .mid-prop { position: absolute; pointer-events: none; }
 .bar-app:not([data-room="exterior"]) [data-room-only="exterior"],
 .bar-app:not([data-room="lounge"]) [data-room-only="lounge"],
+.bar-app:not([data-room="counter"]) [data-room-only="counter"],
 .bar-app:not([data-room="piano"]) [data-room-only="piano"] {
   display: none;
 }
@@ -186,16 +207,35 @@ button {
 .mid-candle-glow {
   left: 45.5%;
   top: 56%;
-  width: 110px;
-  height: 110px;
+  width: 118px;
+  height: 118px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 200, 118, 0.28), transparent 70%);
-  animation: candle-pulse 3.2s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 46% 48%, rgba(255, 224, 152, 0.34), transparent 44%),
+    radial-gradient(circle at 54% 52%, rgba(242, 168, 86, 0.22), transparent 72%);
+  animation: candle-pulse 3.1s ease-in-out infinite;
+}
+.mid-candle-flicker {
+  left: 70.5%;
+  top: 52%;
+  width: 124px;
+  height: 124px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at 48% 46%, rgba(255, 226, 164, 0.3), transparent 42%),
+    radial-gradient(circle at 52% 54%, rgba(228, 154, 74, 0.18), transparent 72%);
+  animation: candle-pulse 3.1s ease-in-out infinite, candle-sway 4.7s ease-in-out infinite alternate;
 }
 @keyframes candle-pulse {
-  0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.95); }
-  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  0%, 100% { opacity: 0.62; transform: translate(-50%, -50%) scale(0.95); }
+  50% { opacity: 0.96; transform: translate(-50%, -50%) scale(1.1); }
+}
+@keyframes candle-sway {
+  0% { filter: hue-rotate(-3deg); }
+  100% { filter: hue-rotate(4deg) brightness(1.08); }
 }
 
 .mid-lighthouse {
@@ -1095,6 +1135,11 @@ button {
   box-shadow: inset 0 1px 0 rgba(245, 216, 154, 0.12), 0 10px 24px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(10px);
 }
+.meter-with-cup { display: flex; align-items: center; gap: 10px; }
+.meter-body { flex: 1; min-width: 0; }
+.tipsy-cup-svg { width: 32px; height: 42px; flex-shrink: 0; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6)); }
+.cup-liq-rect,
+.cup-liq-top { transition: y var(--dur-duel) ease, height var(--dur-duel) ease, fill var(--dur-explore) ease, opacity var(--dur-duel) ease; }
 .meter-row { display: flex; justify-content: space-between; font-size: 0.76rem; margin-bottom: 5px; color: var(--text-muted); font-family: var(--font-serif); letter-spacing: 0.04em; }
 .meter-row strong { color: var(--accent-gold-bright); font-family: var(--font-sans); }
 .meter-track { position: relative; height: 8px; border-radius: 999px; background: rgba(244, 234, 216, 0.11); overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6); }
@@ -1270,7 +1315,16 @@ button {
     radial-gradient(ellipse at 50% 42%, rgba(223, 176, 106, 0.14) 0%, rgba(44, 26, 18, 0.46) 48%, transparent 78%);
   border-bottom: 1px solid rgba(223, 176, 106, 0.22);
   pointer-events: none;
+  overflow: hidden;
   z-index: 0;
+}
+.duel-table-felt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.075;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
 }
 
 .table-prompt {
@@ -2221,11 +2275,11 @@ button {
   width: 140vw;
   height: 164px;
   transform: rotate(-7deg);
-  background: linear-gradient(90deg, rgba(16, 23, 42, 0.96), rgba(40, 112, 122, 0.96), rgba(206, 152, 74, 0.96));
-  border-top: 3px solid #f5d89a;
-  border-bottom: 3px solid #f5d89a;
-  box-shadow: 0 0 54px rgba(223, 176, 106, 0.6);
-  animation: break-band 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background: linear-gradient(90deg, rgba(14, 10, 28, 0.97), rgba(222, 46, 118, 0.96) 48%, rgba(56, 224, 206, 0.96));
+  border-top: 3px solid #ffe494;
+  border-bottom: 3px solid #ffe494;
+  box-shadow: 0 0 60px rgba(226, 56, 130, 0.65);
+  animation: break-band 0.92s cubic-bezier(0.12, 0.96, 0.24, 1) forwards;
 }
 .dr-break-splash.is-counter .break-slash-bg {
   background: linear-gradient(90deg, rgba(24, 12, 18, 0.96), rgba(154, 42, 58, 0.96), rgba(34, 18, 22, 0.96));
@@ -2242,21 +2296,39 @@ button {
   flex-direction: column;
   align-items: center;
   transform: rotate(-7deg);
-  animation: break-pop 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: break-pop 0.92s cubic-bezier(0.12, 0.96, 0.24, 1) forwards;
 }
 .break-sub { font-size: 0.85rem; font-weight: 900; letter-spacing: 0.28em; color: #fff6db; text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9); }
 .break-main { font-family: var(--font-serif); font-size: clamp(2.1rem, 5.5vw, 3.6rem); font-weight: 900; letter-spacing: 0.12em; color: #fff; text-shadow: 0 6px 24px rgba(0, 0, 0, 0.95); }
 @keyframes break-band {
-  0% { opacity: 0; transform: rotate(-7deg) scaleY(0.15); }
-  16% { opacity: 1; transform: rotate(-7deg) scaleY(1.06); }
+  0% { opacity: 0; transform: rotate(-7deg) scaleY(0.12); }
+  9% { opacity: 1; transform: rotate(-7deg) scaleY(1.06); }
   78% { opacity: 1; transform: rotate(-7deg) scaleY(1); }
   100% { opacity: 0; transform: rotate(-7deg) scaleY(0.4); }
 }
 @keyframes break-pop {
-  0% { opacity: 0; transform: rotate(-7deg) scale(1.6); }
-  18% { opacity: 1; transform: rotate(-7deg) scale(1); }
+  0% { opacity: 0; transform: rotate(-7deg) scale(1.65); }
+  9% { opacity: 1; transform: rotate(-7deg) scale(1); }
   80% { opacity: 1; transform: rotate(-7deg) scale(1.02); }
   100% { opacity: 0; transform: rotate(-7deg) scale(0.9); }
+}
+
+/* 桌面端对弈态 HUD 温和退隐，悬停即亮，保留中央牌桌焦点 */
+@media (hover: hover) and (pointer: fine) {
+  .bar-app[data-mode="duel"] .corner-hud-top,
+  .bar-app[data-mode="duel"] .duel-center-strip,
+  .bar-app[data-mode="duel"] .xi-hand-panel {
+    opacity: 0.56;
+    transition: opacity var(--dur-duel) ease;
+  }
+  .bar-app[data-mode="duel"] .corner-hud-top:hover,
+  .bar-app[data-mode="duel"] .corner-hud-top:focus-within,
+  .bar-app[data-mode="duel"] .duel-center-strip:hover,
+  .bar-app[data-mode="duel"] .duel-center-strip:focus-within,
+  .bar-app[data-mode="duel"] .xi-hand-panel:hover,
+  .bar-app[data-mode="duel"] .xi-hand-panel:focus-within {
+    opacity: 1;
+  }
 }
 
 /* ==========================================================================
@@ -2293,6 +2365,8 @@ button {
 
   .duel-top-overlay { padding: 44px 8px 0; gap: 6px; }
   .duel-meter-corner, .duel-center-strip, .duel-bubble, .xi-hand-panel { padding: 5px 7px; }
+  .tipsy-cup-svg { width: 24px; height: 32px; }
+  .meter-with-cup { gap: 6px; }
   .duel-center-strip { gap: 4px; }
   .menu-chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
   .bubble-text { font-size: 0.72rem; line-height: 1.38; }

@@ -15,10 +15,16 @@
   if (window.__midnightBarResidentInit) return;
   window.__midnightBarResidentInit = true;
 
+  var BUILD_VER = 'd689750a3b';
   var PROFILE_KEY = 'midnightBar.v1';
   var LEGACY_MEM_KEY = 'jiayu_midnight_bar_v4';
   var LEGACY_SESS_KEY = 'jiayu_midnight_bar_session_v4';
   var ART_SRC = '/midnight-bar/assets/cg-xi-smile.webp';
+
+  function withVer(url) {
+    if (!BUILD_VER || BUILD_VER === '__' + 'MB_VER__') return url;
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(BUILD_VER);
+  }
 
   var cachedLore = null;
   var cachedFeed = null;
@@ -98,8 +104,8 @@
     dataLoading = true;
 
     Promise.all([
-      fetch('/midnight-bar/data/lore.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch('/midnight-bar/data/blog-feed.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      fetch(withVer('/midnight-bar/data/lore.json'), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch(withVer('/midnight-bar/data/blog-feed.json'), { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (res) {
       cachedLore = res[0] || {};
       cachedFeed = res[1] || {};
@@ -319,7 +325,7 @@
           '<span class="mb-drawer-brand"><span class="mb-lamp-dot"></span><span id="mb-drawer-brand-text"></span></span>' +
           '<div class="mb-drawer-controls">' +
             '<button id="mb-drawer-fs" class="mb-drawer-btn" type="button">⛶</button>' +
-            '<a class="mb-drawer-btn" href="/midnight-bar/" target="_blank" rel="noopener">↗</a>' +
+            '<a class="mb-drawer-btn" href="' + withVer('/midnight-bar/') + '" target="_blank" rel="noopener">↗</a>' +
             '<button id="mb-drawer-close" class="mb-drawer-btn" type="button">✕</button>' +
           '</div>' +
         '</div>' +
@@ -348,7 +354,7 @@
     if (!host.querySelector('iframe')) {
       var iframe = document.createElement('iframe');
       iframe.className = 'mb-drawer-frame';
-      iframe.src = '/midnight-bar/?embed=1&host=blog';
+      iframe.src = withVer('/midnight-bar/?embed=1&host=blog');
       iframe.allow = 'fullscreen; autoplay';
       iframe.allowFullscreen = true;
       host.appendChild(iframe);
