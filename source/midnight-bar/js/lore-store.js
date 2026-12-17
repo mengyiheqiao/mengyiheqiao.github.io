@@ -6,9 +6,15 @@
 (function (root) {
   'use strict';
 
+  var BUILD_VER = '__MB_VER__';
   var loreData = null;
   var feedData = null;
   var loadPromise = null;
+
+  function withVer(url) {
+    if (!BUILD_VER || BUILD_VER === '__' + 'MB_VER__') return url;
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(BUILD_VER);
+  }
 
   function fetchJsonSafe(url) {
     if (typeof fetch !== 'function') return Promise.resolve(null);
@@ -26,8 +32,8 @@
     if (loadPromise) return loadPromise;
     var prefix = typeof basePrefix === 'string' ? basePrefix : 'data/';
     loadPromise = Promise.all([
-      fetchJsonSafe(prefix + 'lore.json'),
-      fetchJsonSafe(prefix + 'blog-feed.json')
+      fetchJsonSafe(withVer(prefix + 'lore.json')),
+      fetchJsonSafe(withVer(prefix + 'blog-feed.json'))
     ]).then(function (results) {
       loreData = results[0] || {};
       feedData = results[1] || {};

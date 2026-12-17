@@ -30,10 +30,70 @@
     this.pianoFilter = null;
     this.pianoPlayer = null;
     this.pianoProximity = 0.35; // 0 = far, 1 = right beside piano
+    this.musicMood = 'door'; // door | chat | duel | climax | midnight
     this.useSynthFallback = false;
+    this.sfxInput = null;
+    this.sfxConvolver = null;
+    this.suspenseTimer = null;
+    this.suspenseDucking = false;
     this.lastHoverAt = 0;
     this.lastStepAt = 0;
   }
+
+  SoundStage.prototype.randPitch = function (span) {
+    var s = span == null ? 0.03 : span;
+    return 1 + (Math.random() * 2 - 1) * s;
+  };
+
+  SoundStage.prototype.randGain = function (span) {
+    var s = span == null ? 0.15 : span;
+    return 1 + (Math.random() * 2 - 1) * s;
+  };
+
+  SoundStage.prototype.getSfxDest = function () {
+    return this.sfxInput || (this.ctx && this.ctx.destination);
+  };
+
+  SoundStage.prototype.initSfxBus = function () {
+    if (!this.ctx || this.sfxInput) return;
+    try {
+      var input = this.ctx.createGain();
+      var dry = this.ctx.createGain();
+      var wet = this.ctx.createGain();
+      dry.gain.value = 0.78;
+      wet.gain.value = 0.22;
+
+      var sr = this.ctx.sampleRate;
+      var len = Math.floor(sr * 1.15);
+      var irBuf = this.ctx.createBuffer(2, len, sr);
+      for (var ch = 0; ch < 2; ch++) {
+        var data = irBuf.getChannelData(ch);
+        var lp = 0;
+        for (var i = 0; i < len; i++) {
+          var t = i / len;
+          var env = Math.pow(1 - t, 3.1) * Math.exp(-3.4 * t);
+          var raw = (Math.random() * 2 - 1) * env;
+          // 1-pole lowpass so the impulse sounds like warm walnut wood rather than bright metal
+          lp = lp * 0.62 + raw * 0.38;
+          data[i] = lp * 0.72;
+        }
+      }
+
+      var conv = this.ctx.createConvolver();
+      conv.buffer = irBuf;
+
+      input.connect(dry);
+      dry.connect(this.ctx.destination);
+      input.connect(conv);
+      conv.connect(wet);
+      wet.connect(this.ctx.destination);
+
+      this.sfxInput = input;
+      this.sfxConvolver = conv;
+    } catch (e) {
+      this.sfxInput = null;
+    }
+  };
 
   SoundStage.prototype.unlock = function () {
     if (this.unlocked) {
@@ -48,6 +108,7 @@
     try {
       this.ctx = new AudioCtx();
       this.unlocked = true;
+      this.initSfxBus();
       this.startOceanBed();
     } catch (e) {
       this.ctx = null;
@@ -63,7 +124,7 @@
     if (this.gramoGain && this.ctx) {
       this.gramoGain.gain.setTargetAtTime(this.muted || !this.gramophoneOn ? 0 : 0.018, this.ctx.currentTime, 0.25);
     }
-    if (this.pianoBus && this.ctx) {
+    if (this.pianoBus && this.ctx && !this.suspenseDucking) {
       this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), this.ctx.currentTime, 0.25);
     }
     if (this.pianoPlayer) {
@@ -78,28 +139,53 @@
     return 0.17 + this.pianoProximity * 0.14;
   };
 
+  SoundStage.prototype.setMusicMood = function (mood) {
+    var m = mood || (this.indoor ? 'chat' : 'door');
+    this.musicMood = m;
+    if (this.pianoPlayer && typeof this.pianoPlayer.setMood === 'function') {
+      this.pianoPlayer.setMood(m);
+    }
+    if (!this.ctx) return;
+    var now = this.ctx.currentTime;
+    var cutoffMap = { door: 420, chat: 3200, duel: 2500, climax: 4200, midnight: 2100 };
+    if (this.pianoFilter) {
+      this.pianoFilter.frequency.setTargetAtTime(cutoffMap[m] || 3200, now, 0.45);
+    }
+    if (this.pianoBus && !this.suspenseDucking) {
+      this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), now, 0.35);
+    }
+  };
+
+  SoundStage.prototype.getBeatIntervalMs = function () {
+    if (this.pianoPlayer && typeof this.pianoPlayer.getBeatIntervalMs === 'function') {
+      return this.pianoPlayer.getBeatIntervalMs();
+    }
+    return 520;
+  };
+
   SoundStage.prototype.setPianoProximity = function (prox) {
     var clamped = Math.max(0, Math.min(1, Number(prox) || 0));
     if (Math.abs(clamped - this.pianoProximity) < 0.03) return;
     this.pianoProximity = clamped;
-    if (this.pianoBus && this.ctx && this.indoor && !this.muted && this.pianoEnabled) {
+    if (this.pianoBus && this.ctx && this.indoor && !this.muted && this.pianoEnabled && !this.suspenseDucking) {
       this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), this.ctx.currentTime, 0.28);
     }
   };
 
   SoundStage.prototype.setIndoorMode = function (indoor) {
     this.indoor = !!indoor;
+    if (!this.indoor) {
+      this.setMusicMood('door');
+    } else if (this.musicMood === 'door') {
+      this.setMusicMood('chat');
+    }
     if (!this.ctx || !this.oceanGain || !this.oceanFilter) return;
     var now = this.ctx.currentTime;
     var targetGain = this.muted ? 0 : (this.indoor ? 0.012 : 0.032);
     var targetFreq = this.indoor ? 300 : 680;
     this.oceanGain.gain.setTargetAtTime(targetGain, now, 0.45);
     this.oceanFilter.frequency.setTargetAtTime(targetFreq, now, 0.45);
-    if (this.pianoFilter) {
-      // 门外听时隔着厚胡桃木门闷音(420Hz)，推门进店后打开成清澈立式钢琴共鸣(3200Hz)
-      this.pianoFilter.frequency.setTargetAtTime(this.indoor ? 3200 : 420, now, 0.55);
-    }
-    if (this.pianoBus) {
+    if (this.pianoBus && !this.suspenseDucking) {
       this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), now, 0.45);
     }
   };
@@ -194,6 +280,9 @@
           }
         });
         this.pianoPlayer.setMuted(this.muted || !this.pianoEnabled);
+        if (typeof this.pianoPlayer.setMood === 'function') {
+          this.pianoPlayer.setMood(this.musicMood);
+        }
         if (this.pianoEnabled) {
           this.pianoPlayer.playTrack(this.pianoTrack);
         }
@@ -284,36 +373,135 @@
     this.playTone(1760, 0.35, 'sine', 0.04, 0.09);
   };
 
-  SoundStage.prototype.playTone = function (freq, duration, type, volume, delay) {
+  SoundStage.prototype.playTone = function (freq, duration, type, volume, delay, noRand) {
     if (this.muted || !this.ctx) return;
     try {
       var now = this.ctx.currentTime + (delay || 0);
       var osc = this.ctx.createOscillator();
       var g = this.ctx.createGain();
+      var f = noRand ? freq : (freq * this.randPitch(0.03));
+      var v = noRand ? (volume || 0.06) : ((volume || 0.06) * this.randGain(0.15));
       osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.setValueAtTime(f, now);
 
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(volume || 0.06, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), now + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.35));
 
       osc.connect(g);
-      g.connect(this.ctx.destination);
+      g.connect(this.getSfxDest());
       osc.start(now);
       osc.stop(now + (duration || 0.35) + 0.03);
     } catch (e) {}
   };
 
+  SoundStage.prototype.cancelSuspenseReveal = function () {
+    if (this.suspenseTimer) {
+      clearTimeout(this.suspenseTimer);
+      this.suspenseTimer = null;
+    }
+    this.suspenseDucking = false;
+    if (this.ctx) {
+      var now = this.ctx.currentTime;
+      if (this.pianoBus) {
+        this.pianoBus.gain.setTargetAtTime(this.getTargetPianoGain(), now, 0.2);
+      }
+      if (this.oceanGain) {
+        var target = this.muted ? 0 : (this.indoor ? 0.012 : 0.032);
+        this.oceanGain.gain.setTargetAtTime(target, now, 0.25);
+      }
+    }
+  };
+
+  SoundStage.prototype.playSuspenseReveal = function (durationMs, onReveal) {
+    this.unlock();
+    this.cancelSuspenseReveal();
+    var reduced = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var dur = reduced ? 220 : Math.max(240, durationMs || 1100);
+    var self = this;
+
+    if (!this.muted && this.ctx) {
+      var now = this.ctx.currentTime;
+      this.suspenseDucking = true;
+      if (this.pianoBus) {
+        this.pianoBus.gain.setTargetAtTime(Math.max(0.002, this.getTargetPianoGain() * 0.07), now, 0.07);
+      }
+      if (this.oceanGain) {
+        this.oceanGain.gain.setTargetAtTime(0.004, now, 0.08);
+      }
+      // 50Hz 低频心脏起搏声制造真空张力
+      this.playTone(50, 0.24, 'sine', 0.14, 0.06, true);
+      if (dur >= 750) {
+        this.playTone(50, 0.26, 'sine', 0.12, 0.54, true);
+      }
+    }
+
+    this.suspenseTimer = setTimeout(function () {
+      self.suspenseTimer = null;
+      self.suspenseDucking = false;
+      if (self.ctx) {
+        var t = self.ctx.currentTime;
+        if (self.pianoBus) {
+          self.pianoBus.gain.setTargetAtTime(self.getTargetPianoGain(), t, 0.18);
+        }
+        if (self.oceanGain) {
+          var target = self.muted ? 0 : (self.indoor ? 0.012 : 0.032);
+          self.oceanGain.gain.setTargetAtTime(target, t, 0.25);
+        }
+      }
+      if (!self.muted && self.ctx) {
+        if (self.pianoPlayer && self.pianoPlayer.samplesReady && self.pianoPlayer.playSamplePluck) {
+          self.pianoPlayer.playSamplePluck(36, 0.52, 0.9, 0, self.getSfxDest());
+        }
+        self.playTone(62, 0.28, 'triangle', 0.07, 0, true);
+      }
+      if (typeof onReveal === 'function') onReveal();
+    }, dur);
+  };
+
   SoundStage.prototype.playWindChime = function () {
     this.unlock();
+    if (this.muted || !this.ctx) return;
+    if (this.pianoPlayer && this.pianoPlayer.samplesReady && this.pianoPlayer.playSamplePluck) {
+      try {
+        var hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 1150;
+        hp.connect(this.getSfxDest());
+        var midis = [96, 100, 103, 108];
+        for (var i = 0; i < midis.length; i++) {
+          var v = (0.34 - i * 0.03) * this.randGain(0.15);
+          this.pianoPlayer.playSamplePluck(midis[i], v, 0.45, i * 0.085 + Math.random() * 0.02, hp);
+        }
+        return;
+      } catch (e) {}
+    }
     var notes = [1046.5, 1318.5, 1567.98, 2093.0];
-    for (var i = 0; i < notes.length; i++) {
-      this.playTone(notes[i], 0.9 - i * 0.1, 'sine', 0.045, i * 0.09);
+    for (var j = 0; j < notes.length; j++) {
+      this.playTone(notes[j], 0.9 - j * 0.1, 'sine', 0.045, j * 0.09);
     }
   };
 
   SoundStage.prototype.playIceClink = function () {
     this.unlock();
+    if (this.muted || !this.ctx) return;
+    if (this.pianoPlayer && this.pianoPlayer.samplesReady && this.pianoPlayer.playSamplePluck) {
+      try {
+        var hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 2100;
+        hp.connect(this.getSfxDest());
+        var notes = [
+          { m: 105, v: 0.28, d: 0 },
+          { m: 108, v: 0.24, d: 0.075 },
+          { m: 102, v: 0.20, d: 0.19 }
+        ];
+        for (var i = 0; i < notes.length; i++) {
+          this.pianoPlayer.playSamplePluck(notes[i].m, notes[i].v * this.randGain(0.15), 0.14, notes[i].d, hp);
+        }
+        return;
+      } catch (e) {}
+    }
     this.playTone(2340, 0.18, 'triangle', 0.04, 0);
     this.playTone(2960, 0.22, 'sine', 0.035, 0.08);
     this.playTone(2120, 0.24, 'sine', 0.03, 0.22);
@@ -335,15 +523,16 @@
 
       var bp = this.ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(950, this.ctx.currentTime);
-      bp.frequency.linearRampToValueAtTime(1750, this.ctx.currentTime + dur);
+      var pScale = this.randPitch(0.03);
+      bp.frequency.setValueAtTime(950 * pScale, this.ctx.currentTime);
+      bp.frequency.linearRampToValueAtTime(1750 * pScale, this.ctx.currentTime + dur);
       bp.Q.value = 2.2;
 
       var g = this.ctx.createGain();
-      g.gain.value = 0.045;
+      g.gain.value = 0.045 * this.randGain(0.15);
       src.connect(bp);
       bp.connect(g);
-      g.connect(this.ctx.destination);
+      g.connect(this.getSfxDest());
       src.start();
     } catch (e) {}
   };
@@ -355,14 +544,15 @@
       var now = this.ctx.currentTime;
       var osc = this.ctx.createOscillator();
       var g = this.ctx.createGain();
+      var pScale = this.randPitch(0.03);
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(195, now);
-      osc.frequency.exponentialRampToValueAtTime(115, now + 0.16);
+      osc.frequency.setValueAtTime(195 * pScale, now);
+      osc.frequency.exponentialRampToValueAtTime(115 * pScale, now + 0.16);
       g.gain.setValueAtTime(0.001, now);
-      g.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.055 * this.randGain(0.15), now + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
       osc.connect(g);
-      g.connect(this.ctx.destination);
+      g.connect(this.getSfxDest());
       osc.start(now);
       osc.stop(now + 0.2);
     } catch (e) {}
@@ -393,15 +583,16 @@
       src.buffer = buf;
       var bp = this.ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(1600, now);
-      bp.frequency.exponentialRampToValueAtTime(3400, now + dur);
+      var pScale = this.randPitch(0.03);
+      bp.frequency.setValueAtTime(1600 * pScale, now);
+      bp.frequency.exponentialRampToValueAtTime(3400 * pScale, now + dur);
       bp.Q.value = 1.4;
       var g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.055, now);
+      g.gain.setValueAtTime(0.055 * this.randGain(0.15), now);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       src.connect(bp);
       bp.connect(g);
-      g.connect(this.ctx.destination);
+      g.connect(this.getSfxDest());
       src.start(now);
       this.playTone(987.77, 0.08, 'sine', 0.016, 0.04);
     } catch (e) {}
@@ -425,14 +616,15 @@
       src.buffer = buf;
       var bp = this.ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(900, now);
-      bp.frequency.exponentialRampToValueAtTime(2600, now + dur);
+      var pScale = this.randPitch(0.03);
+      bp.frequency.setValueAtTime(900 * pScale, now);
+      bp.frequency.exponentialRampToValueAtTime(2600 * pScale, now + dur);
       bp.Q.value = 1.8;
       var g = this.ctx.createGain();
-      g.gain.value = 0.048;
+      g.gain.value = 0.048 * this.randGain(0.15);
       src.connect(bp);
       bp.connect(g);
-      g.connect(this.ctx.destination);
+      g.connect(this.getSfxDest());
       src.start(now);
       this.playTone(659.25, 0.16, 'triangle', 0.032, 0.04);
       this.playTone(1318.5, 0.24, 'sine', 0.028, 0.1);

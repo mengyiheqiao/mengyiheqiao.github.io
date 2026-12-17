@@ -11,8 +11,63 @@
  *   仅在显式开启本地环境变量 MIDNIGHT_BAR_INCLUDE_PRIVATE=1 且文件存在时才读取。
  */
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+
+let cachedBuildVer = null;
+
+function computeMidnightBarVersion(baseDir) {
+  const hash = crypto.createHash('sha256');
+  const mbDir = path.join(baseDir, 'source', 'midnight-bar');
+  const fixedFiles = [
+    path.join(mbDir, 'index.html'),
+    path.join(mbDir, 'blog-resident.css'),
+    path.join(mbDir, 'blog-resident.js'),
+    path.join(baseDir, 'source', '_data', 'midnight-bar-lore.yml'),
+    path.join(baseDir, 'source', 'now', 'index.md'),
+    path.join(baseDir, 'source', 'music', 'tracks.json')
+  ];
+
+  for (const sub of ['css', 'js']) {
+    const dir = path.join(mbDir, sub);
+    if (fs.existsSync(dir)) {
+      const names = fs.readdirSync(dir).sort();
+      for (const name of names) {
+        if (name.endsWith('.css') || name.endsWith('.js')) {
+          fixedFiles.push(path.join(dir, name));
+        }
+      }
+    }
+  }
+
+  for (const filePath of fixedFiles) {
+    if (!fs.existsSync(filePath)) continue;
+    hash.update(path.relative(baseDir, filePath).replace(/\\/g, '/'));
+    hash.update('\0');
+    hash.update(fs.readFileSync(filePath));
+    hash.update('\0');
+  }
+
+  return hash.digest('hex').slice(0, 10);
+}
+
+function getBuildVersion(baseDir) {
+  if (!cachedBuildVer) {
+    cachedBuildVer = computeMidnightBarVersion(baseDir);
+  }
+  return cachedBuildVer;
+}
+
+async function readRouteUtf8(route, routePath) {
+  const stream = route.get(routePath);
+  if (!stream) return null;
+  const chunks = [];
+  for await (const chunk of stream) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
 
 function collapseWs(str) {
   return String(str || '').replace(/\r\n/g, '\n').replace(/\s+/g, ' ').trim();
@@ -182,4 +237,41 @@ hexo.extend.generator.register('midnight-bar-feed', function midnightBarFeedGene
       data: JSON.stringify(loreData, null, 2)
     }
   ];
+});
+
+// 每次构建重新计算内容哈希，确保修改代码/样式/台词后自动刷新浏览器与 CDN 缓存
+hexo.extend.filter.register('before_generate', function resetMidnightBarVersion() {
+  cachedBuildVer = computeMidnightBarVersion(hexo.base_dir);
+});
+
+// 自动为博客所有 HTML 页面中注入的 blog-resident.css/js 写入当前构建版本号
+hexo.extend.filter.register('after_render:html', function stampResidentAssets(html) {
+  if (typeof html !== 'string' || !html.includes('/midnight-bar/blog-resident.')) return html;
+  const ver = getBuildVersion(hexo.base_dir);
+  return html.replace(
+    /((?:href|src)=["'])(\/midnight-bar\/blog-resident\.(?:css|js))(?:\?[^"']*)?(["'])/g,
+    `$1$2?v=${ver}$3`
+  );
+});
+
+// 自动为 skip_render 的 midnight-bar 入口页、iframe 地址、子脚本/样式和 JSON 拉取打上同批次版本号
+hexo.extend.filter.register('after_generate', async function stampMidnightBarRoutes() {
+  const route = this.route;
+  const ver = getBuildVersion(this.base_dir);
+
+  const indexHtml = await readRouteUtf8(route, 'midnight-bar/index.html');
+  if (indexHtml != null) {
+    const stampedHtml = indexHtml.replace(
+      /((?:href|src)=["'])((?:css|js)\/[^"'?]+\.(?:css|js))(?:\?[^"']*)?(["'])/g,
+      `$1$2?v=${ver}$3`
+    );
+    route.set('midnight-bar/index.html', stampedHtml);
+  }
+
+  for (const scriptRoute of ['midnight-bar/blog-resident.js', 'midnight-bar/js/lore-store.js']) {
+    const jsText = await readRouteUtf8(route, scriptRoute);
+    if (jsText != null && jsText.includes('__MB_VER__')) {
+      route.set(scriptRoute, jsText.replace(/__MB_VER__/g, ver));
+    }
+  }
 });

@@ -104,16 +104,45 @@
 
     function renderPips(el, count, isXi) {
       if (!el) return;
+      if (!count || count <= 0) {
+        el.innerHTML = '<span class="ecard-coin-empty">筹码清零</span>';
+        return;
+      }
       var html = '';
-      var maxVis = Math.max(10, count);
-      for (var i = 0; i < maxVis; i++) {
-        html += '<span class="ecard-pip' + (isXi ? ' is-xi' : '') + (i >= count ? ' is-empty' : '') + '"></span>';
+      var rem = count;
+      while (rem > 0) {
+        var stack = Math.min(5, rem);
+        rem -= stack;
+        html += '<div class="ecard-chip-col">';
+        for (var i = 0; i < stack; i++) {
+          html += '<span class="ecard-coin' + (isXi ? ' is-xi' : '') + '"></span>';
+        }
+        html += '</div>';
       }
       el.innerHTML = html;
     }
 
+    function syncAtmosphere() {
+      if (!container || !engine) return;
+      var stage = container.querySelector('#ecard-stage');
+      var mode = engine.midnightMode
+        ? 'midnight'
+        : ((engine.playerChips <= 3 || engine.xiChips <= 3 || engine.tideMultiplier >= 3 || engine.xiSerious) ? 'climax' : 'duel');
+      if (stage) {
+        stage.classList.toggle('is-climax', mode === 'climax');
+      }
+      var snd = getSound();
+      if (snd && typeof snd.setMusicMood === 'function') {
+        snd.setMusicMood(mode);
+      }
+      if (root.MidnightBarHost && typeof root.MidnightBarHost.setLightingState === 'function') {
+        root.MidnightBarHost.setLightingState(mode);
+      }
+    }
+
     function cleanup() {
       clearTimers();
+      playSfx('cancelSuspenseReveal');
       busy = false;
       mascots = null;
       if (keyHandler) {
@@ -280,6 +309,7 @@
       renderBoardSlots();
       renderCenterActions();
       renderPlayerHand();
+      syncAtmosphere();
     }
 
     function renderBoardSlots() {
@@ -533,39 +563,69 @@
       }
     }
 
-    function handleShowdown() {
-      if (busy || !engine || engine.phase !== 'STANDOFF') return;
-      busy = true;
-      var res = engine.resolveShowdown();
-      if (!res.ok) { busy = false; return; }
-      renderAll();
-      // 先在背扣状态停留 120ms 再同步 3D 翻开，增强揭牌悬念
+    function flipAndFeedback(result) {
+      if (!container || !engine) return;
       var xiCard = container.querySelector('#ecard-xi-slot .ecard-board-card');
       var pCard = container.querySelector('#ecard-player-slot .ecard-board-card');
       if (xiCard && pCard && !isReducedMotion()) {
-        xiCard.classList.remove('is-revealed');
-        pCard.classList.remove('is-revealed');
+        xiCard.classList.remove('is-revealed', 'is-suspense');
+        pCard.classList.remove('is-revealed', 'is-suspense');
         void xiCard.offsetWidth;
         schedule(function () {
           xiCard.classList.add('is-revealed');
           pCard.classList.add('is-revealed');
-          applyShowdownFeedback(res.result);
+          applyShowdownFeedback(result);
           busy = false;
-        }, 160);
+        }, 120);
       } else {
-        applyShowdownFeedback(res.result);
+        applyShowdownFeedback(result);
         busy = false;
       }
+    }
+
+    function runSuspenseThenReveal(isHighStakes, performFn) {
+      var xiCard = container.querySelector('#ecard-xi-slot .ecard-board-card');
+      var pCard = container.querySelector('#ecard-player-slot .ecard-board-card');
+      if (xiCard) xiCard.classList.add('is-suspense');
+      if (pCard) pCard.classList.add('is-suspense');
+
+      var snd = getSound();
+      if (isHighStakes && snd && typeof snd.playSuspenseReveal === 'function') {
+        snd.playSuspenseReveal(1050, function () {
+          if (!container || !engine) return;
+          performFn();
+        });
+      } else {
+        schedule(function () {
+          if (!container || !engine) return;
+          performFn();
+        }, 180);
+      }
+    }
+
+    function handleShowdown() {
+      if (busy || !engine || engine.phase !== 'STANDOFF') return;
+      busy = true;
+      var highStakes = !!(engine.tideMultiplier >= 2 || engine.xiRaised || engine.playerChips <= 4 || engine.xiChips <= 4 || engine.round >= 3);
+      runSuspenseThenReveal(highStakes, function () {
+        var res = engine.resolveShowdown();
+        if (!res.ok) { busy = false; return; }
+        renderAll();
+        flipAndFeedback(res.result);
+      });
     }
 
     function handlePlayerRaise() {
       if (busy || !engine || !engine.canRaiseNow()) return;
       playSfx('playChipClink', 2);
       busy = true;
+      var speechEl = container.querySelector('#ecard-speech-text');
+      if (speechEl) speechEl.textContent = '……接下了。等三声心跳，一起翻开。';
+      var highStakes = !!(engine.tideMultiplier >= 2 || engine.playerChips <= 4 || engine.xiChips <= 4 || engine.round >= 2);
       var res = engine.playerRaise();
       if (!res.ok) { busy = false; return; }
-      renderAll();
       if (res.xiFolded) {
+        renderAll();
         updateXiSeat('flustered', true);
         if (root.MidnightBarHost && root.MidnightBarHost.triggerEyeCutIn) {
           root.MidnightBarHost.triggerEyeCutIn(res.result.xiSpeech, 'blush', 'BLUFF · 汐弃牌认怂');
@@ -579,9 +639,11 @@
         busy = false;
         return;
       }
-      // 汐跟注硬接 -> 同步 3D 翻牌
-      applyShowdownFeedback(res.result);
-      busy = false;
+      // 汐跟注硬接 -> 保留背面悬念静音，随后同步 3D 翻牌与反馈
+      runSuspenseThenReveal(highStakes || !!(res.result && (res.result.regicide || res.result.matchOver)), function () {
+        renderAll();
+        flipAndFeedback(res.result);
+      });
     }
 
     function handlePlayerFold() {
@@ -769,6 +831,7 @@
         '<div id="ecard-stage" class="ecard-stage">' +
           '<div class="ecard-bg-wrap" aria-hidden="true">' +
             '<img class="ecard-bg-img" src="assets/bg-card-table.webp" alt="">' +
+            '<div class="ecard-candle-flicker"></div>' +
             '<div class="ecard-bg-vignette"></div>' +
           '</div>' +
 
@@ -779,6 +842,7 @@
           '<!-- 前景牌桌实景遮挡层（精准沿 69.2% 胡桃木桌沿裁切，把汐腰部以下自然藏到桌后） -->' +
           '<div class="ecard-table-fg-wrap" aria-hidden="true">' +
             '<img class="ecard-bg-img ecard-table-fg" src="assets/bg-card-table.webp" alt="">' +
+            '<div class="ecard-velvet-grain"></div>' +
           '</div>' +
 
           '<header class="ecard-topbar">' +
