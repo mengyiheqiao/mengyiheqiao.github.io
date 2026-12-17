@@ -229,6 +229,7 @@
     this.noteCursor = 0;
     this.schedulerTimer = null;
     this.activeVoices = [];
+    this.lastScheduledAudioTime = 0;
     this.onFallback = (options && options.onFallback) || null;
 
     this.mood = 'chat'; // door | chat | duel | climax | midnight
@@ -245,19 +246,22 @@
   };
 
   MidiPianoPlayer.prototype.reanchorTimeline = function (now, newTempoScale) {
-    var pos = this.getSongPos(now);
+    if (Math.abs(newTempoScale - this.tempoScale) < 0.0001) return;
+    var anchorAt = Math.max(now, Math.min(now + 0.28, this.lastScheduledAudioTime || now));
+    var pos = this.getSongPos(anchorAt);
     this.anchorSongTime = pos;
-    this.anchorAudioTime = now;
+    this.anchorAudioTime = anchorAt;
     this.tempoScale = newTempoScale;
   };
 
   MidiPianoPlayer.prototype.setMood = function (mood) {
     var m = mood || 'chat';
+    if (this.mood === m) return;
     var cfg = {
       door:     { tempo: 1.00, pitch: 1.00, vel: 0.85, detune: 0, oct: false },
       chat:     { tempo: 1.00, pitch: 1.00, vel: 1.00, detune: 0, oct: false },
       duel:     { tempo: 1.00, pitch: 1.00, vel: 1.00, detune: 0, oct: false },
-      climax:   { tempo: 1.08, pitch: 1.00, vel: 1.18, detune: 0, oct: true  },
+      climax:   { tempo: 1.04, pitch: 1.00, vel: 1.10, detune: 0, oct: true  },
       midnight: { tempo: 0.90, pitch: 0.90, vel: 0.92, detune: 8, oct: false }
     }[m] || { tempo: 1.00, pitch: 1.00, vel: 1.00, detune: 0, oct: false };
 
@@ -372,6 +376,7 @@
         self.anchorAudioTime = self.ctx.currentTime + 0.12;
         self.anchorSongTime = 0;
         self.noteCursor = 0;
+        self.lastScheduledAudioTime = 0;
         self.startScheduler(parsed);
       })
       .catch(function () {
@@ -404,6 +409,7 @@
         self.anchorAudioTime = now + 0.15;
         self.anchorSongTime = 0;
         self.noteCursor = 0;
+        self.lastScheduledAudioTime = 0;
         return;
       }
 
@@ -418,15 +424,16 @@
           if (self.mood === 'door' && n.midi < 60) {
             skip = true;
           } else if (self.mood === 'duel') {
-            effectiveVel = n.midi < 62 ? (n.vel * 1.05) : (n.vel * 0.28);
+            effectiveVel = n.midi < 62 ? (n.vel * 0.92) : (n.vel * 0.64);
           }
           if (!skip) {
             var playAt = Math.max(now, scheduledAt);
             var scaledDur = n.dur / scale;
             self.triggerSampleNote(n.midi, effectiveVel, playAt, scaledDur);
-            if (self.octaveDouble && n.midi >= 67 && n.midi <= 92 && n.vel >= 0.45) {
-              self.triggerSampleNote(n.midi + 12, effectiveVel * 0.34, playAt, scaledDur * 0.9);
+            if (self.octaveDouble && n.midi >= 67 && n.midi <= 90 && n.vel >= 0.62) {
+              self.triggerSampleNote(n.midi + 12, effectiveVel * 0.24, playAt, scaledDur * 0.9);
             }
+            self.lastScheduledAudioTime = Math.max(self.lastScheduledAudioTime, playAt);
           }
         }
         self.noteCursor += 1;
@@ -460,10 +467,19 @@
   MidiPianoPlayer.prototype.triggerSampleNote = function (midi, vel, when, dur, opts) {
     var dest = (opts && opts.targetNode) || this.outputNode;
     if (!this.ctx || !dest || this.sampleList.length === 0) return;
-    // Cap concurrent voices for crisp mobile performance
-    if (this.activeVoices.length > 36) {
+    // Cap concurrent voices with smooth fade-out so rapid passages never click
+    if (this.activeVoices.length >= 56) {
       var oldest = this.activeVoices.shift();
-      try { oldest.stop(); } catch (e) {}
+      if (oldest) {
+        try {
+          var cutAt = this.ctx.currentTime;
+          if (oldest.gain && oldest.gain.gain) {
+            oldest.gain.gain.cancelScheduledValues(cutAt);
+            oldest.gain.gain.setTargetAtTime(0.0001, cutAt, 0.012);
+          }
+          oldest.src.stop(cutAt + 0.055);
+        } catch (e) {}
+      }
     }
 
     var nearest = this.findNearestSample(midi);
@@ -501,9 +517,10 @@
       src.stop(releaseEnd + 0.05);
 
       var self = this;
-      this.activeVoices.push(src);
+      var voiceEntry = { src: src, gain: gain };
+      this.activeVoices.push(voiceEntry);
       src.onended = function () {
-        var idx = self.activeVoices.indexOf(src);
+        var idx = self.activeVoices.indexOf(voiceEntry);
         if (idx !== -1) self.activeVoices.splice(idx, 1);
       };
     } catch (e) {}
@@ -520,7 +537,11 @@
       this.schedulerTimer = null;
     }
     for (var i = 0; i < this.activeVoices.length; i++) {
-      try { this.activeVoices[i].stop(); } catch (e) {}
+      try {
+        if (this.activeVoices[i] && this.activeVoices[i].src) {
+          this.activeVoices[i].src.stop();
+        }
+      } catch (e) {}
     }
     this.activeVoices = [];
   };

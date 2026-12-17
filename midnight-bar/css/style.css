@@ -1295,6 +1295,7 @@ button {
 
 .duel-tabletop {
   position: relative;
+  z-index: 27;
   margin: auto auto 232px;
   width: min(650px, 92vw);
   display: flex;
@@ -1416,7 +1417,8 @@ button {
 .cup-tag.is-spiked { background: rgba(223, 176, 106, 0.28); color: #fce0ab; border: 1px solid rgba(223, 176, 106, 0.45); }
 .cup-tag.is-xi { background: rgba(207, 108, 119, 0.28); color: #f7bfc6; border: 1px solid rgba(207, 108, 119, 0.4); }
 .cup-tag.is-guest { background: rgba(120, 196, 188, 0.26); color: #cff8f1; border: 1px solid rgba(120, 196, 188, 0.36); }
-.round-next-row { position: relative; z-index: 2; margin-top: 10px; }
+.round-next-row { position: relative; z-index: 36; margin-top: 12px; }
+#btn-next-round { padding: 9px 24px; font-size: 0.86rem; }
 
 /* 实体星月叠层牌堆（左下角发牌起点） */
 .duel-deck-stack {
@@ -1498,6 +1500,18 @@ button {
   align-items: center;
   pointer-events: auto;
   z-index: 30;
+  transition: transform var(--dur-duel) ease, opacity var(--dur-duel) ease;
+}
+.duel-hud[data-phase="ROUND_END"] .duel-tabletop,
+.duel-hud[data-phase="MATCH_END"] .duel-tabletop {
+  z-index: 35;
+  margin-bottom: 84px;
+}
+.duel-hud[data-phase="ROUND_END"] .duel-fan-dock,
+.duel-hud[data-phase="MATCH_END"] .duel-fan-dock {
+  transform: translateX(-50%) translateY(150px) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
 }
 .hand-fan {
   display: flex;
@@ -2334,6 +2348,15 @@ button {
 /* ==========================================================================
    11. 手机竖屏（390x844）与窄屏精准适配
    ========================================================================== */
+@media (max-height: 780px) and (min-width: 601px) {
+  .duel-top-overlay { padding-top: 44px; }
+  .duel-tabletop { margin-bottom: 186px; }
+  .cup-visual { width: 72px; height: 96px; }
+  .hand-fan { min-height: 174px; }
+  .tarot-card { width: 126px; height: 176px; }
+  .tarot-art-frame { height: 82px; }
+}
+
 @media (max-width: 900px) {
   .duel-top-overlay { grid-template-columns: 1fr 1fr; gap: 8px; padding: 52px 10px 0; }
   .duel-mid-column { grid-column: 1 / -1; order: 3; }
@@ -2397,6 +2420,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .exterior-cat-eleven { display: none !important; }
+  .duel-hud[data-phase="ROUND_END"] .duel-fan-dock,
+  .duel-hud[data-phase="MATCH_END"] .duel-fan-dock { opacity: 0; pointer-events: none; }
 }
 
 /* ==========================================================================

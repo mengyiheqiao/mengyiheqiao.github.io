@@ -38,6 +38,7 @@
     this.suspenseDucking = false;
     this.lastHoverAt = 0;
     this.lastStepAt = 0;
+    this.lastSfxAt = {};
   }
 
   SoundStage.prototype.randPitch = function (span) {
@@ -50,6 +51,14 @@
     return 1 + (Math.random() * 2 - 1) * s;
   };
 
+  SoundStage.prototype.canPlaySfx = function (key, minGapMs) {
+    var nowMs = Date.now();
+    var prev = this.lastSfxAt[key] || 0;
+    if (nowMs - prev < (minGapMs || 60)) return false;
+    this.lastSfxAt[key] = nowMs;
+    return true;
+  };
+
   SoundStage.prototype.getSfxDest = function () {
     return this.sfxInput || (this.ctx && this.ctx.destination);
   };
@@ -60,18 +69,18 @@
       var input = this.ctx.createGain();
       var dry = this.ctx.createGain();
       var wet = this.ctx.createGain();
-      dry.gain.value = 0.78;
-      wet.gain.value = 0.22;
+      dry.gain.value = 0.88;
+      wet.gain.value = 0.12;
 
       var sr = this.ctx.sampleRate;
-      var len = Math.floor(sr * 1.15);
+      var len = Math.floor(sr * 0.55);
       var irBuf = this.ctx.createBuffer(2, len, sr);
       for (var ch = 0; ch < 2; ch++) {
         var data = irBuf.getChannelData(ch);
         var lp = 0;
         for (var i = 0; i < len; i++) {
           var t = i / len;
-          var env = Math.pow(1 - t, 3.1) * Math.exp(-3.4 * t);
+          var env = Math.pow(1 - t, 3.4) * Math.exp(-4.6 * t);
           var raw = (Math.random() * 2 - 1) * env;
           // 1-pole lowpass so the impulse sounds like warm walnut wood rather than bright metal
           lp = lp * 0.62 + raw * 0.38;
@@ -141,6 +150,7 @@
 
   SoundStage.prototype.setMusicMood = function (mood) {
     var m = mood || (this.indoor ? 'chat' : 'door');
+    if (this.musicMood === m && (!this.pianoPlayer || this.pianoPlayer.mood === m)) return;
     this.musicMood = m;
     if (this.pianoPlayer && typeof this.pianoPlayer.setMood === 'function') {
       this.pianoPlayer.setMood(m);
@@ -373,7 +383,7 @@
     this.playTone(1760, 0.35, 'sine', 0.04, 0.09);
   };
 
-  SoundStage.prototype.playTone = function (freq, duration, type, volume, delay, noRand) {
+  SoundStage.prototype.playTone = function (freq, duration, type, volume, delay, noRand, dryOnly) {
     if (this.muted || !this.ctx) return;
     try {
       var now = this.ctx.currentTime + (delay || 0);
@@ -389,7 +399,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.35));
 
       osc.connect(g);
-      g.connect(this.getSfxDest());
+      g.connect(dryOnly ? this.ctx.destination : this.getSfxDest());
       osc.start(now);
       osc.stop(now + (duration || 0.35) + 0.03);
     } catch (e) {}
@@ -424,15 +434,15 @@
       var now = this.ctx.currentTime;
       this.suspenseDucking = true;
       if (this.pianoBus) {
-        this.pianoBus.gain.setTargetAtTime(Math.max(0.002, this.getTargetPianoGain() * 0.07), now, 0.07);
+        this.pianoBus.gain.setTargetAtTime(Math.max(0.015, this.getTargetPianoGain() * 0.28), now, 0.13);
       }
       if (this.oceanGain) {
-        this.oceanGain.gain.setTargetAtTime(0.004, now, 0.08);
+        this.oceanGain.gain.setTargetAtTime(0.006, now, 0.1);
       }
-      // 50Hz 低频心脏起搏声制造真空张力
-      this.playTone(50, 0.24, 'sine', 0.14, 0.06, true);
-      if (dur >= 750) {
-        this.playTone(50, 0.26, 'sine', 0.12, 0.54, true);
+      // 轻柔干声脉搏起搏，不再用沉重低频闷响打断BGM
+      this.playTone(68, 0.16, 'sine', 0.055, 0.05, true, true);
+      if (dur >= 700) {
+        this.playTone(64, 0.17, 'sine', 0.045, 0.44, true, true);
       }
     }
 
@@ -442,18 +452,15 @@
       if (self.ctx) {
         var t = self.ctx.currentTime;
         if (self.pianoBus) {
-          self.pianoBus.gain.setTargetAtTime(self.getTargetPianoGain(), t, 0.18);
+          self.pianoBus.gain.setTargetAtTime(self.getTargetPianoGain(), t, 0.16);
         }
         if (self.oceanGain) {
           var target = self.muted ? 0 : (self.indoor ? 0.012 : 0.032);
-          self.oceanGain.gain.setTargetAtTime(target, t, 0.25);
+          self.oceanGain.gain.setTargetAtTime(target, t, 0.22);
         }
       }
       if (!self.muted && self.ctx) {
-        if (self.pianoPlayer && self.pianoPlayer.samplesReady && self.pianoPlayer.playSamplePluck) {
-          self.pianoPlayer.playSamplePluck(36, 0.52, 0.9, 0, self.getSfxDest());
-        }
-        self.playTone(62, 0.28, 'triangle', 0.07, 0, true);
+        self.playTone(440, 0.18, 'sine', 0.022, 0, true, true);
       }
       if (typeof onReveal === 'function') onReveal();
     }, dur);
@@ -560,14 +567,15 @@
 
   SoundStage.prototype.playCardFlip = function () {
     this.unlock();
-    this.playTone(520, 0.09, 'sine', 0.035, 0);
-    this.playTone(780, 0.12, 'triangle', 0.03, 0.04);
+    if (!this.canPlaySfx('cardFlip', 55)) return;
+    this.playTone(520, 0.09, 'sine', 0.035, 0, false, true);
+    this.playTone(780, 0.12, 'triangle', 0.03, 0.04, false, true);
   };
 
   /* 纸牌从牌堆抽出的清脆纸面摩擦 + 轻微星铃 */
   SoundStage.prototype.playCardDeal = function () {
     this.unlock();
-    if (this.muted || !this.ctx) return;
+    if (this.muted || !this.ctx || !this.canPlaySfx('cardDeal', 90)) return;
     try {
       var now = this.ctx.currentTime;
       var dur = 0.13;
@@ -601,7 +609,7 @@
   /* 卡牌飞向酒盅发动时的呼啸 + 金箔叮响 */
   SoundStage.prototype.playCardCast = function () {
     this.unlock();
-    if (this.muted || !this.ctx) return;
+    if (this.muted || !this.ctx || !this.canPlaySfx('cardCast', 65)) return;
     try {
       var now = this.ctx.currentTime;
       var dur = 0.22;
@@ -634,7 +642,8 @@
   /* 星月筹码清脆碰击声（推注/赢筹码） */
   SoundStage.prototype.playChipClink = function (count) {
     this.unlock();
-    var n = Math.max(1, Math.min(4, count || 1));
+    if (!this.canPlaySfx('chipClink', 70)) return;
+    var n = Math.max(1, Math.min(3, count || 1));
     for (var i = 0; i < n; i++) {
       var d = i * 0.055;
       this.playTone(2180 + i * 160, 0.09, 'triangle', 0.032, d);
@@ -642,17 +651,17 @@
     }
   };
 
-  /* 火漆盖印沉响 / 验印脆裂声 */
+  /* 火漆盖印轻叩 / 验印脆裂声 */
   SoundStage.prototype.playWaxSeal = function (isCrack) {
     this.unlock();
+    if (!this.canPlaySfx('waxSeal', 90)) return;
     if (isCrack) {
       this.playTone(1480, 0.07, 'triangle', 0.034, 0);
       this.playTone(2217, 0.11, 'sine', 0.028, 0.035);
       this.playTone(987, 0.14, 'triangle', 0.024, 0.06);
     } else {
-      this.playTone(146.8, 0.15, 'triangle', 0.06, 0);
-      this.playTone(98, 0.19, 'sine', 0.055, 0.015);
-      this.playTone(587.3, 0.09, 'sine', 0.018, 0.045);
+      this.playTone(240, 0.09, 'triangle', 0.028, 0, false, true);
+      this.playTone(660, 0.07, 'sine', 0.014, 0.025, false, true);
     }
   };
 
@@ -678,7 +687,7 @@
     var nowMs = Date.now();
     if (nowMs - this.lastHoverAt < 120) return;
     this.lastHoverAt = nowMs;
-    this.playTone(1580, 0.045, 'triangle', 0.015, 0);
+    this.playTone(1580, 0.045, 'triangle', 0.015, 0, false, true);
   };
 
   SoundStage.prototype.playFootstep = function (isWood) {
@@ -732,10 +741,10 @@
   SoundStage.prototype.playTickUrgent = function (critical) {
     if (this.muted || !this.ctx) return;
     if (critical) {
-      this.playTone(980, 0.06, 'square', 0.028, 0);
-      this.playTone(68, 0.14, 'sine', 0.065, 0);
+      this.playTone(980, 0.06, 'square', 0.028, 0, false, true);
+      this.playTone(68, 0.14, 'sine', 0.065, 0, false, true);
     } else {
-      this.playTone(740, 0.04, 'triangle', 0.016, 0);
+      this.playTone(740, 0.04, 'triangle', 0.016, 0, false, true);
     }
   };
 
