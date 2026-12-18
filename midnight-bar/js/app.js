@@ -15,6 +15,8 @@
   var DioramaClass = window.MidnightDiorama25D.Diorama25D;
   var Profile = window.MidnightProfile;
   var Lore = window.MidnightLore;
+  var TIDE_BUILD_VER = '54b4b6bf35';
+  var tideLoadPromise = null;
 
   function $(id) {
     return document.getElementById(id);
@@ -863,6 +865,53 @@
     }
   }
 
+  function withTideVer(url) {
+    if (!TIDE_BUILD_VER || TIDE_BUILD_VER === '__' + 'MB_VER__') return url;
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'v=' + encodeURIComponent(TIDE_BUILD_VER);
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = withTideVer(src);
+      s.async = false;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function openTideAuction(opts) {
+    if (!tideLoadPromise) {
+      if (!document.getElementById('mb-tide-css')) {
+        var link = document.createElement('link');
+        link.id = 'mb-tide-css';
+        link.rel = 'stylesheet';
+        link.href = withTideVer('tide/tide.css');
+        document.head.appendChild(link);
+      }
+      var files = [
+        'tide/rules.js',
+        'tide/ai/profile.js',
+        'tide/ai/solver.js',
+        'tide/audio.js',
+        'tide/view.js',
+        'tide/tide.js'
+      ];
+      tideLoadPromise = files.reduce(function (p, f) {
+        return p.then(function () { return loadScriptOnce(f); });
+      }, Promise.resolve()).catch(function (err) {
+        tideLoadPromise = null;
+        throw err;
+      });
+    }
+    tideLoadPromise.then(function () {
+      if (window.MidnightTideAuction && window.MidnightTideAuction.open) {
+        window.MidnightTideAuction.open(opts || {});
+      }
+    });
+  }
+
   /* 汐的胡桃木星月牌盒：海吧多款私房牌局统一入口 */
   function openCardBoxMenu() {
     setXiSprite('playful', false);
@@ -871,10 +920,28 @@
     var recNote = (ec.wins || ec.losses)
       ? ('（历史战绩 ' + (ec.wins || 0) + ' 胜 ' + (ec.losses || 0) + ' 负' + (ec.midnightStamp ? ' · 🌙 真零时来客' : '') + '）')
       : '';
+    var tideRec = '';
+    try {
+      var rawTide = localStorage.getItem('zeroBar.tide');
+      if (rawTide) {
+        var ts = JSON.parse(rawTide).stats || {};
+        if (ts.bigWins || ts.bigLosses) {
+          tideRec = '（大潮 ' + (ts.bigWins || 0) + ' 胜 ' + (ts.bigLosses || 0) + ' 负）';
+        }
+      }
+    } catch (e) {}
     var choices = [
       {
+        label: '新创牌局 · 《涨潮拍卖》（小潮教学 / 9轮大潮 / 每日潮汐）' + tideRec,
+        tag: '🌊 汐的原创',
+        onSelect: function () {
+          closeCaption();
+          openTideAuction({ mode: 'standard' });
+        }
+      },
+      {
         label: '移步靠海丝绒牌桌 · 玩一局《国王 · 农民 · 乞丐》' + recNote,
-        tag: '✦ 新牌局',
+        tag: '✦ 塔罗牌局',
         onSelect: function () {
           closeCaption();
           if (window.MidnightECardUI && window.MidnightECardUI.open) {
@@ -890,7 +957,7 @@
       },
       { label: '先把牌盒盖上，待会儿再玩', onSelect: closeCaption }
     ];
-    showCaption('汐的星月牌盒', ['「胡桃木牌盒里收着我最喜欢的几副牌。今晚想在吧台边喝边猜，还是移步靠海那张丝绒圆桌，跟我来一局《国王 · 农民 · 乞丐》？」'], choices);
+    showCaption('汐的星月牌盒', ['「胡桃木牌盒里收着我最喜欢的几副牌。想试试我刚用杯垫和草稿本凑出来的《涨潮拍卖》，还是打《国王 · 农民 · 乞丐》或《三杯试饮》？」'], choices);
   }
 
   function startIdleWhispers() {

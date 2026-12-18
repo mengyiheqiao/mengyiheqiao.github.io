@@ -29,7 +29,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 69.2%;
+  object-position: 50% 68.8%;
   transition: filter var(--dur-explore) ease;
 }
 .ecard-stage.is-climax .ecard-bg-img {
@@ -59,15 +59,15 @@
   50% { opacity: 0.98; transform: scale(1.1); }
 }
 
-/* 前景胡桃木牌桌遮挡层：严格与背景 69.2% 桌沿数学同位，将汐下半身自然藏入桌后 */
+/* 前景胡桃木牌桌遮挡层：严格与背景 68.8% 桌沿数学同位，将汐腰腹以下自然藏入桌后 */
 .ecard-table-fg-wrap {
   position: absolute;
   inset: 0;
   z-index: 4;
   pointer-events: none;
   overflow: hidden;
-  clip-path: inset(69.2% 0 0 0);
-  -webkit-clip-path: inset(69.2% 0 0 0);
+  clip-path: inset(68.8% 0 0 0);
+  -webkit-clip-path: inset(68.8% 0 0 0);
 }
 .ecard-velvet-grain {
   position: absolute;
@@ -82,9 +82,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 69.2%;
-  height: 24px;
-  background: linear-gradient(180deg, rgba(10, 8, 14, 0.36), transparent);
+  top: 68.8%;
+  height: 28px;
+  background: linear-gradient(180deg, rgba(8, 10, 18, 0.44), transparent);
 }
 .ecard-bg-vignette {
   position: absolute;
@@ -106,14 +106,14 @@
     linear-gradient(180deg, rgba(8, 12, 26, 0.68) 0%, transparent 20%, transparent 55%, rgba(6, 9, 22, 0.82) 100%);
 }
 
-/* 2. 桌后入座的汐立绘（稳稳坐进中央皮椅，腰腹以下自然被 69.2% 牌桌前景遮挡） */
+/* 2. 桌后入座的汐立绘（按 68.8% 桌沿百分比锁死锚点，任意分辨率稳坐皮椅，腰腹自然藏入桌后） */
 .ecard-xi-seat {
+  --xi-h: max(64vh, 36vw);
   position: absolute;
   left: 50%;
-  top: 16.5%;
-  height: 68%;
-  max-height: 620px;
-  min-height: 310px;
+  top: calc(68.8% - var(--xi-h) * 0.69);
+  height: var(--xi-h);
+  min-height: 290px;
   transform: translateX(-50%);
   z-index: 2;
   pointer-events: none;
@@ -121,11 +121,24 @@
   align-items: flex-end;
   justify-content: center;
 }
+.ecard-xi-seat::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 78%;
+  height: 44%;
+  transform: translateX(-50%);
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 58%, rgba(8, 5, 4, 0.62) 0%, rgba(8, 5, 4, 0.28) 52%, transparent 78%);
+  filter: blur(8px);
+}
 .ecard-xi-img {
   height: 100%;
   width: auto;
   object-fit: contain;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 16px rgba(223, 176, 106, 0.14));
+  filter: brightness(0.95) contrast(1.03) sepia(0.06) drop-shadow(10px 10px 22px rgba(0, 0, 0, 0.72)) drop-shadow(-4px 0 14px rgba(235, 182, 102, 0.16));
   animation: ecard-xi-breathe 4.4s ease-in-out infinite;
   transition: opacity 0.24s ease, transform 0.28s ease;
 }
@@ -1004,7 +1017,7 @@
   .ecard-speech-box { padding: 7px 9px; }
   .ecard-speech-text { font-size: 0.72rem; line-height: 1.4; }
   .ecard-tell-note { font-size: 0.64rem; }
-  .ecard-xi-seat { height: 48%; top: 24%; }
+  .ecard-xi-seat { --xi-h: 48vh; top: calc(68.8% - var(--xi-h) * 0.72); min-height: 210px; }
 
   .ecard-arena {
     bottom: 162px;
