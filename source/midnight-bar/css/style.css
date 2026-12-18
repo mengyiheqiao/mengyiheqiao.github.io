@@ -940,9 +940,16 @@ button {
   gap: 7px;
   pointer-events: auto;
   max-width: 100%;
+  max-height: min(56vh, 440px);
+  overflow-y: auto;
+  overflow-x: visible;
+  padding: 4px 10px 4px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(223, 176, 106, 0.45) transparent;
 }
 
 .vn-choice-btn {
+  flex-shrink: 0;
   text-align: left;
   padding: 9px 18px;
   background: rgba(22, 16, 19, 0.95);

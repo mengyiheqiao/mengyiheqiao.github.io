@@ -148,6 +148,7 @@
     var displayedXiScore = 0;
     var lastXiSprite = 'welcome';
     var speechText = '';
+    var ruleUserToggled = false;
 
     function schedule(fn, ms) {
       var id = setTimeout(fn, ms);
@@ -236,6 +237,16 @@
       var coasterArtHtml = TIDE_ART.coaster
         ? '<img class="tide-coaster-art" src="' + escapeHtml(TIDE_ART.coaster) + '" alt="">'
         : '';
+      var briefRules = loreGet('tideAuction.briefRules', [
+        '<strong>圆杯垫</strong>：竞拍酒单分值，大牌赢酒单＋积潮。',
+        '<strong>平局</strong>：酒单留入积潮杯待下轮赢走。',
+        '<strong>0 方糖</strong>：让步换下轮 +3；双 0 触发满潮 ×2。',
+        '<strong>胜负</strong>：10 打 9 轮，大潮过 <strong>22.5 分</strong>稳胜。'
+      ]);
+      var briefListHtml = Array.isArray(briefRules)
+        ? briefRules.map(function (line) { return '<li>' + line + '</li>'; }).join('')
+        : '';
+      var coasterTip = loreGet('tideAuction.coasterUi.tooltip', '本轮酒单分值：大牌收走酒单＋积潮，平局入积潮杯。');
 
       el.innerHTML =
         '<div id="tide-stage" class="tide-stage" data-tide-stage="calm">' +
@@ -279,7 +290,7 @@
               '</div>' +
             '</div>' +
             '<div class="tide-top-right">' +
-              '<button id="tide-btn-rules" class="tide-pill-btn" type="button">📖 草稿与未解</button>' +
+              '<button id="tide-btn-rules" class="tide-pill-btn" type="button">📖 规则与猜想</button>' +
               '<button id="tide-btn-audit" class="tide-pill-btn" type="button">🔍 验印</button>' +
               '<button id="tide-btn-mute" class="tide-pill-btn" type="button">🔊</button>' +
               '<button id="tide-btn-restart" class="tide-pill-btn is-accent" type="button">↺ 重洗</button>' +
@@ -306,6 +317,16 @@
                   '<span class="tide-menu-tracker-label">酒单</span>' +
                   '<div id="tide-menu-bars" class="tide-menu-bars"></div>' +
                 '</div>' +
+              '</div>' +
+              '<div id="tide-rule-strip" class="tide-rule-strip">' +
+                '<div class="tide-rule-head">' +
+                  '<span class="tide-rule-title">' + escapeHtml(loreGet('tideAuction.briefRuleTitle', '📜 简明规则')) + '</span>' +
+                  '<div class="tide-rule-head-btns">' +
+                    '<button id="tide-btn-rule-more" class="tide-rule-mini-btn" type="button">' + escapeHtml(loreGet('tideAuction.briefRuleDetailBtn', '详规')) + '</button>' +
+                    '<button id="tide-btn-rule-toggle" class="tide-rule-mini-btn" type="button" aria-expanded="true">' + escapeHtml(loreGet('tideAuction.briefRuleHideBtn', '收起')) + '</button>' +
+                  '</div>' +
+                '</div>' +
+                '<ul id="tide-rule-list" class="tide-rule-list">' + briefListHtml + '</ul>' +
               '</div>' +
               '<div id="tide-research-strip" class="tide-research-strip tide-is-hidden">' +
                 '<div class="tide-research-title"><span>📓 汐的草稿本</span><span id="tide-research-round">R1</span></div>' +
@@ -360,11 +381,17 @@
                 '<div class="tide-pot-label"><span>积潮</span><strong id="tide-pot-num" class="tide-pot-num">0</strong></div>' +
               '</div>' +
 
-              '<div id="tide-menu-coaster" class="tide-menu-coaster' + (TIDE_ART.coaster ? ' has-coaster-art' : '') + '">' +
-                coasterArtHtml +
-                '<span class="tide-coaster-badge" id="tide-round-badge">第 1 轮</span>' +
-                '<strong id="tide-drink-num" class="tide-coaster-num">?</strong>' +
-                '<div id="tide-drink-pips" class="tide-coaster-pips" aria-hidden="true"></div>' +
+              '<div class="tide-coaster-col">' +
+                '<div id="tide-menu-coaster" class="tide-menu-coaster' + (TIDE_ART.coaster ? ' has-coaster-art' : '') + '" title="' + escapeHtml(coasterTip) + '">' +
+                  coasterArtHtml +
+                  '<span class="tide-coaster-badge" id="tide-round-badge">第 1 轮</span>' +
+                  '<strong id="tide-drink-num" class="tide-coaster-num" title="' + escapeHtml(coasterTip) + '">?</strong>' +
+                  '<div id="tide-drink-pips" class="tide-coaster-pips" aria-hidden="true"></div>' +
+                '</div>' +
+                '<div id="tide-coaster-caption" class="tide-pot-label" title="' + escapeHtml(coasterTip) + '">' +
+                  '<span id="tide-coaster-lbl">' + escapeHtml(loreGet('tideAuction.coasterUi.baseLabel', '本轮酒单')) + '</span>' +
+                  '<strong id="tide-stake-num" class="tide-pot-num">?</strong>' +
+                '</div>' +
               '</div>' +
             '</div>' +
 
@@ -454,6 +481,20 @@
         });
       });
       el.querySelector('#tide-btn-rules').addEventListener('click', openRulesModal);
+      el.querySelector('#tide-btn-rule-more').addEventListener('click', openRulesModal);
+      var ruleToggle = el.querySelector('#tide-btn-rule-toggle');
+      if (ruleToggle) {
+        ruleToggle.addEventListener('click', function () {
+          var box = el.querySelector('#tide-rule-strip');
+          if (!box) return;
+          ruleUserToggled = true;
+          var collapsed = box.classList.toggle('is-collapsed');
+          ruleToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          ruleToggle.textContent = collapsed
+            ? loreGet('tideAuction.briefRuleShowBtn', '展开')
+            : loreGet('tideAuction.briefRuleHideBtn', '收起');
+        });
+      }
       el.querySelector('#tide-rules-close').addEventListener('click', function () {
         el.querySelector('#tide-rules-modal').classList.add('tide-is-hidden');
       });
@@ -614,6 +655,18 @@
       if (coaster) coaster.classList.remove('is-gliding-pot');
       el.querySelector('#tide-drink-num').textContent = state.currentDrink != null ? String(state.currentDrink) : '?';
       el.querySelector('#tide-drink-pips').innerHTML = state.currentDrink ? renderPipsHtml(state.currentDrink) : '';
+      var unit = loreGet('tideAuction.coasterUi.unit', '分');
+      var cLbl = el.querySelector('#tide-coaster-lbl');
+      var sNum = el.querySelector('#tide-stake-num');
+      var stake = state.currentDrink != null ? (state.currentDrink + (state.pot || 0)) : null;
+      if (cLbl) {
+        cLbl.textContent = state.pot > 0
+          ? loreGet('tideAuction.coasterUi.withPotLabel', '本轮共抢')
+          : loreGet('tideAuction.coasterUi.baseLabel', '本轮酒单');
+      }
+      if (sNum) {
+        sNum.textContent = stake != null ? (stake + unit) : '?';
+      }
 
       var barsHtml = '';
       for (var r = 1; r <= state.totalRounds; r++) {
@@ -714,6 +767,17 @@
       });
       bars.innerHTML = html;
       strip.classList.remove('tide-is-hidden');
+      if (!ruleUserToggled) {
+        var rBox = el.querySelector('#tide-rule-strip');
+        var tBtn = el.querySelector('#tide-btn-rule-toggle');
+        if (rBox && !rBox.classList.contains('is-collapsed')) {
+          rBox.classList.add('is-collapsed');
+          if (tBtn) {
+            tBtn.setAttribute('aria-expanded', 'false');
+            tBtn.textContent = loreGet('tideAuction.briefRuleShowBtn', '展开');
+          }
+        }
+      }
     }
 
     function triggerSugarParticles() {
@@ -991,13 +1055,14 @@
       var modal = el.querySelector('#tide-rules-modal');
       var body = el.querySelector('#tide-rules-body');
       if (!modal || !body) return;
-      var quotes = loreGet('tideAuction.rulebookQuotes', [
-        '方糖不是放弃，是给下一杯攒的勇气。——汐',
-        '两块糖撞在一起，潮水会翻倍。别问我为什么，甜的东西本来就该加倍。',
-        '这个游戏的完全解我没算完。如果你算完了，别告诉我，告诉我我就不玩了。'
-      ]);
+      var quotes = loreGet('tideAuction.rulebookQuotes', []);
       var problems = loreGet('tideAuction.unsolvedProblems', []);
-      var note = loreGet('tideAuction.unsolvedNote', '如果你找到了反例或写出更深的求解器，欢迎去博客留言区拍在吧台上。');
+      var note = loreGet('tideAuction.unsolvedNote', '');
+      var brief = loreGet('tideAuction.briefRules', []);
+
+      var bHtml = Array.isArray(brief) && brief.length
+        ? '<ul class="tide-rule-list" style="margin-bottom:10px;font-size:13px;">' + brief.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>'
+        : '<p style="font-size:13px;margin:0 0 10px;">双方手牌 0~9 打 9 轮，大牌拿走酒单＋积潮；0 号方糖换下轮 +3，双 0 触发满潮 ×2。</p>';
 
       var qHtml = quotes.map(function (q) {
         return '<div class="tide-quote-box">' + escapeHtml(q) + '</div>';
@@ -1008,11 +1073,7 @@
       }).join('');
 
       body.innerHTML =
-        '<div style="font-size:13px;line-height:1.68;margin-bottom:10px;">' +
-          '<strong>一盏杯垫读懂规则：</strong>双方各有手牌 <code>0(方糖) + 1~9</code>（小潮为 <code>0 + 1~3</code>），从洗乱的酒单里每轮翻 1 张同时暗扣竞拍，大者收走酒单＋积潮。' +
-          '平局时酒单留桌进入「积潮之杯」。出 <code>0 方糖</code> 本轮必让步，换来<strong>下一轮出牌 +3</strong>；若双方同轮都出 <code>0</code> 触发<strong>「满潮 ×2」</strong>（全局最多 1 次）。' +
-          '9 轮后每人剩 1 张牌与桌上残潮同时作废，总分先过 22.5 即稳，平分则比收走杯数，再平则碰杯由汐请客。' +
-        '</div>' +
+        bHtml +
         qHtml +
         '<h4 style="color:var(--brass);margin:14px 0 8px;">🔬 汐草稿本 · 未解问题栏</h4>' +
         pHtml +
