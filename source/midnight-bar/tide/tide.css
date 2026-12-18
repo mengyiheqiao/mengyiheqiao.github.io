@@ -1,0 +1,1463 @@
+/*《涨潮拍卖》海窗丝绒牌桌样式 (tide/tide.css)*/
+.tide-stage {
+  --sea: #0E1B2C;
+  --walnut: #5A3A24;
+  --brass: #C9A45C;
+  --parchment: #EFE6D2;
+  --tide-red: #E0475B;
+
+  --vignette: 0.20;
+  --warmth: 1;
+  --wave-speed: 7.5s;
+  --candle-speed: 3.6s;
+
+  --dur-idle: 600ms;
+  --dur-play: 250ms;
+  --dur-climax: 80ms;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sea);
+  color: var(--parchment);
+  font-family: "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+  user-select: none;
+  transition: transform 650ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.tide-stage[data-tide-stage="rising"] {
+  --vignette: 0.45;
+  --warmth: 0.88;
+  --wave-speed: 4.4s;
+  --candle-speed: 2.1s;
+}
+
+.tide-stage[data-tide-stage="climax"] {
+  --vignette: 0.68;
+  --warmth: 0.72;
+  --wave-speed: 2.8s;
+  --candle-speed: 1.5s;
+}
+
+.tide-stage.is-camera-push {
+  transform: scale(1.04);
+}
+
+.tide-stage.is-frozen * {
+  animation-play-state: paused !important;
+}
+
+/* 1. 场景、右海窗微澜与三段光影 */
+.tide-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tide-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 68.8%;
+  filter: sepia(calc((1 - var(--warmth)) * 0.14)) brightness(calc(0.88 - var(--vignette) * 0.16)) saturate(calc(0.95 - (1 - var(--warmth)) * 0.28));
+  transition: filter 1.2s ease;
+}
+
+.tide-stage[data-tide-stage="climax"] .tide-bg-img {
+  filter: hue-rotate(-14deg) saturate(0.78) brightness(0.74) contrast(1.07);
+}
+
+.tide-window-shimmer {
+  position: absolute;
+  right: 2%;
+  top: 14%;
+  width: 15%;
+  height: 55%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.44;
+  border-radius: 50% 50% 6px 6px / 32% 32% 6px 6px;
+}
+
+.tide-sea-waves {
+  width: 100%;
+  height: 100%;
+}
+
+.tide-wave-path {
+  fill: none;
+  stroke: rgba(186, 218, 245, 0.36);
+  stroke-width: 1.6;
+  animation: tide-bg-wave var(--wave-speed) linear infinite;
+}
+
+@keyframes tide-bg-wave {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-14px); }
+  100% { transform: translateX(0); }
+}
+
+.tide-candle-glow {
+  position: absolute;
+  left: 3%;
+  top: 42%;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at 46% 48%, rgba(255, 220, 146, 0.34), transparent 45%),
+    radial-gradient(circle at 54% 55%, rgba(201, 164, 92, 0.2), transparent 72%);
+  animation: tide-candle var(--candle-speed) ease-in-out infinite;
+}
+
+@keyframes tide-candle {
+  0%, 100% { opacity: 0.56; transform: scale(0.95); }
+  50% { opacity: 0.96; transform: scale(1.08); }
+}
+
+.tide-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tide-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 52% 46% at 50% 48%, transparent 18%, rgba(14, 27, 44, calc(var(--vignette) + 0.2)) 66%, rgba(8, 15, 26, calc(var(--vignette) + 0.42)) 100%),
+    linear-gradient(180deg, rgba(14, 27, 44, 0.56) 0%, transparent 18%, transparent 58%, rgba(14, 27, 44, 0.72) 100%);
+  transition: background 1.2s ease;
+}
+
+/* 前景 68.8% 桌沿遮挡 */
+.tide-fg-bar {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: inset(68.8% 0 0 0);
+  -webkit-clip-path: inset(68.8% 0 0 0);
+}
+
+.tide-table-fg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 68.8%;
+}
+
+.tide-fg-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68.8%;
+  height: 28px;
+  background: linear-gradient(180deg, rgba(8, 10, 18, 0.46), transparent);
+}
+
+.tide-velvet-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+/* 2. 汐入座（68.8% 桌沿锁定） */
+.tide-xi-seat {
+  --xi-h: max(64vh, 36vw);
+  position: absolute;
+  left: 50%;
+  top: calc(68.8% - var(--xi-h) * 0.69);
+  height: var(--xi-h);
+  min-height: 290px;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.tide-xi-seat::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 78%;
+  height: 44%;
+  transform: translateX(-50%);
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 58%, rgba(8, 5, 4, 0.62) 0%, rgba(8, 5, 4, 0.28) 52%, transparent 78%);
+  filter: blur(8px);
+}
+
+.tide-xi-img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(0.95) contrast(1.03) sepia(0.06) drop-shadow(10px 10px 22px rgba(0, 0, 0, 0.72)) drop-shadow(-4px 0 14px rgba(235, 182, 102, 0.16));
+  animation: tide-xi-breathe 4.4s ease-in-out infinite;
+  transition: opacity 260ms ease, transform var(--dur-idle) ease;
+}
+
+@keyframes tide-xi-breathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.008) translateY(-2px); }
+}
+
+/* 3. 顶部导航 */
+.tide-topbar {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  right: 14px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tide-top-left,
+.tide-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tide-title-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(14, 27, 44, 0.86);
+  border: 1px solid rgba(201, 164, 92, 0.45);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--parchment);
+  backdrop-filter: blur(6px);
+}
+
+.tide-mode-tabs {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(14, 27, 44, 0.84);
+  border: 1px solid rgba(201, 164, 92, 0.28);
+  gap: 2px;
+}
+
+.tide-tab-btn,
+.tide-pill-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(239, 230, 210, 0.78);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all var(--dur-play) ease;
+  white-space: nowrap;
+}
+
+.tide-tab-btn:hover,
+.tide-pill-btn:hover {
+  color: var(--parchment);
+  background: rgba(201, 164, 92, 0.14);
+}
+
+.tide-tab-btn.is-active {
+  background: rgba(201, 164, 92, 0.24);
+  border-color: rgba(201, 164, 92, 0.62);
+  color: var(--brass);
+  font-weight: 600;
+}
+
+.tide-pill-btn {
+  background: rgba(14, 27, 44, 0.84);
+  border-color: rgba(201, 164, 92, 0.34);
+  color: var(--parchment);
+  padding: 5px 11px;
+}
+
+.tide-pill-btn.is-accent {
+  border-color: rgba(201, 164, 92, 0.72);
+  color: var(--brass);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tide-topbar {
+    opacity: 0.6;
+    transition: opacity var(--dur-play) ease;
+  }
+  .tide-topbar:hover,
+  .tide-topbar:focus-within {
+    opacity: 1;
+  }
+}
+
+/* 4. 双翼悬浮信息卡 */
+.tide-wings {
+  position: absolute;
+  top: 56px;
+  left: 16px;
+  right: 16px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.tide-left-wing {
+  width: min(272px, 31vw);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.tide-right-wing {
+  width: min(286px, 32vw);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.tide-ledger-card {
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: linear-gradient(160deg, rgba(28, 21, 20, 0.88), rgba(14, 22, 38, 0.9));
+  border: 1px solid rgba(201, 164, 92, 0.42);
+  box-shadow: inset 0 1px 0 rgba(239, 230, 210, 0.1), 0 12px 26px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tide-score-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: rgba(14, 27, 44, 0.62);
+  border: 1px solid rgba(201, 164, 92, 0.25);
+}
+
+.tide-score-badge.is-player {
+  border-color: rgba(201, 164, 92, 0.42);
+}
+
+.tide-score-label {
+  font-size: 11.5px;
+  color: rgba(239, 230, 210, 0.78);
+  margin-right: auto;
+}
+
+.tide-score-num {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-cups-tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(90, 58, 36, 0.48);
+  border: 1px solid rgba(201, 164, 92, 0.25);
+  color: var(--parchment);
+}
+
+.tide-bonus-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(201, 164, 92, 0.24);
+  border: 1px solid var(--brass);
+  color: var(--parchment);
+  animation: tide-bonus-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes tide-bonus-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 164, 92, 0.3); }
+  50% { box-shadow: 0 0 12px 2px rgba(201, 164, 92, 0.48); }
+}
+
+.tide-menu-tracker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 2px;
+}
+
+.tide-menu-tracker-label {
+  font-size: 11px;
+  color: rgba(239, 230, 210, 0.72);
+  white-space: nowrap;
+}
+
+.tide-menu-bars {
+  display: inline-flex;
+  gap: 3.5px;
+}
+
+.tide-menu-bar-item {
+  width: 7px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--brass);
+  opacity: 0.92;
+  transition: opacity 250ms ease, background 250ms ease;
+}
+
+.tide-menu-bar-item.is-used {
+  background: rgba(239, 230, 210, 0.22);
+  opacity: 0.45;
+}
+
+.tide-menu-bar-item.is-current {
+  background: var(--parchment);
+  box-shadow: 0 0 8px rgba(201, 164, 92, 0.8);
+}
+
+/* 汐的对白气泡 */
+.tide-speech-bubble {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 13px 13px 4px 13px;
+  background: linear-gradient(160deg, rgba(28, 21, 20, 0.9), rgba(14, 22, 38, 0.92));
+  border: 1px solid rgba(201, 164, 92, 0.48);
+  box-shadow: inset 0 1px 0 rgba(239, 230, 210, 0.1), 0 12px 26px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--parchment);
+  transition: opacity var(--dur-play) ease;
+}
+
+.tide-speech-tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brass);
+  margin-bottom: 3px;
+  letter-spacing: 0.05em;
+}
+
+.tide-xi-hand-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: rgba(14, 27, 44, 0.8);
+  border: 1px solid rgba(201, 164, 92, 0.3);
+  backdrop-filter: blur(6px);
+}
+
+.tide-xi-hand-label {
+  font-size: 11px;
+  color: rgba(239, 230, 210, 0.72);
+  white-space: nowrap;
+}
+
+.tide-xi-fan {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+}
+
+.tide-xi-mini-back {
+  width: 24px;
+  height: 35px;
+  margin-left: -10px;
+  border-radius: 4px;
+  background-color: #13243f;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(201, 164, 92, 0.6);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  transform: rotate(var(--xi-rot, 0deg)) translateY(var(--xi-y, 0px));
+  transition: transform var(--dur-play) ease;
+}
+
+/* 5. 桌面中央对弈区 */
+.tide-arena {
+  position: absolute;
+  left: 50%;
+  bottom: 148px;
+  transform: translateX(-50%);
+  width: min(740px, 94vw);
+  z-index: 22;
+  display: grid;
+  grid-template-columns: 122px 1fr 122px;
+  align-items: end;
+  gap: 18px;
+}
+
+.tide-play-slot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tide-slot-caption {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(14, 22, 36, 0.8);
+  border: 1px solid rgba(201, 164, 92, 0.28);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: rgba(239, 230, 210, 0.82);
+}
+
+.tide-slot-box {
+  position: relative;
+  width: 104px;
+  height: 146px;
+  border-radius: 11px;
+  border: 1.5px dashed rgba(201, 164, 92, 0.4);
+  background: radial-gradient(ellipse at 50% 50%, rgba(14, 27, 44, 0.52), rgba(8, 15, 26, 0.28));
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.42), 0 8px 18px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  perspective: 960px;
+}
+
+.tide-slot-placeholder {
+  font-size: 11px;
+  text-align: center;
+  color: rgba(239, 230, 210, 0.52);
+  padding: 0 8px;
+  line-height: 1.45;
+}
+
+/* 桌面翻牌卡 */
+.tide-board-card {
+  position: relative;
+  width: 102px;
+  height: 144px;
+  transform-style: preserve-3d;
+  transition: transform 360ms cubic-bezier(0.22, 0.9, 0.32, 1), filter 260ms ease, opacity 260ms ease;
+}
+
+.tide-board-card.is-revealed {
+  transform: rotateY(180deg);
+}
+
+.tide-board-card.is-win-push {
+  transform: rotateY(180deg) translateY(-18px) scale(1.06);
+}
+
+.tide-board-card.is-win-push .tide-card-front {
+  border-color: var(--brass);
+  box-shadow: 0 0 24px rgba(201, 164, 92, 0.72), 0 14px 26px rgba(0, 0, 0, 0.62);
+}
+
+.tide-board-card.is-loser-sink {
+  transform: rotateY(180deg) translateY(8px) scale(0.93);
+  filter: grayscale(0.72) brightness(0.72);
+  opacity: 0.76;
+}
+
+.tide-board-card.is-tie-bump {
+  animation: tide-tie-bump 380ms ease;
+}
+
+@keyframes tide-tie-bump {
+  0% { transform: rotateY(180deg) translateX(0); }
+  45% { transform: rotateY(180deg) translateX(var(--bump-x, 12px)) scale(1.04); }
+  100% { transform: rotateY(180deg) translateX(0); }
+}
+
+.tide-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.tide-card-back {
+  background: linear-gradient(155deg, #1b314c 0%, #0e1b2c 100%);
+  border: 1.5px solid rgba(201, 164, 92, 0.66);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.56);
+  display: grid;
+  place-items: center;
+}
+
+.tide-card-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.94;
+}
+
+/* 6. 午夜星海鎏金塔罗牌面 */
+.tide-card-front,
+.tide-hand-card {
+  --card-top: #13243f;
+  --card-bot: #0a1426;
+  --card-trim: rgba(201, 164, 92, 0.72);
+  --card-glow: rgba(201, 164, 92, 0.28);
+  background: linear-gradient(165deg, var(--card-top) 0%, var(--card-bot) 100%);
+  color: var(--parchment);
+  border: 1.5px solid var(--card-trim);
+}
+
+.tier-sugar {
+  --card-top: #1d3556;
+  --card-bot: #0e1d34;
+  --card-trim: #EFE6D2;
+  --card-glow: rgba(239, 230, 210, 0.36);
+}
+
+.tier-low {
+  --card-top: #122842;
+  --card-bot: #091525;
+  --card-trim: rgba(158, 207, 201, 0.68);
+  --card-glow: rgba(158, 207, 201, 0.24);
+}
+
+.tier-mid {
+  --card-top: #172b4b;
+  --card-bot: #0b162a;
+  --card-trim: rgba(201, 164, 92, 0.78);
+  --card-glow: rgba(201, 164, 92, 0.3);
+}
+
+.tier-high {
+  --card-top: #232852;
+  --card-bot: #0d1228;
+  --card-trim: #f5d89a;
+  --card-glow: rgba(245, 216, 154, 0.42);
+}
+
+.tide-card-front {
+  transform: rotateY(180deg);
+  box-shadow: inset 0 0 0 3px rgba(10, 18, 34, 0.55), 0 8px 22px rgba(0, 0, 0, 0.56);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 7px;
+}
+
+/* 星月火漆与 SVG 6 碎片 */
+.tide-wax-wrap {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #8f2d3c, var(--walnut) 74%);
+  border: 1px solid var(--brass);
+  color: var(--parchment);
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.58);
+}
+
+.tide-wax-shards {
+  position: absolute;
+  inset: -16px;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.tide-wax-shards polygon {
+  fill: var(--brass);
+  stroke: var(--walnut);
+  stroke-width: 0.8;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.tide-wax-shards.is-shattering polygon {
+  animation: tide-shard-fly 420ms ease-out forwards;
+}
+
+@keyframes tide-shard-fly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--sx, 18px), var(--sy, -18px)) scale(0.45) rotate(var(--sr, 75deg)); }
+}
+
+/* 中央：水晶积潮杯 + 复古圆杯垫并排压在绒布上 */
+.tide-center-pot-col {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+}
+
+.tide-pot-goblet-box {
+  position: relative;
+  width: 112px;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2px 6px;
+  background: transparent;
+  transition: transform 280ms ease, filter 280ms ease;
+}
+
+.tide-pot-goblet-box::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 78px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(4, 8, 16, 0.72), transparent 72%);
+  pointer-events: none;
+}
+
+.tide-pot-goblet-box.is-sugar-burst {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 20px rgba(239, 230, 210, 0.85));
+}
+
+.tide-goblet-art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92px;
+  height: 121px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+}
+
+.tide-goblet-svg {
+  position: relative;
+  z-index: 2;
+  width: 92px;
+  height: 121px;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+
+.tide-liquid-wave {
+  transition: transform 650ms ease, fill 650ms ease;
+}
+
+.tide-wave-slide {
+  animation: tide-liquid-slosh 3.4s linear infinite;
+}
+
+@keyframes tide-liquid-slosh {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-16px); }
+  100% { transform: translateX(0); }
+}
+
+.tide-liq-bubble {
+  opacity: 0;
+}
+
+.tide-pot-goblet-box:not(.pot-tier-0) .tide-liq-bubble {
+  opacity: 0.72;
+  animation: tide-bubble-rise 2.4s ease-in infinite;
+}
+
+@keyframes tide-bubble-rise {
+  0% { transform: translateY(8px); opacity: 0; }
+  35% { opacity: 0.75; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+
+.tide-pot-goblet-box.pot-tier-0 .tide-goblet-ice {
+  opacity: 0.92;
+}
+
+.tide-pot-goblet-box.pot-tier-2 .tide-goblet-drops circle {
+  opacity: 0.85;
+}
+
+.tide-pot-goblet-box.pot-tier-3 .tide-goblet-overflow {
+  opacity: 1;
+  stroke-dasharray: 42;
+  animation: tide-overflow-drip 1.5s linear infinite;
+}
+
+@keyframes tide-overflow-drip {
+  0% { stroke-dashoffset: 42; opacity: 0.4; }
+  50% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -42; opacity: 0.4; }
+}
+
+.tide-pot-label {
+  position: relative;
+  z-index: 4;
+  margin-top: -6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(14, 27, 44, 0.82);
+  border: 1px solid rgba(201, 164, 92, 0.36);
+  font-size: 11px;
+  color: var(--parchment);
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tide-pot-num {
+  color: var(--brass);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+/* 复古圆形胡桃木酒单杯垫 */
+.tide-menu-coaster {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, rgba(124, 81, 49, 0.96), var(--walnut) 68%, #342013 100%);
+  border: 2px solid var(--brass);
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 4px rgba(14, 27, 44, 0.55),
+    inset 0 0 0 5px rgba(201, 164, 92, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: transform 420ms ease, opacity 350ms ease;
+}
+
+.tide-menu-coaster.has-coaster-art {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.72));
+}
+
+.tide-coaster-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tide-menu-coaster > *:not(.tide-coaster-art) {
+  position: relative;
+  z-index: 1;
+}
+
+.tide-menu-coaster.is-gliding-pot {
+  transform: translateX(-84px) translateY(-34px) scale(0.65);
+  opacity: 0.22;
+}
+
+.tide-coaster-badge {
+  font-size: 10px;
+  color: rgba(239, 230, 210, 0.85);
+}
+
+.tide-coaster-num {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--brass);
+  line-height: 1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.tide-coaster-pips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 48px;
+  gap: 2px;
+}
+
+.tide-pip-dot {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: var(--parchment);
+  opacity: 0.88;
+}
+
+.tide-pip-dot.is-sugar {
+  background: var(--brass);
+}
+
+/* 7. 底部 3D 扇形手牌 */
+.tide-hand-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+
+.tide-hand-fan {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  pointer-events: auto;
+}
+
+.tide-hand-card {
+  position: relative;
+  width: 82px;
+  height: 120px;
+  margin: 0 -6px;
+  padding: 6px 7px;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px rgba(10, 18, 34, 0.65),
+    inset 0 1px 0 rgba(239, 230, 210, 0.2),
+    0 10px 22px rgba(0, 0, 0, 0.62);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  overflow: hidden;
+  transform-origin: center 115%;
+  transform: translate3d(var(--part-x, 0px), var(--h-y, 0px), 0) rotate(var(--h-rot, 0deg));
+  z-index: var(--h-z, 1);
+  transition: transform var(--dur-play) cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow var(--dur-play) ease, border-color var(--dur-play) ease;
+}
+
+.tide-hand-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 35%), rgba(245, 216, 154, 0.34), rgba(158, 207, 201, 0.1) 36%, transparent 66%);
+  transition: opacity 200ms ease;
+}
+
+.tide-hand-card:not(:disabled):hover::before {
+  opacity: 1;
+}
+
+.tide-hand-card.is-left-of-hover {
+  --part-x: -14px;
+}
+
+.tide-hand-card.is-right-of-hover {
+  --part-x: 14px;
+}
+
+.tide-hand-card.has-plus3 {
+  border-color: var(--brass);
+  box-shadow:
+    0 0 16px rgba(201, 164, 92, 0.56),
+    inset 0 0 0 2px rgba(201, 164, 92, 0.25),
+    0 10px 22px rgba(0, 0, 0, 0.6);
+}
+
+.tide-hand-card:not(:disabled):hover {
+  transform: translate3d(0px, -24px, 0) rotate(0deg) scale(1.1);
+  z-index: 45;
+  border-color: var(--brass);
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.72),
+    0 0 18px var(--card-glow),
+    0 0 0 1.5px var(--brass);
+}
+
+.tide-hand-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.42);
+}
+
+.tide-card-corner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.tide-card-num {
+  font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--parchment);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.tide-card-plus3-tag {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--sea);
+  background: var(--brass);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.tide-card-art-frame {
+  position: relative;
+  flex: 1;
+  margin: 4px 0;
+  border-radius: 7px;
+  border: 1px solid rgba(201, 164, 92, 0.34);
+  background: radial-gradient(circle at 50% 45%, rgba(28, 49, 82, 0.72), rgba(8, 16, 30, 0.92));
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.tide-card-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tide-emblem-svg {
+  width: 82%;
+  height: 82%;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+.tide-card-art-badge {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(10, 18, 34, 0.78);
+  border: 1px solid rgba(201, 164, 92, 0.45);
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(239, 230, 210, 0.9);
+  pointer-events: none;
+}
+
+.tide-card-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: rgba(239, 230, 210, 0.78);
+}
+
+.tide-card-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5px;
+  max-width: 44px;
+}
+
+.tide-card-pip {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+.tide-card-pip.is-sugar {
+  border-radius: 1px;
+  width: 5px;
+  height: 5px;
+  background: var(--parchment);
+}
+
+/* 8. 满潮 ×2 演出 */
+.tide-full-slash {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity var(--dur-climax) ease;
+}
+
+.tide-full-slash.is-active {
+  opacity: 1;
+}
+
+.tide-full-band {
+  width: 120%;
+  padding: 18px 0;
+  background: var(--tide-red);
+  color: var(--parchment);
+  transform: rotate(-7deg) scale(1);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+  border-top: 2px solid var(--parchment);
+  border-bottom: 2px solid var(--parchment);
+  text-align: center;
+  animation: tide-slash-in 320ms cubic-bezier(0.15, 0.9, 0.25, 1);
+}
+
+@keyframes tide-slash-in {
+  0% { transform: rotate(-7deg) translateX(-18%) scaleY(0.2); opacity: 0; }
+  100% { transform: rotate(-7deg) translateX(0) scaleY(1); opacity: 1; }
+}
+
+.tide-full-main {
+  display: block;
+  font-size: clamp(28px, 4.4vw, 44px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-shadow: 0 3px 10px rgba(14, 27, 44, 0.55);
+}
+
+.tide-full-sub {
+  display: block;
+  font-size: 12.5px;
+  letter-spacing: 0.2em;
+  margin-top: 4px;
+  opacity: 0.95;
+}
+
+.tide-sugar-canvas,
+.tide-flow-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 62;
+}
+
+/* 9. 研究模式 */
+.tide-research-strip {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(14, 27, 44, 0.88);
+  border: 1px solid rgba(201, 164, 92, 0.42);
+  backdrop-filter: blur(6px);
+  font-size: 11.5px;
+}
+
+.tide-research-title {
+  color: var(--brass);
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tide-prob-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 34px;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+
+.tide-prob-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(239, 230, 210, 0.14);
+  overflow: hidden;
+}
+
+.tide-prob-fill {
+  height: 100%;
+  background: var(--brass);
+  border-radius: 999px;
+}
+
+/* 10. 弹窗 */
+.tide-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  background: rgba(8, 15, 26, 0.78);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.tide-modal-card {
+  width: min(680px, 95vw);
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: linear-gradient(175deg, #132338 0%, var(--sea) 100%);
+  border: 1.5px solid rgba(201, 164, 92, 0.56);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.7);
+  padding: 20px 22px;
+  color: var(--parchment);
+}
+
+.tide-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tide-modal-title {
+  margin: 0;
+  font-size: 18px;
+  color: var(--brass);
+}
+
+.tide-end-cg-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  border: 1.5px solid rgba(201, 164, 92, 0.56);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
+}
+
+.tide-end-cg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tide-end-scores {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.tide-end-score-box {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(90, 58, 36, 0.25);
+  border: 1px solid rgba(201, 164, 92, 0.34);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.tide-end-score-box.is-winner {
+  border-color: var(--brass);
+  background: rgba(201, 164, 92, 0.16);
+}
+
+.tide-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.tide-tl-cell {
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: rgba(14, 27, 44, 0.75);
+  border: 1px solid rgba(201, 164, 92, 0.24);
+  text-align: center;
+  font-size: 11px;
+}
+
+.tide-tl-cell.is-pwin {
+  border-color: var(--brass);
+  background: rgba(201, 164, 92, 0.14);
+}
+
+.tide-tl-cell.is-xwin {
+  border-color: rgba(239, 230, 210, 0.32);
+}
+
+.tide-quote-box {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--brass);
+  background: rgba(90, 58, 36, 0.22);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.tide-conjecture-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(239, 230, 210, 0.05);
+  border: 1px solid rgba(201, 164, 92, 0.22);
+  margin-bottom: 8px;
+}
+
+.tide-conjecture-item h4 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--brass);
+}
+
+.tide-conjecture-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(239, 230, 210, 0.88);
+}
+
+.tide-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.tide-is-hidden {
+  display: none !important;
+}
+
+/* 11. 窄屏 & 无障碍 */
+@media (max-width: 720px) {
+  .tide-xi-seat {
+    --xi-h: 50vh;
+    top: calc(68.8% - var(--xi-h) * 0.72);
+    min-height: 210px;
+  }
+  .tide-wings {
+    top: 86px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+  .tide-left-wing {
+    width: 46%;
+  }
+  .tide-right-wing {
+    width: 50%;
+  }
+  .tide-ledger-card {
+    padding: 7px 8px;
+    gap: 5px;
+  }
+  .tide-score-num {
+    font-size: 16px;
+  }
+  .tide-speech-bubble {
+    padding: 7px 9px;
+    font-size: 11.5px;
+  }
+  .tide-xi-hand-panel,
+  .tide-research-strip {
+    display: none;
+  }
+  .tide-arena {
+    bottom: 118px;
+    grid-template-columns: 82px 1fr 82px;
+    gap: 8px;
+  }
+  .tide-slot-box,
+  .tide-board-card {
+    width: 78px;
+    height: 110px;
+  }
+  .tide-center-pot-col {
+    gap: 8px;
+  }
+  .tide-pot-goblet-box {
+    width: 78px;
+    min-height: 102px;
+  }
+  .tide-goblet-art,
+  .tide-goblet-svg {
+    width: 68px;
+    height: 89px;
+  }
+  .tide-menu-coaster {
+    width: 82px;
+    height: 82px;
+  }
+  .tide-coaster-num {
+    font-size: 20px;
+  }
+  .tide-hand-dock {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .tide-hand-card {
+    width: 64px;
+    height: 96px;
+    margin: 0 -2px;
+    flex: 0 0 auto;
+  }
+  .tide-card-num {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tide-stage,
+  .tide-bg-img,
+  .tide-vignette,
+  .tide-board-card,
+  .tide-hand-card,
+  .tide-menu-coaster {
+    transition: opacity 150ms ease !important;
+    transform: none !important;
+  }
+  .tide-xi-img,
+  .tide-wave-path,
+  .tide-candle-glow,
+  .tide-wave-slide,
+  .tide-liq-bubble,
+  .tide-bonus-pill,
+  .tide-full-band,
+  .tide-wax-shards.is-shattering polygon {
+    animation: none !important;
+  }
+}

@@ -29,12 +29,12 @@ function computeMidnightBarVersion(baseDir) {
     path.join(baseDir, 'source', 'music', 'tracks.json')
   ];
 
-  for (const sub of ['css', 'js']) {
+  for (const sub of ['css', 'js', 'tide', 'tide/ai']) {
     const dir = path.join(mbDir, sub);
     if (fs.existsSync(dir)) {
       const names = fs.readdirSync(dir).sort();
       for (const name of names) {
-        if (name.endsWith('.css') || name.endsWith('.js')) {
+        if (name.endsWith('.css') || name.endsWith('.js') || name.endsWith('.json')) {
           fixedFiles.push(path.join(dir, name));
         }
       }
@@ -268,7 +268,7 @@ hexo.extend.filter.register('after_generate', async function stampMidnightBarRou
     route.set('midnight-bar/index.html', stampedHtml);
   }
 
-  for (const scriptRoute of ['midnight-bar/blog-resident.js', 'midnight-bar/js/lore-store.js']) {
+  for (const scriptRoute of ['midnight-bar/blog-resident.js', 'midnight-bar/js/lore-store.js', 'midnight-bar/js/app.js', 'midnight-bar/tide/tide.js']) {
     const jsText = await readRouteUtf8(route, scriptRoute);
     if (jsText != null && jsText.includes('__MB_VER__')) {
       route.set(scriptRoute, jsText.replace(/__MB_VER__/g, ver));
