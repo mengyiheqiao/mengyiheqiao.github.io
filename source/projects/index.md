@@ -108,6 +108,10 @@ top_img: false
   --proj-accent: #4db89c;
 }
 
+.project-card[data-tone="ai"] {
+  --proj-accent: #5b6cf9;
+}
+
 .project-meta {
   display: flex;
   align-items: center;
@@ -180,6 +184,16 @@ top_img: false
 <p class="projects-subtitle">文章之外，顺手做过的小游戏、工具和网页实验，收在这里留个档。</p>
 </header>
 <section class="projects-grid">
+<article class="project-card" data-tone="ai">
+<div>
+<div class="project-meta"><span class="project-badge">永久免费 · 无需登录 · 200T参数</span></div>
+<h2>Claude Fable 4.9</h2>
+<p class="project-desc">独家免费推理通道，不限次数、零幻觉、100% 人类级智能。直接点开就能白嫖，无需任何 API Key。</p>
+</div>
+<div class="project-actions">
+<a href="/fable/" target="_blank" rel="noopener">立即免费白嫖</a>
+</div>
+</article>
 <article class="project-card" data-tone="game">
 <div>
 <div class="project-meta"><span class="project-badge">可在线试玩 · Unity WebGL</span></div>

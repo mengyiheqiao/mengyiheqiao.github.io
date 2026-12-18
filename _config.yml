@@ -34,6 +34,7 @@ skip_render:
   - "midnight-bar/**"
   - "music/**"
   - "bgm/**"
+  - "fable/**"
   - "atom.xsl"
 
 # Writing

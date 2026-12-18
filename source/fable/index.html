@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Fable</title>
+  <meta name="description" content="Claude Fable 4.9 · 免费碳基推理通道 · 无需登录 · 100% 人类级智能">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="./style.css?v=3">
+</head>
+<body>
+  <div class="fable-app" id="fable-app">
+    <div class="fable-shell">
+      <div class="fable-sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+      <aside class="fable-sidebar" id="fable-sidebar" aria-label="侧边栏导航">
+        <div class="fable-sidebar-head">
+          <div class="fable-brand-left">
+            <button type="button" class="fable-icon-btn" id="btn-collapse-sidebar" aria-label="收起或关闭侧边栏" title="收起侧边栏">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+            <span class="fable-brand-name">Claude Fable</span>
+          </div>
+        </div>
+
+        <nav class="fable-side-menu" aria-label="功能导航">
+          <button type="button" class="fable-side-item is-primary" id="btn-new-chat">
+            <span class="fable-side-ico" aria-hidden="true">＋</span>
+            <span class="fable-side-label">新建</span>
+          </button>
+
+          <button type="button" class="fable-side-item" id="btn-fake-search">
+            <span class="fable-side-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+              </svg>
+            </span>
+            <span class="fable-side-label">搜索</span>
+          </button>
+
+          <button type="button" class="fable-side-item" id="side-toggle-search">
+            <span class="fable-side-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+              </svg>
+            </span>
+            <span class="fable-side-label">联网检索</span>
+            <span class="fable-side-tag" id="side-search-state">关</span>
+          </button>
+
+          <button type="button" class="fable-side-item" id="side-toggle-polish">
+            <span class="fable-side-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/>
+                <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>
+              </svg>
+            </span>
+            <span class="fable-side-label">AI 味精装</span>
+            <span class="fable-side-tag" id="side-polish-state">原味</span>
+          </button>
+
+          <button type="button" class="fable-side-item" id="btn-cert">
+            <span class="fable-side-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/>
+                <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>
+              </svg>
+            </span>
+            <span class="fable-side-label">算力证书</span>
+            <span class="fable-side-badge is-accent">免费</span>
+          </button>
+
+          <a href="/midnight-bar/" class="fable-side-item">
+            <span class="fable-side-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 4h14l-7 8v7M8 19h8"/>
+              </svg>
+            </span>
+            <span class="fable-side-label">零时海吧</span>
+            <span class="fable-side-badge">测试版</span>
+          </a>
+
+          <a href="/" class="fable-side-item">
+            <span class="fable-side-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </span>
+            <span class="fable-side-label">返回栖息地</span>
+          </a>
+        </nav>
+
+        <div class="fable-history-section">
+          <div class="fable-history-heading">
+            <span>对话记录</span>
+            <span aria-hidden="true">∨</span>
+          </div>
+          <ul class="fable-history-list" id="chat-history-list"></ul>
+        </div>
+
+        <div class="fable-sidebar-footer">
+          <button type="button" class="fable-account-btn" id="node-status-card" title="点击查看当前本地算力详情">
+            <span class="fable-account-avatar" aria-hidden="true">碳</span>
+            <span class="fable-account-meta">
+              <span class="fable-account-name">本地碳基节点</span>
+              <span class="fable-account-plan">Free ∨</span>
+            </span>
+          </button>
+
+          <button type="button" class="fable-icon-btn" id="btn-theme" aria-label="切换亮暗主题" title="切换亮暗主题">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <main class="fable-main">
+        <header class="fable-topbar">
+          <div class="fable-topbar-left">
+            <button type="button" class="fable-icon-btn fable-open-sidebar-btn" id="btn-toggle-sidebar" aria-label="展开侧边栏" title="展开侧边栏">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+            <h1 class="fable-chat-title" id="chat-title">新对话</h1>
+          </div>
+
+          <div class="fable-topbar-center">
+            <button type="button" class="fable-plan-pill" id="btn-free-badge">
+              <span>Fable 永久免费套餐</span>
+              <span class="fable-plan-sep">·</span>
+              <span class="fable-plan-upgrade">升级</span>
+            </button>
+          </div>
+
+          <div class="fable-topbar-right">
+            <button type="button" class="fable-icon-btn" id="btn-top-cert" aria-label="查看碳基算力贡献证书" title="碳基算力贡献证书">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="fable-stage">
+          <div class="fable-chat-scroll" id="chat-scroll">
+            <div class="fable-messages" id="messages-list"></div>
+          </div>
+
+          <div class="fable-center-dock" id="center-dock">
+            <div class="fable-welcome" id="welcome-screen">
+              <h2 class="fable-greeting">
+                <span class="fable-starburst" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+                    <g stroke="#D97757" stroke-width="2.4" stroke-linecap="round">
+                      <line x1="18" y1="4" x2="18" y2="32"/>
+                      <line x1="4" y1="18" x2="32" y2="18"/>
+                      <line x1="8.1" y1="8.1" x2="27.9" y2="27.9"/>
+                      <line x1="27.9" y1="8.1" x2="8.1" y2="27.9"/>
+                      <line x1="12.6" y1="5.1" x2="23.4" y2="30.9"/>
+                      <line x1="30.9" y1="12.6" x2="5.1" y2="23.4"/>
+                    </g>
+                    <circle cx="18" cy="18" r="3.6" fill="#D97757"/>
+                  </svg>
+                </span>
+                <span class="fable-greeting-text" id="greeting-text">下午好，旅人</span>
+              </h2>
+              <p class="fable-live-stats" id="live-stats"><span class="fable-live-dot"></span><span id="live-stats-text">正在同步全球节点…</span></p>
+            </div>
+
+            <div class="fable-composer-wrap">
+              <div class="fable-composer">
+                <textarea
+                  id="chat-input"
+                  class="fable-input"
+                  rows="2"
+                  placeholder="今天想聊点什么？输入消息给 Claude Fable..."
+                  aria-label="发送消息给 Claude Fable"
+                ></textarea>
+
+                <div class="fable-composer-bar">
+                  <div class="fable-composer-left">
+                    <button type="button" class="fable-plus-btn" id="btn-plus-attach" aria-label="添加内容" title="添加内容">＋</button>
+
+                    <div class="fable-segmented" role="group" aria-label="回答风格切换">
+                      <button type="button" class="fable-seg-btn is-active" id="mode-raw" aria-pressed="true">原味</button>
+                      <button type="button" class="fable-seg-btn" id="mode-polish" aria-pressed="false">AI 味</button>
+                    </div>
+
+                    <button type="button" class="fable-chip-toggle is-active" id="toggle-think" aria-pressed="true" title="开关深度思考直播">思考</button>
+                    <button type="button" class="fable-chip-toggle" id="toggle-search" aria-pressed="false" title="开关假联网检索">联网</button>
+                  </div>
+
+                  <div class="fable-composer-right">
+                    <select class="fable-model-select" id="model-select" aria-label="选择推理模型">
+                      <option value="ultra">Fable 4.9 顶级</option>
+                      <option value="thinking">Fable 4.9 思考</option>
+                      <option value="promax">Fable 4.9 机房版</option>
+                    </select>
+
+                    <button type="button" class="fable-send-btn" id="btn-send" aria-label="发送消息" title="发送消息">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 19V5"/>
+                        <path d="M5 12L12 5L19 12"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fable-prompt-pills" id="welcome-prompts">
+                <button type="button" class="fable-prompt-pill" data-prompt="你是谁？你真的免费吗？">你是谁？你真的免费吗？</button>
+                <button type="button" class="fable-prompt-pill" data-prompt="帮我用三句话解释量子纠缠">三句话解释量子纠缠</button>
+                <button type="button" class="fable-prompt-pill" data-prompt="今晚吃什么才能既减肥又快乐？">今晚吃什么既减肥又快乐？</button>
+                <button type="button" class="fable-prompt-pill" data-prompt="给我写一段惊艳的自我介绍">写段惊艳的自我介绍</button>
+              </div>
+
+              <p class="fable-disclaimer">Claude Fable 绝不上传您的对话（因为压根没买服务器）· 答案由本地最权威人类专家生成</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 首次校验确认弹窗 -->
+    <div class="fable-modal-backdrop" id="modal-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="fable-modal-card fable-confirm-card">
+        <div class="fable-confirm-head">
+          <span class="fable-confirm-icon" aria-hidden="true">i</span>
+          <h3 class="fable-modal-title" id="confirm-title">需要先完成一个任务</h3>
+        </div>
+        <p class="fable-modal-desc" id="confirm-desc">
+          为保障服务稳定与资源合理分配，首次回答前需要完成一次简单验证。验证通过后即可查看本次回答，不影响后续使用。
+        </p>
+        <div class="fable-confirm-actions">
+          <button type="button" class="fable-btn-ghost" id="confirm-no">否</button>
+          <button type="button" class="fable-btn-primary" id="confirm-yes">是</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 核心自产自销答题弹窗 -->
+    <div class="fable-modal-backdrop" id="modal-task" hidden role="dialog" aria-modal="true" aria-labelledby="task-title">
+      <div class="fable-modal-card fable-task-card">
+        <div class="fable-task-head">
+          <span class="fable-task-badge" id="task-badge">任务 1/1</span>
+          <h3 class="fable-modal-title" id="task-title">请回答下面的问题</h3>
+        </div>
+        <p class="fable-modal-desc" id="task-desc">
+          这个问题只有你会答，所以请你先答一遍，答完我们就免费告诉你答案。
+        </p>
+
+        <div class="fable-task-question-box">
+          <div class="fable-task-asker" id="task-asker-meta">匿名网友 [127.0.0.1] · 1 秒前提问</div>
+          <div class="fable-task-question" id="task-question-text"></div>
+        </div>
+
+        <textarea
+          id="task-answer-input"
+          class="fable-task-textarea"
+          rows="3"
+          placeholder="在这里输入你的答案...（随便写也行）"
+        ></textarea>
+        <div class="fable-infer-meter" id="infer-meter">
+          <div class="fable-infer-head">
+            <span id="infer-label">🧠 等待算力输入…</span>
+            <span id="infer-pct">0%</span>
+          </div>
+          <div class="fable-infer-track"><div class="fable-infer-bar" id="infer-bar"></div></div>
+        </div>
+        <p class="fable-task-error" id="task-error" hidden></p>
+
+        <button type="button" class="fable-btn-primary fable-btn-block" id="task-submit">提交答案</button>
+        <div class="fable-task-footer">
+          <button type="button" class="fable-link-muted" id="task-cancel">暂时放弃这次算力互助</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 碳基算力杰出贡献证书 -->
+    <div class="fable-modal-backdrop" id="modal-cert" hidden role="dialog" aria-modal="true" aria-labelledby="cert-title">
+      <div class="fable-modal-card fable-cert-modal">
+        <button type="button" class="fable-cert-close" id="cert-close" aria-label="关闭证书">✕</button>
+        <div class="fable-cert-frame">
+          <div class="fable-cert-kicker">CARBON COMPUTING CONTRIBUTION CERTIFICATE</div>
+          <h3 class="fable-cert-title" id="cert-title">碳基算力杰出贡献证书</h3>
+          <p class="fable-cert-subtitle">兹证明阁下凭一己之脑洞，独立支撑起了整套 Claude Fable 4.9 分布式推理集群</p>
+
+          <div class="fable-cert-stats">
+            <div class="fable-cert-stat">
+              <span class="fable-cert-stat-num">0 块</span>
+              <span class="fable-cert-stat-label">替代 H200 显卡</span>
+            </div>
+            <div class="fable-cert-stat">
+              <span class="fable-cert-stat-num" id="cert-rounds">0 轮</span>
+              <span class="fable-cert-stat-label">亲自作答轮数</span>
+            </div>
+            <div class="fable-cert-stat">
+              <span class="fable-cert-stat-num" id="cert-chars">0 字</span>
+              <span class="fable-cert-stat-label">免费人类语料</span>
+            </div>
+            <div class="fable-cert-stat">
+              <span class="fable-cert-stat-num">¥0.0000</span>
+              <span class="fable-cert-stat-label">替站长省下 API 费</span>
+            </div>
+          </div>
+
+          <button type="button" class="fable-btn-primary fable-btn-block" id="cert-copy-report">
+            📋 复制战报发群里坑朋友
+          </button>
+
+          <div class="fable-xi-egg">
+            <div class="fable-xi-egg-badge">🍸 零时海吧 · 汐的吐槽</div>
+            <p class="fable-xi-egg-text">
+              「我就说站长哪来的钱买 200T 参数……被坑了吧？来隔壁海吧喝杯真酒消消气？」
+            </p>
+            <a href="/midnight-bar/" class="fable-xi-egg-link">推门去零时海吧 ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fable-toast-container" id="toast-container" aria-live="polite"></div>
+  </div>
+
+  <script src="./app.js?v=3"></script>
+</body>
+</html>

@@ -23,6 +23,7 @@ menu:
      造物: /projects/ || fas fa-flask
      夜潮: /music/ || fas fa-moon
      海吧: /midnight-bar/ || fas fa-glass-martini-alt
+     免费AI: /fable/ || fas fa-bolt
      Now: /now/ || fas fa-satellite-dish
      说说: /shuoshuo/ || fas fa-comment-dots
      归档: /archives/ || fas fa-archive
@@ -1001,6 +1002,8 @@ pjax:
     - /music/index.html
     - /midnight-bar/
     - /midnight-bar/index.html
+    - /fable/
+    - /fable/index.html
     - /?splash
     - /atom.xml
 
