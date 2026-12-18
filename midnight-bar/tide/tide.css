@@ -305,7 +305,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .tide-topbar {
-    opacity: 0.6;
+    opacity: 0.78;
     transition: opacity var(--dur-play) ease;
   }
   .tide-topbar:hover,
@@ -848,12 +848,19 @@
   font-size: 13.5px;
 }
 
-/* 复古圆形胡桃木酒单杯垫 */
+.tide-coaster-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
 .tide-menu-coaster {
   position: relative;
   width: 118px;
   height: 118px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, rgba(124, 81, 49, 0.96), var(--walnut) 68%, #342013 100%);
   border: 2px solid var(--brass);
@@ -1177,6 +1184,57 @@
   z-index: 62;
 }
 
+/* 左翼简明规则卡 */
+.tide-rule-strip {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(14, 24, 40, 0.86);
+  border: 1px solid rgba(201, 164, 92, 0.34);
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  line-height: 1.48;
+  color: rgba(239, 230, 210, 0.84);
+}
+.tide-rule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.tide-rule-title {
+  color: var(--brass);
+  font-weight: 700;
+  font-size: 11.5px;
+}
+.tide-rule-head-btns {
+  display: flex;
+  gap: 4px;
+}
+.tide-rule-mini-btn {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 164, 92, 0.36);
+  background: rgba(201, 164, 92, 0.1);
+  color: var(--parchment);
+  font-size: 10px;
+  cursor: pointer;
+}
+.tide-rule-list {
+  margin: 6px 0 0;
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tide-rule-list strong {
+  color: var(--brass);
+  font-weight: 600;
+}
+.tide-rule-strip.is-collapsed .tide-rule-list {
+  display: none;
+}
+
 /* 9. 研究模式 */
 .tide-research-strip {
   width: 100%;
@@ -1392,6 +1450,7 @@
     font-size: 11.5px;
   }
   .tide-xi-hand-panel,
+  .tide-rule-strip,
   .tide-research-strip {
     display: none;
   }

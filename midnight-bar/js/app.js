@@ -15,7 +15,7 @@
   var DioramaClass = window.MidnightDiorama25D.Diorama25D;
   var Profile = window.MidnightProfile;
   var Lore = window.MidnightLore;
-  var TIDE_BUILD_VER = '54b4b6bf35';
+  var TIDE_BUILD_VER = '7d9b72ff4e';
   var tideLoadPromise = null;
 
   function $(id) {
@@ -912,24 +912,41 @@
     });
   }
 
+  function readTideStoreSafe() {
+    try {
+      var raw = localStorage.getItem('zeroBar.tide');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return { stats: {}, histogram: {} };
+  }
+
+  function getTideRecordNote() {
+    var ts = readTideStoreSafe().stats || {};
+    if (ts.bigWins || ts.bigLosses) {
+      return '（大潮 ' + (ts.bigWins || 0) + ' 胜 ' + (ts.bigLosses || 0) + ' 负）';
+    }
+    if (ts.smallPlayed) {
+      return '（小潮 ' + (ts.smallWins || 0) + '/' + ts.smallPlayed + ' 胜）';
+    }
+    return '';
+  }
+
+  function getECardRecordNote() {
+    var prof = Profile ? Profile.load() : {};
+    var ec = (prof && prof.ecard) || {};
+    return (ec.wins || ec.losses)
+      ? ('（历史战绩 ' + (ec.wins || 0) + ' 胜 ' + (ec.losses || 0) + ' 负' + (ec.midnightStamp ? ' · 🌙 真零时来客' : '') + '）')
+      : '';
+  }
+
   /* 汐的胡桃木星月牌盒：海吧多款私房牌局统一入口 */
   function openCardBoxMenu() {
     setXiSprite('playful', false);
-    var prof = Profile ? Profile.load() : {};
-    var ec = (prof && prof.ecard) || {};
-    var recNote = (ec.wins || ec.losses)
-      ? ('（历史战绩 ' + (ec.wins || 0) + ' 胜 ' + (ec.losses || 0) + ' 负' + (ec.midnightStamp ? ' · 🌙 真零时来客' : '') + '）')
-      : '';
-    var tideRec = '';
-    try {
-      var rawTide = localStorage.getItem('zeroBar.tide');
-      if (rawTide) {
-        var ts = JSON.parse(rawTide).stats || {};
-        if (ts.bigWins || ts.bigLosses) {
-          tideRec = '（大潮 ' + (ts.bigWins || 0) + ' 胜 ' + (ts.bigLosses || 0) + ' 负）';
-        }
-      }
-    } catch (e) {}
+    var recNote = getECardRecordNote();
+    var tideRec = getTideRecordNote();
     var choices = [
       {
         label: '新创牌局 · 《涨潮拍卖》（小潮教学 / 9轮大潮 / 每日潮汐）' + tideRec,
@@ -967,7 +984,10 @@
       if (!$('vn-layer').classList.contains('is-hidden')) return;
       if (!$('study-cutscene').classList.contains('is-hidden')) return;
 
-      var list = DATA.xiVoice.idleWhispers;
+      var baseList = DATA.xiVoice.idleWhispers || [];
+      var extraList = (Lore && Array.isArray(Lore.get('xiExtra.idleWhispers'))) ? Lore.get('xiExtra.idleWhispers') : [];
+      var list = baseList.concat(extraList);
+      if (!list.length) return;
       var w = list[state.idleWhisperIdx % list.length];
       state.idleWhisperIdx += 1;
       setXiSprite(w.sprite, false);
@@ -1405,9 +1425,9 @@
     var choices = [];
 
     choices.push({
-      label: '随便聊聊（你是谁？这间店？日常爱好……）',
+      label: (Lore && Lore.get('xiExtra.barMenu.chatLabel')) || '随便聊聊（关于汐 / 三款牌局 / 门后的人 / 汐的账本……）',
       tag: '和汐聊天',
-      onSelect: openXiChatTopicsMenu
+      onSelect: function () { openXiChatTopicsMenu(); }
     });
 
     choices.push({
@@ -1422,8 +1442,17 @@
     else if (state.beatenXi) duelTag = '再过一招';
 
     choices.push({
-      label: '移步靠海丝绒牌桌 · 玩一局「国王 · 农民 · 乞丐」（筹码诈唬 × 潮汐加压）',
-      tag: '✦ 新牌局',
+      label: ((Lore && Lore.get('xiExtra.barMenu.tideLabel')) || '移步海窗桌 · 玩一局「涨潮拍卖」（酒单竞拍 × 方糖满潮）') + getTideRecordNote(),
+      tag: (Lore && Lore.get('xiExtra.barMenu.tideTag')) || '🌊 汐的原创',
+      onSelect: function () {
+        closeCaption();
+        openTideAuction({ mode: 'standard' });
+      }
+    });
+
+    choices.push({
+      label: ((Lore && Lore.get('xiExtra.barMenu.ecardLabel')) || '移步海窗桌 · 玩一局「国王 · 农民 · 乞丐」（筹码诈唬 × 潮汐加压）') + getECardRecordNote(),
+      tag: (Lore && Lore.get('xiExtra.barMenu.ecardTag')) || '✦ 塔罗牌局',
       onSelect: function () {
         closeCaption();
         if (window.MidnightECardUI && window.MidnightECardUI.open) {
@@ -1433,7 +1462,7 @@
     });
 
     choices.push({
-      label: '坐下来玩一局「三杯试饮」' + (state.seriousMode ? '（完全体·认真局）' : ''),
+      label: ((Lore && Lore.get('xiExtra.barMenu.duelLabel')) || '坐主吧台 · 玩一局「三杯试饮」') + (state.seriousMode ? '（完全体·认真局）' : ''),
       tag: duelTag,
       isSerious: state.seriousMode,
       onSelect: startDuelMode
@@ -1476,26 +1505,120 @@
     showCaption(DATA.character.name, [firstLine, DATA.xiVoice.talkMenuIntro], choices);
   }
 
-  function openXiChatTopicsMenu() {
-    setXiSprite('playful', false);
+  function buildXiRecordTopic() {
+    var cfg = Lore ? Lore.get('xiExtra.recordTopic') : null;
+    if (!cfg || !cfg.id) return null;
+
+    var tide = readTideStoreSafe();
+    var ts = tide.stats || {};
+    var hist = tide.histogram || {};
+    var prof = Profile ? Profile.load() : {};
+    var ec = (prof && prof.ecard) || {};
+    var mem = state.memory || {};
+    var hasAny = (ts.totalMatches || 0) > 0 || (ec.wins || 0) + (ec.losses || 0) > 0 || (mem.games || 0) > 0;
+
+    var lines = [];
+    if (!hasAny) {
+      lines = Array.isArray(cfg.emptyLines) ? cfg.emptyLines.slice() : [];
+    } else {
+      if (cfg.introLine) lines.push({ sprite: 'thinking', text: cfg.introLine });
+      if ((ts.bigWins || 0) + (ts.bigLosses || 0) > 0 && cfg.tideSummaryTpl) {
+        lines.push({
+          sprite: 'playful',
+          text: Lore.formatStr(cfg.tideSummaryTpl, {
+            bigWins: ts.bigWins || 0,
+            bigLosses: ts.bigLosses || 0,
+            smallWins: ts.smallWins || 0,
+            fullTides: ts.fullTides || 0
+          })
+        });
+      } else if ((ts.smallPlayed || 0) > 0 && cfg.tideSmallOnlyTpl) {
+        lines.push({
+          sprite: 'playful',
+          text: Lore.formatStr(cfg.tideSmallOnlyTpl, {
+            smallPlayed: ts.smallPlayed || 0,
+            smallWins: ts.smallWins || 0
+          })
+        });
+      }
+      if ((hist.total || 0) >= 5 && cfg.tideHabits) {
+        var domKey = 'match';
+        var domRatio = -1;
+        var priorMap = { sugar: 0.11, low: 0.25, match: 0.36, high: 0.28 };
+        Object.keys(priorMap).forEach(function (k) {
+          var rate = ((hist[k] || 0) / hist.total) / priorMap[k];
+          if (rate > domRatio) {
+            domRatio = rate;
+            domKey = k;
+          }
+        });
+        if (cfg.tideHabits[domKey]) {
+          lines.push({ sprite: domKey === 'sugar' ? 'sugar' : 'thinking', text: cfg.tideHabits[domKey] });
+        }
+      }
+      if ((ec.wins || 0) + (ec.losses || 0) > 0 && cfg.ecardSummaryTpl) {
+        lines.push({
+          sprite: 'shuffling',
+          text: Lore.formatStr(cfg.ecardSummaryTpl, {
+            wins: ec.wins || 0,
+            losses: ec.losses || 0,
+            midnightNote: ec.midnightStamp ? (cfg.ecardMidnightTag || '') : ''
+          })
+        });
+      }
+      if ((mem.games || 0) > 0 && cfg.duelSummaryTpl) {
+        lines.push({
+          sprite: 'tipsy',
+          text: Lore.formatStr(cfg.duelSummaryTpl, {
+            games: mem.games || 0,
+            wins: mem.wins || 0
+          })
+        });
+      }
+      if (cfg.closingLine) lines.push({ sprite: 'welcome', text: cfg.closingLine });
+    }
+
+    return {
+      id: cfg.id,
+      group: cfg.group || 'games',
+      label: cfg.label,
+      tag: cfg.tag,
+      launchGame: cfg.launchGame,
+      launchLabel: cfg.launchLabel,
+      lines: lines
+    };
+  }
+
+  function collectXiTopicsByGroup() {
     var t = DATA.xiTopics;
-    var list = [];
+    var groups = {
+      games: [],
+      daily: [t.whoAreYou, t.aboutBar, t.dailyLife, t.aboutPets, t.aboutPiano],
+      secrets: []
+    };
 
     if (state.doorDiscovered && !state.hasSilverKey) {
-      list.push(t.aboutDoorBeforeWin);
+      groups.secrets.push(t.aboutDoorBeforeWin);
     }
-
-    list.push(t.whoAreYou, t.aboutBar, t.dailyLife, t.aboutPets, t.aboutPiano);
-
     if (state.sugarClicks > 0) {
-      list.push(t.aboutSugar);
+      groups.daily.push(t.aboutSugar);
     }
 
-    // M1 动态追加：黑猫十一伏笔话题 & 博客最新文章/Now 近况话题（全部取自 lore.json + blog-feed.json）
     if (Lore) {
+      var extraTopics = Lore.get('xiExtra.chatTopics');
+      if (Array.isArray(extraTopics)) {
+        extraTopics.forEach(function (topic) {
+          if (!topic || !topic.id || !Array.isArray(topic.lines)) return;
+          var g = topic.group && groups[topic.group] ? topic.group : 'daily';
+          groups[g].push(topic);
+        });
+      }
+      var recTopic = buildXiRecordTopic();
+      if (recTopic) groups.games.push(recTopic);
+
       var elevenTopic = Lore.get('xiExtra.elevenTopic');
       if (elevenTopic && elevenTopic.id && Array.isArray(elevenTopic.lines)) {
-        list.push(elevenTopic);
+        groups.secrets.push(elevenTopic);
       }
       var blogTopicCfg = Lore.get('xiExtra.blogFeedTopic');
       if (blogTopicCfg && blogTopicCfg.id) {
@@ -1519,7 +1642,7 @@
         if (!dynLines.length && blogTopicCfg.fallback) {
           dynLines.push({ sprite: 'welcome', text: blogTopicCfg.fallback });
         }
-        list.push({
+        groups.secrets.push({
           id: blogTopicCfg.id,
           label: blogTopicCfg.label,
           tag: blogTopicCfg.tag,
@@ -1527,23 +1650,73 @@
         });
       }
     }
+    return groups;
+  }
 
-    var choices = list.map(function (topic) {
+  function openXiChatTopicsMenu(groupId) {
+    setXiSprite('playful', false);
+    var grouped = collectXiTopicsByGroup();
+    var choices = [];
+
+    if (!groupId) {
+      if (state.doorDiscovered && !state.hasSilverKey && !state.askedTopics.aboutDoorBeforeWin) {
+        choices.push({
+          label: DATA.xiTopics.aboutDoorBeforeWin.label,
+          tag: DATA.xiTopics.aboutDoorBeforeWin.tag,
+          onSelect: function () { playXiTopic(DATA.xiTopics.aboutDoorBeforeWin, 'secrets'); }
+        });
+      }
+
+      ['games', 'daily', 'secrets'].forEach(function (gKey) {
+        var list = grouped[gKey] || [];
+        if (!list.length) return;
+        var seenCount = list.filter(function (item) { return !!state.askedTopics[item.id]; }).length;
+        var countNote = seenCount > 0 ? ('（已聊 ' + seenCount + '/' + list.length + '）') : ('（' + list.length + ' 个话题）');
+        var fallbacks = {
+          games: { label: '聊聊海吧的三款牌局与账本', tag: '3 款牌局' },
+          daily: { label: '聊聊你和这间深夜海吧', tag: '人物日常' },
+          secrets: { label: '聊聊门后的人、黑猫十一与站内近况', tag: '秘闻近况' }
+        };
+        var cfg = (Lore && Lore.get('xiExtra.chatGroups.' + gKey)) || fallbacks[gKey];
+        choices.push({
+          label: (cfg.label || fallbacks[gKey].label) + countNote,
+          tag: cfg.tag || fallbacks[gKey].tag,
+          onSelect: function () { openXiChatTopicsMenu(gKey); }
+        });
+      });
+
+      choices.push({
+        label: (Lore && Lore.get('xiExtra.chatGroups.backToBar')) || '先聊到这儿，回吧台',
+        onSelect: closeCaption
+      });
+      showCaption(DATA.character.name, [
+        { sprite: 'playful', text: (Lore && Lore.get('xiExtra.chatGroups.intro')) || '想聊点什么？只要不是问我刚才藏了哪张底牌，一般我都肯答你。' }
+      ], choices);
+      return;
+    }
+
+    var topicList = grouped[groupId] || [];
+    choices = topicList.map(function (topic) {
       var seen = !!state.askedTopics[topic.id];
       return {
         label: (seen ? '✓ ' : '') + topic.label,
         tag: topic.tag,
-        onSelect: function () { playXiTopic(topic); }
+        onSelect: function () { playXiTopic(topic, groupId); }
       };
     });
-
-    choices.push({ label: '先聊到这儿，回吧台', onSelect: closeCaption });
-    showCaption(DATA.character.name, [
-      { sprite: 'playful', text: '想聊点什么？只要不是问我刚才藏了哪张底牌，一般我都肯答你。' }
-    ], choices);
+    choices.push({
+      label: '← ' + ((Lore && Lore.get('xiExtra.chatGroups.backToGroups')) || '换个话题分类'),
+      onSelect: function () { openXiChatTopicsMenu(); }
+    });
+    choices.push({
+      label: (Lore && Lore.get('xiExtra.chatGroups.backToBar')) || '先聊到这儿，回吧台',
+      onSelect: closeCaption
+    });
+    var gIntro = (Lore && Lore.get('xiExtra.chatGroups.' + groupId + '.intro')) || '慢慢挑，今晚海吧不赶时间。';
+    showCaption(DATA.character.name, [{ sprite: 'playful', text: gIntro }], choices);
   }
 
-  function playXiTopic(topic) {
+  function playXiTopic(topic, returnGroup) {
     if (!topic) return;
     state.askedTopics[topic.id] = true;
     if (topic.id === 'aboutDoorBeforeWin') {
@@ -1559,11 +1732,52 @@
       return;
     }
 
-    var endChoices = [
-      { label: '接着再聊点别的', tag: '继续聊天', onSelect: openXiChatTopicsMenu },
-      { label: '陪你开一局「三杯试饮」', tag: '海吧牌局', onSelect: startDuelMode },
-      { label: '好啦，我先四处转转', onSelect: closeCaption }
-    ];
+    var endChoices = [];
+    if (returnGroup) {
+      endChoices.push({
+        label: (Lore && Lore.get('xiExtra.chatGroups.continueGroup')) || '接着聊这类其他话题',
+        tag: '继续聊天',
+        onSelect: function () { openXiChatTopicsMenu(returnGroup); }
+      });
+    }
+    if (topic.launchGame === 'tide') {
+      endChoices.push({
+        label: topic.launchLabel || '去海窗桌来一局《涨潮拍卖》',
+        tag: '🌊 涨潮拍卖',
+        onSelect: function () {
+          closeCaption();
+          openTideAuction({ mode: 'standard' });
+        }
+      });
+    } else if (topic.launchGame === 'ecard') {
+      endChoices.push({
+        label: topic.launchLabel || '去海窗桌开一局《国王 · 农民 · 乞丐》',
+        tag: '✦ 国王乞丐',
+        onSelect: function () {
+          closeCaption();
+          if (window.MidnightECardUI && window.MidnightECardUI.open) {
+            window.MidnightECardUI.open();
+          }
+        }
+      });
+    } else if (topic.launchGame === 'duel') {
+      endChoices.push({
+        label: topic.launchLabel || '陪你开一局「三杯试饮」',
+        tag: '🍷 三杯试饮',
+        onSelect: startDuelMode
+      });
+    } else {
+      endChoices.push({
+        label: (Lore && Lore.get('xiExtra.barMenu.cardBoxShortcut')) || '打开星月牌盒挑一局（3 款牌局）',
+        tag: (Lore && Lore.get('xiExtra.barMenu.cardBoxTag')) || '✦ 星月牌盒',
+        onSelect: openCardBoxMenu
+      });
+    }
+    endChoices.push({
+      label: (Lore && Lore.get('xiExtra.chatGroups.backToGroups')) || '换个话题分类',
+      onSelect: function () { openXiChatTopicsMenu(); }
+    });
+    endChoices.push({ label: '好啦，我先四处转转', onSelect: closeCaption });
     showCaption(DATA.character.name, topic.lines, endChoices);
   }
 
@@ -1635,6 +1849,11 @@
         DATA.xiVoice.duelChallengeLine + '（' + state.chosenDrink.buffTitle + '）'
       ], [
         { label: '坐下开局「三杯试饮」', tag: '对弈', onSelect: startDuelMode },
+        {
+          label: (Lore && Lore.get('xiExtra.barMenu.cardBoxShortcut')) || '打开星月牌盒挑一局（3 款牌局）',
+          tag: (Lore && Lore.get('xiExtra.barMenu.cardBoxTag')) || '✦ 牌盒',
+          onSelect: openCardBoxMenu
+        },
         { label: '喝完这杯再继续逛', onSelect: closeCaption }
       ]);
     } else {
