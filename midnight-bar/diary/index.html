@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汐的海风手账</title>
+  <meta name="description" content="打烊以后，还有天亮以前，汐在海边的独立生活与手账记录">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="./style.css?v=5914e86810">
+</head>
+<body>
+  <div class="xd-shell">
+    <header class="xd-header">
+      <div class="xd-brand">
+        <span class="xd-lamp" aria-hidden="true"></span>
+        <span class="xd-brand-title" id="xd-title">汐的海风手账</span>
+      </div>
+      <nav class="xd-nav" aria-label="手账导航">
+        <a href="/" class="xd-nav-link">← 回栖息地</a>
+        <a href="/midnight-bar/" class="xd-nav-link is-accent">🍸 去零时海吧坐坐</a>
+      </nav>
+    </header>
+
+    <section class="xd-hero">
+      <p class="xd-subtitle" id="xd-subtitle">打烊以后，还有天亮以前，我也过着自己的海边日子。</p>
+    </section>
+
+    <!-- 汐此刻在干嘛 -->
+    <section class="xd-now-card" aria-label="汐此刻的生活状态">
+      <div class="xd-now-top">
+        <div class="xd-now-head">
+          <span class="xd-now-badge" id="xd-now-time">此刻</span>
+          <span class="xd-now-place" id="xd-now-place"></span>
+          <span class="xd-now-mood" id="xd-now-mood"></span>
+        </div>
+        <button type="button" class="xd-schedule-toggle" id="xd-schedule-toggle" aria-expanded="false">顺手看她今天全天安排 ∨</button>
+      </div>
+      <p class="xd-now-doing" id="xd-now-doing"></p>
+      <p class="xd-now-routine" id="xd-now-routine"></p>
+
+      <div class="xd-schedule-grid" id="xd-schedule-grid" hidden></div>
+    </section>
+
+    <!-- 本周想做完的小事 -->
+    <section class="xd-goals-card" aria-label="本周想做完的小事">
+      <h2 class="xd-section-title">本周想做完的小事</h2>
+      <ul class="xd-goals-list" id="xd-goals-list"></ul>
+    </section>
+
+    <!-- 筛选与日记流 -->
+    <section class="xd-diary-section" aria-label="海风手账条目">
+      <div class="xd-diary-head">
+        <h2 class="xd-section-title">手账散页</h2>
+        <div class="xd-filter-bar" id="xd-filter-bar" role="tablist" aria-label="手账分类"></div>
+      </div>
+
+      <div class="xd-entries" id="xd-entries"></div>
+    </section>
+
+    <footer class="xd-footer">
+      <span id="xd-footer-feed">海吧这边不着急打烊，你慢慢逛。</span>
+      <a href="/midnight-bar/" class="xd-footer-link">推门进零时海吧 →</a>
+    </footer>
+  </div>
+
+  <script src="./app.js?v=5914e86810"></script>
+</body>
+</html>

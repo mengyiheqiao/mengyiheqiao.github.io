@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  var TIDE_BUILD_VER = '7d9b72ff4e';
+  var TIDE_BUILD_VER = '5914e86810';
 
   function loreGet(path, fallback) {
     if (root.MidnightLore && typeof root.MidnightLore.get === 'function') {

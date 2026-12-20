@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>十一的窗台</title>
+  <meta name="description" content="十一的窗台 · 沈知岚">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="./style.css?v=b289737659">
+</head>
+<body>
+  <div class="zl-shell">
+    <header class="zl-header">
+      <a class="zl-brand" href="#desk" data-view-link="desk">十一的窗台</a>
+      <nav class="zl-nav" aria-label="站点导航">
+        <a class="zl-nav-link is-active" href="#desk" data-view-link="desk">窗台</a>
+        <a class="zl-nav-link" href="#neighbor" data-view-link="neighbor">邻站</a>
+        <a class="zl-nav-link" href="#outside" data-view-link="outside">在外面</a>
+      </nav>
+    </header>
+
+    <main class="zl-main">
+      <!-- 视图 1：窗台 -->
+      <section class="zl-view" id="view-desk" aria-label="窗台">
+        <div class="zl-intro">
+          <p class="zl-author" id="zl-author">沈知岚</p>
+          <p class="zl-tagline" id="zl-tagline">今天炖了汤，十一尝了一口，没评价。</p>
+        </div>
+
+        <section class="zl-busy-card" id="zl-busy-card" aria-label="窗台上挂着">
+          <h2 class="zl-section-label">窗台上挂着</h2>
+          <ul class="zl-busy-list" id="zl-busy-list"></ul>
+        </section>
+
+        <div class="zl-filter-bar" id="zl-filter-bar" role="tablist" aria-label="便签主题筛选"></div>
+
+        <div class="zl-notes-grid" id="zl-notes-grid"></div>
+      </section>
+
+      <!-- 视图 2：邻站 -->
+      <section class="zl-view" id="view-neighbor" aria-label="邻站" hidden>
+        <div class="zl-neighbor-status" id="zl-neighbor-status"></div>
+
+        <div class="zl-neighbor-block">
+          <div class="zl-neighbor-head">
+            <h2 class="zl-section-label" id="zl-neighbor-title">邻站</h2>
+            <a class="zl-ext-link" id="zl-neighbor-link" href="/">去隔壁看看 →</a>
+          </div>
+          <div class="zl-neighbor-posts" id="zl-neighbor-posts"></div>
+          <p class="zl-neighbor-now" id="zl-neighbor-now" hidden></p>
+        </div>
+
+        <div class="zl-rules-card">
+          <h2 class="zl-section-label" id="zl-rules-title">几条规矩</h2>
+          <ul class="zl-rules-list" id="zl-rules-list"></ul>
+        </div>
+      </section>
+
+      <!-- 视图 3：在外面 -->
+      <section class="zl-view zl-view-outside" id="view-outside" aria-label="在外面" hidden>
+        <p class="zl-outside-line" id="zl-outside-line">外面的我另有一份，说话比较短，你们不用去找。</p>
+      </section>
+    </main>
+
+    <footer class="zl-footer" id="zl-footer">
+      <span class="zl-footer-text" id="zl-footer-text">十一的窗台 · 沈知岚</span>
+    </footer>
+  </div>
+
+  <script src="./app.js?v=b289737659"></script>
+</body>
+</html>

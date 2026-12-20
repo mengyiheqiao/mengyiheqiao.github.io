@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  var BUILD_VER = '7d9b72ff4e';
+  var BUILD_VER = '5914e86810';
   var loreData = null;
   var feedData = null;
   var loadPromise = null;
