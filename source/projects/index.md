@@ -112,6 +112,14 @@ top_img: false
   --proj-accent: #5b6cf9;
 }
 
+.project-card[data-tone="warm"] {
+  --proj-accent: #e8a58e;
+}
+
+.project-card[data-tone="sea"] {
+  --proj-accent: #3eb8be;
+}
+
 .project-meta {
   display: flex;
   align-items: center;
@@ -184,6 +192,27 @@ top_img: false
 <p class="projects-subtitle">文章之外，顺手做过的小游戏、工具和网页实验，收在这里留个档。</p>
 </header>
 <section class="projects-grid">
+<article class="project-card" data-tone="warm">
+<div>
+<div class="project-meta"><span class="project-badge">邻站 · 沈知岚</span></div>
+<h2>十一的窗台</h2>
+<p class="project-desc">奶白窗台与一只占着位置不让的黑猫十一。记做饭、拉巴赫前八小节，和路过看到的小事。</p>
+</div>
+<div class="project-actions">
+<a href="/zhilan/" target="_blank" rel="noopener">去窗台看看</a>
+</div>
+</article>
+<article class="project-card" data-tone="sea">
+<div>
+<div class="project-meta"><span class="project-badge">生活手账 · 汐</span></div>
+<h2>汐的海风手账</h2>
+<p class="project-desc">打烊以后、天亮之前，汐在海边挑柠檬、给旧钢琴调音、画新牌草图的日常切片。</p>
+</div>
+<div class="project-actions">
+<a href="/midnight-bar/diary/" target="_blank" rel="noopener">翻看海风手账</a>
+<a href="/midnight-bar/" target="_blank" rel="noopener">推门进零时海吧</a>
+</div>
+</article>
 <article class="project-card" data-tone="ai">
 <div>
 <div class="project-meta"><span class="project-badge">永久免费 · 无需登录 · 200T参数</span></div>

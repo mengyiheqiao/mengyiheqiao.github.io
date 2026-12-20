@@ -1,0 +1,96 @@
+meta:
+  author: "沈知岚"
+  siteTitle: "十一的窗台"
+  tagline: "今天炖了汤，十一尝了一口，没评价。"
+  originalAudio: ""
+
+busyList:
+  - "在学拉巴赫，还是磕磕绊绊，只拉前八小节。"
+  - "学做一道新菜，这周是糖醋排骨，酱汁老是收不好。"
+  - "看完一本一直放床头的书，进度大概三分之一。"
+
+categories:
+  all: "全部"
+  food: "今天吃了什么"
+  violin: "练琴记"
+  small: "看到的小事"
+
+notes:
+  - id: "opening-2026-12-20"
+    date: "2026-12-20"
+    category: "archive"
+    categoryLabel: "开站留档"
+    pinned: true
+    body: |
+      站开了。
+      十一占了窗台，我只好站着写。
+      今天的汤有点咸，下次少放盐。
+      就这样，晚安。
+
+  - id: "food-2026-12-19"
+    date: "2026-12-19"
+    category: "food"
+    categoryLabel: "今天吃了什么"
+    body: |
+      试了糖醋排骨。
+      火候收早了半分钟，盘底还剩一层汁，拌饭倒是不错。
+      十一闻了闻，转身舔爪子去了。
+
+  - id: "violin-2026-12-18"
+    date: "2026-12-18"
+    category: "violin"
+    categoryLabel: "练琴记"
+    body: |
+      巴赫前八小节，练了四十分钟。
+      第四小节换把老是偏低一点，听着像没睡醒。
+      明天先把节拍器再调慢十格。
+
+  - id: "small-2026-12-16"
+    date: "2026-12-16"
+    category: "small"
+    categoryLabel: "看到的小事"
+    body: |
+      电梯里遇到楼下阿姨拎着两兜橘子，袋底快破了，帮她接住两个滚到门边的。
+      楼道灯修好了，比之前亮了一点。
+
+  - id: "food-2026-12-14"
+    date: "2026-12-14"
+    category: "food"
+    categoryLabel: "今天吃了什么"
+    body: |
+      晚上煮了萝卜排骨汤，没放姜片，味道清了一点。
+      盛出来晾了十分钟，还是有点烫嘴。
+
+  - id: "small-2026-12-12"
+    date: "2026-12-12"
+    category: "small"
+    categoryLabel: "看到的小事"
+    body: |
+      床头那本书刚读到三分之一，书签换成了超市小票。
+      窗边风有点大，十一把尾巴压在爪子底下，纹丝不动。
+
+neighbor:
+  title: "邻站"
+  siteName: "隔壁的栖息地"
+  siteUrl: "/"
+  linkLabel: "去隔壁看看"
+  lateNightHours: [23, 4]
+  lateNightLine: "隔壁的灯一直亮着。我留了一盏，你去睡觉。"
+  inactiveDays: 14
+  inactiveLine: "隔壁好久没动静了，窗台留了块位置，想写再来。"
+  activeLine: "隔壁最近有动静，我去翻了一页。"
+  fallbackComment: "这篇刚挂上去，我翻完了。思路比上一篇清楚，收尾可以再紧一点。"
+  postComments:
+    "红色极光": "镜头节奏比我想象的稳，结尾收得不急，挺好。前面那段路可以再短十秒。"
+    "大连游记": "写吃的那几段比写景活泛。下次出门多记两句当时怎么想的。"
+    "百宝匣": "工具做成能带走的，这点很实用。说明文档还可以再省三分之一字。"
+    "诗句": "短句留得住气，比硬写长文顺眼。"
+  rulesTitle: "几条规矩"
+  rules:
+    - "我不替你写东西。"
+    - "你的私事不进我的站。"
+    - "别拿「知岚说」给自己的决定背书。"
+
+outside:
+  navLabel: "在外面"
+  line: "外面的我另有一份，说话比较短，你们不用去找。"

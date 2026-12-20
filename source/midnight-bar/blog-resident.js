@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var EXCLUDED_PREFIXES = ['/midnight-bar', '/music', '/red-aurora', '/cidian'];
+  var EXCLUDED_PREFIXES = ['/midnight-bar', '/music', '/red-aurora', '/cidian', '/zhilan', '/fable'];
   for (var i = 0; i < EXCLUDED_PREFIXES.length; i++) {
     if (window.location.pathname.indexOf(EXCLUDED_PREFIXES[i]) === 0) return;
   }
@@ -114,6 +114,24 @@
     });
   }
 
+  function pickXiCurrentActivity(xiLife) {
+    if (!xiLife || !xiLife.scheduleByPeriod) return '';
+    var now = new Date();
+    var h = now.getHours();
+    var key = 'lateNight';
+    if (h >= 3 && h <= 5) key = 'dawn';
+    else if (h >= 6 && h <= 9) key = 'morning';
+    else if (h >= 10 && h <= 12) key = 'forenoon';
+    else if (h >= 13 && h <= 17) key = 'afternoon';
+    else if (h >= 18 && h <= 21) key = 'evening';
+    var list = xiLife.scheduleByPeriod[key];
+    if (!Array.isArray(list) || !list.length) return '';
+    var seed = now.getFullYear() * 1000 + (now.getMonth() + 1) * 40 + now.getDate();
+    var picked = list[Math.abs(seed) % list.length];
+    if (!picked || !picked.short) return '';
+    return (xiLife.nowPrefix || '此刻 · ') + picked.short;
+  }
+
   function buildTimeProfile() {
     var lore = cachedLore || {};
     var sb = lore.sidebar || {};
@@ -178,6 +196,8 @@
       clearBtnText: (lore.meta && lore.meta.clearMemoryBtn) || '',
       clearBtnTitle: sb.clearBtnTitle || '',
       fanDisclaimer: (lore.meta && lore.meta.fanDisclaimer) || '',
+      currentActivity: pickXiCurrentActivity(lore.xiLife),
+      diaryLinkText: (lore.xiLife && lore.xiLife.sidebarLinkText) || '',
       statusText: statusText,
       isDaytime: isDaytime,
       lines: lines
@@ -211,12 +231,14 @@
       '<div class="mb-win-art" role="button" tabindex="0">' +
         '<img class="mb-win-art-img" src="' + ART_SRC + '" alt="" loading="lazy">' +
       '</div>' +
+      '<div class="mb-win-activity"></div>' +
       '<div class="mb-win-whisper-row">' +
         '<p class="mb-win-whisper"></p>' +
         '<button class="mb-win-next-line" type="button">↻</button>' +
       '</div>' +
       '<button class="mb-win-open-btn" type="button"><span class="mb-win-open-text"></span> <span class="mb-win-arrow">→</span></button>' +
       '<div class="mb-win-footer">' +
+        '<a class="mb-win-diary-link" href="/midnight-bar/diary/"></a>' +
         '<span class="mb-win-fan-note"></span>' +
         '<button class="mb-win-clear-btn" type="button"></button>' +
       '</div>';
@@ -226,6 +248,16 @@
     card.querySelector('.mb-win-art').setAttribute('aria-label', prof.openBtn);
     card.querySelector('.mb-win-art').setAttribute('title', prof.openBtn);
     card.querySelector('.mb-win-art-img').setAttribute('alt', prof.title);
+    var actEl = card.querySelector('.mb-win-activity');
+    if (actEl) {
+      actEl.textContent = prof.currentActivity || '';
+      if (!prof.currentActivity) actEl.style.display = 'none';
+    }
+    var diaryLinkEl = card.querySelector('.mb-win-diary-link');
+    if (diaryLinkEl) {
+      diaryLinkEl.textContent = prof.diaryLinkText ? prof.diaryLinkText + ' ↗' : '';
+      if (!prof.diaryLinkText) diaryLinkEl.style.display = 'none';
+    }
     card.querySelector('.mb-win-whisper').textContent = initialLine;
     card.querySelector('.mb-win-next-line').setAttribute('aria-label', prof.nextLineTitle);
     card.querySelector('.mb-win-next-line').setAttribute('title', prof.nextLineTitle);

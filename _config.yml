@@ -35,6 +35,7 @@ skip_render:
   - "music/**"
   - "bgm/**"
   - "fable/**"
+  - "zhilan/**"
   - "atom.xsl"
 
 # Writing

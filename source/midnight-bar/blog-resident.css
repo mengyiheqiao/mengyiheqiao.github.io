@@ -178,6 +178,28 @@
 }
 
 /* 汐的一句日常近况 + 换一句图标 */
+.mb-win-activity {
+  position: relative;
+  z-index: 2;
+  margin: -2px 0 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(62, 184, 190, 0.1);
+  border: 1px solid rgba(62, 184, 190, 0.22);
+  color: #216f76;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .mb-win-activity {
+  background: rgba(93, 173, 226, 0.12);
+  border-color: rgba(93, 173, 226, 0.24);
+  color: #a9d8f5;
+}
+
 .mb-win-whisper-row {
   display: flex;
   align-items: flex-start;
@@ -302,6 +324,31 @@
 
 [data-theme="dark"] .mb-win-fan-note {
   color: rgba(236, 240, 241, 0.5);
+}
+
+.mb-win-diary-link {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #1f7a82;
+  font-size: 0.71rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.mb-win-diary-link:hover {
+  color: #14585f;
+  background: rgba(62, 184, 190, 0.12);
+}
+
+[data-theme="dark"] .mb-win-diary-link {
+  color: #8fd0e8;
+}
+
+[data-theme="dark"] .mb-win-diary-link:hover {
+  color: #c2ebfa;
+  background: rgba(93, 173, 226, 0.14);
 }
 
 .mb-win-clear-btn {

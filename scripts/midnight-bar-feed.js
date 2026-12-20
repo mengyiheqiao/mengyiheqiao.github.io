@@ -24,6 +24,9 @@ function computeMidnightBarVersion(baseDir) {
     path.join(mbDir, 'index.html'),
     path.join(mbDir, 'blog-resident.css'),
     path.join(mbDir, 'blog-resident.js'),
+    path.join(mbDir, 'diary', 'index.html'),
+    path.join(mbDir, 'diary', 'style.css'),
+    path.join(mbDir, 'diary', 'app.js'),
     path.join(baseDir, 'source', '_data', 'midnight-bar-lore.yml'),
     path.join(baseDir, 'source', 'now', 'index.md'),
     path.join(baseDir, 'source', 'music', 'tracks.json')
@@ -268,7 +271,16 @@ hexo.extend.filter.register('after_generate', async function stampMidnightBarRou
     route.set('midnight-bar/index.html', stampedHtml);
   }
 
-  for (const scriptRoute of ['midnight-bar/blog-resident.js', 'midnight-bar/js/lore-store.js', 'midnight-bar/js/app.js', 'midnight-bar/tide/tide.js']) {
+  const diaryHtml = await readRouteUtf8(route, 'midnight-bar/diary/index.html');
+  if (diaryHtml != null) {
+    const stampedDiary = diaryHtml.replace(
+      /((?:href|src)=["'])(\.\/(?:style\.css|app\.js))(?:\?[^"']*)?(["'])/g,
+      `$1$2?v=${ver}$3`
+    );
+    route.set('midnight-bar/diary/index.html', stampedDiary);
+  }
+
+  for (const scriptRoute of ['midnight-bar/blog-resident.js', 'midnight-bar/js/lore-store.js', 'midnight-bar/js/app.js', 'midnight-bar/tide/tide.js', 'midnight-bar/diary/app.js']) {
     const jsText = await readRouteUtf8(route, scriptRoute);
     if (jsText != null && jsText.includes('__MB_VER__')) {
       route.set(scriptRoute, jsText.replace(/__MB_VER__/g, ver));
