@@ -556,9 +556,9 @@
 
       var config = {
         arguments: [],
-        dataUrl: "Build/Web.data?v=20261215",
-        frameworkUrl: "Build/Web.framework.js?v=20261215",
-        codeUrl: "Build/Web.wasm?v=20261215",
+        dataUrl: "Build/Web.data?v=20261221",
+        frameworkUrl: "Build/Web.framework.js?v=20261221",
+        codeUrl: "Build/Web.wasm?v=20261221",
         streamingAssetsUrl: "StreamingAssets",
         fullscreenElementID: "unity-fullscreen-container",
         companyName: "DefaultCompany",
@@ -581,7 +581,7 @@
         loadingOverlay.classList.remove("is-hidden");
 
         var script = document.createElement("script");
-        script.src = "Build/Web.loader.js?v=20261215";
+        script.src = "Build/Web.loader.js?v=20261221";
         script.onload = function () {
           createUnityInstance(canvas, config, function (progress) {
             var pct = Math.min(100, Math.max(0, Math.round(progress * 100)));
