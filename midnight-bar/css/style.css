@@ -838,6 +838,8 @@ button {
   transition: border-color 0.2s ease, color 0.2s ease;
 }
 .icon-pill:hover { color: var(--text-main); border-color: var(--border-amber); }
+.bar-app.is-embed .back-coast-link,
+.bar-app[data-mode="duel"] .back-coast-link,
 .bar-app.is-embed:not(.is-blog-host) .back-home-link { display: none; }
 
 /* 底部探索工具条 & 手机虚拟摇杆 */
@@ -922,7 +924,8 @@ button {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
   z-index: 35;
   display: flex;
   flex-direction: column;
@@ -940,7 +943,10 @@ button {
   gap: 7px;
   pointer-events: auto;
   max-width: 100%;
+  min-height: 0;
   max-height: min(56vh, 440px);
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   overflow-y: auto;
   overflow-x: visible;
   padding: 4px 10px 4px 16px;
@@ -948,8 +954,29 @@ button {
   scrollbar-color: rgba(223, 176, 106, 0.45) transparent;
 }
 
+/* 从文章进店时先让汐说完，选择留下或按 Esc 后再恢复探索界面。 */
+.bar-app.is-reading-post :is(.corner-hud-top, .hud-explore-bottom, .edge-nav-btn) {
+  display: none;
+}
+.bar-app.is-reading-post .vn-layer {
+  width: min(640px, calc(100vw - 28px));
+}
+.bar-app.is-reading-post .vn-choices {
+  align-self: center;
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 6px 12px;
+  padding: 5px 10px;
+}
+.bar-app.is-reading-post .vn-choice-btn {
+  padding-inline: clamp(10px, 3vw, 18px);
+}
+.vn-choice-btn:focus-visible { outline: 2px solid var(--accent-gold-bright); outline-offset: 1px; }
 .vn-choice-btn {
   flex-shrink: 0;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   text-align: left;
   padding: 9px 18px;
   background: rgba(22, 16, 19, 0.95);
@@ -987,6 +1014,10 @@ button {
 }
 
 .vn-strip {
+  flex: none;
+  max-height: 48dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
   position: relative;
   width: 100%;
   display: flex;
@@ -2374,7 +2405,12 @@ button {
 }
 
 @media (max-width: 600px) {
-  .corner-hud-top { padding: 8px 10px; gap: 6px; }
+  .corner-hud-top { padding: max(8px, env(safe-area-inset-top)) 10px 8px; gap: 6px; }
+  .hud-left-cluster, .hud-right-cluster { min-width: 0; gap: 5px; }
+  .hud-right-cluster { justify-content: flex-end; }
+  .hud-left-cluster .objective-pill { max-width: 100%; }
+  .room-minimap { max-width: 100%; }
+  .back-home-link, .back-coast-link { min-height: 44px; white-space: nowrap; }
   .loc-pill { padding: 5px 10px; font-size: 0.8rem; }
   .objective-pill { font-size: 0.68rem; padding: 4px 8px; max-width: 56vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .piano-pill { display: none; }

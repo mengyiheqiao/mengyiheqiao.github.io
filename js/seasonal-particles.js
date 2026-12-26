@@ -788,7 +788,7 @@
     ensureCanvas()
     state.canvas.classList.remove('is-hidden')
     requestAnimationFrame(() => {
-      if (state.canvas) state.canvas.classList.add('is-visible')
+      if (state.canvas && state.rafId) state.canvas.classList.add('is-visible')
     })
     state.lastTime = performance.now()
     state.rafId = requestAnimationFrame(renderFrame)
@@ -1016,14 +1016,9 @@
       })
     }
 
-    if (!state.splashObserver && document.documentElement.classList.contains('wy-splash-on')) {
-      state.splashObserver = new MutationObserver(() => {
-        if (!document.documentElement.classList.contains('wy-splash-on')) {
-          state.splashObserver.disconnect()
-          state.splashObserver = null
-          syncAll()
-        }
-      })
+    if (!state.splashObserver) {
+      // 从文章经 PJAX 返回首页，也可能首次触发开场。
+      state.splashObserver = new MutationObserver(syncAll)
       state.splashObserver.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['class']
@@ -1041,6 +1036,12 @@
 
   const bindInteractions = () => {
     document.addEventListener('visibilitychange', () => syncAll())
+    window.addEventListener('pagehide', stopLoop)
+    window.addEventListener('pageshow', syncAll)
+    if (window.matchMedia) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+      if (reduced.addEventListener) reduced.addEventListener('change', syncAll)
+    }
 
     window.addEventListener('resize', () => {
       clearTimeout(state.resizeTimer)

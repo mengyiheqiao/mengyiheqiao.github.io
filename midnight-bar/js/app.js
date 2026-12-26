@@ -15,7 +15,7 @@
   var DioramaClass = window.MidnightDiorama25D.Diorama25D;
   var Profile = window.MidnightProfile;
   var Lore = window.MidnightLore;
-  var TIDE_BUILD_VER = '5914e86810';
+  var TIDE_BUILD_VER = 'd2921d83e5';
   var tideLoadPromise = null;
 
   function $(id) {
@@ -77,7 +77,7 @@
         askedTopics: state.askedTopics
       }));
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'midnight-bar:sync' }, '*');
+        window.parent.postMessage({ type: 'midnight-bar:sync' }, location.origin);
       }
     } catch (e) {}
   }
@@ -152,19 +152,25 @@
   /* ------------------------------------------------------------------------
      初始化
      ------------------------------------------------------------------------ */
+  // 只在本次嵌入会话中保留邀请，不写进存档或后续的普通问候。
+  var pendingVisit = null;
+
   function init() {
     var params = new URLSearchParams(window.location.search);
     if (params.get('embed') === '1') {
       $('app').classList.add('is-embed');
     }
-    if (params.get('host') === 'blog' && window.parent && window.parent !== window) {
+    var blogHost = params.get('host') === 'blog' && window.parent !== window;
+    var invited = blogHost && params.get('embed') === '1' &&
+      params.get('scene') === 'ghost-story' && !params.has('act') && !params.has('game');
+    if (blogHost) {
       $('app').classList.add('is-blog-host');
       var backLink = document.querySelector('.back-home-link');
       if (backLink) {
         backLink.textContent = '← 回到博客';
         backLink.addEventListener('click', function (ev) {
           ev.preventDefault();
-          window.parent.postMessage({ type: 'midnight-bar:close' }, '*');
+          window.parent.postMessage({ type: 'midnight-bar:close' }, location.origin);
         });
       }
     }
@@ -225,11 +231,23 @@
         applyLoreAndFeedToLayer1();
         refreshActDirectJumpButtons();
         handleDirectActUrlParam();
+        var visit = invited && Lore.get('articleVisit');
+        if (!visit || visit.id !== 'ghost-story' || !visit.line || !visit.returnLabel || !visit.stayLabel) return;
+        pendingVisit = visit;
+        // 词库到达时若访客已经开始探索，等下次主动点击汐，不抢当前的对话或剧情。
+        if (state.room === 'exterior' && state.mode === 'explore' && !state.busy &&
+            $('vn-layer').classList.contains('is-hidden') && $('acts-root').classList.contains('is-hidden')) {
+          enterRoom('counter', false);
+          talkToXiAtBar();
+        }
       });
     }
 
     window.addEventListener('message', function (ev) {
+      if (window.parent === window || ev.origin !== location.origin || ev.source !== window.parent) return;
       if (ev && ev.data && ev.data.type === 'midnight-bar:clear-memory') {
+        invited = false;
+        pendingVisit = null;
         if (Profile) Profile.resetAll();
         state.memory = { visits: 0, wins: 0, losses: 0, lastDrinkName: null };
         state.doorDiscovered = false;
@@ -396,6 +414,7 @@
       var actsRoot = $('acts-root');
       if (actsRoot && !actsRoot.classList.contains('is-hidden')) return;
       if (e.code === 'Tab' && state.mode === 'explore') {
+        if (!$('vn-layer').classList.contains('is-hidden') || $('app').classList.contains('is-blog-host')) return;
         e.preventDefault();
         pulseHotspotScan();
       } else if ((e.code === 'Space' || e.code === 'Enter') && !$('vn-layer').classList.contains('is-hidden')) {
@@ -1339,6 +1358,9 @@
     if (isLast && state.captionChoices && state.captionChoices.length > 0) {
       hint.textContent = '请选择';
       renderChoices(state.captionChoices);
+      if ($('app').classList.contains('is-blog-host')) {
+        $('vn-choices').firstElementChild.focus({ preventScroll: true });
+      }
     } else {
       hint.textContent = isLast ? '点击关闭 · 回到自由探索 ▼' : '点击继续 ▶';
       $('vn-choices').classList.add('is-hidden');
@@ -1360,11 +1382,13 @@
         el.type = 'button';
       }
       el.className = 'vn-choice-btn';
+      if ($('app').classList.contains('is-reading-post')) el.setAttribute('aria-describedby', 'vn-text');
       el.innerHTML =
         '<span class="vn-choice-inner">' +
           (ch.tag ? '<span class="vn-choice-tag' + (ch.isSerious ? ' is-serious' : '') + '">' + ch.tag + '</span>' : '') +
-          '<span>' + ch.label + '</span>' +
+          '<span></span>' +
         '</span>';
+      el.querySelector('.vn-choice-inner').lastElementChild.textContent = ch.label;
 
       el.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -1393,6 +1417,10 @@
   }
 
   function closeCaption() {
+    if ($('app').classList.contains('is-reading-post')) {
+      $('app').classList.remove('is-reading-post');
+      $('diorama-viewport').inert = false;
+    }
     $('vn-layer').classList.add('is-hidden');
     $('vn-choices').classList.add('is-hidden');
     state.captionQueue = [];
@@ -1404,9 +1432,10 @@
   /* ------------------------------------------------------------------------
      「汐」吧台主互动菜单 & 自由聊天话题系统（凸显神秘独立、开朗鲜活的人格魅力）
      ------------------------------------------------------------------------ */
-  function talkToXiAtBar() {
+  function talkToXiAtBar(continueVisit) {
     setXiSprite(state.spottedKey && !state.hasSilverKey ? 'tipsy' : 'playful', false);
     var firstLine = '';
+    var priority = true;
     var profSnap = Profile ? Profile.load() : {};
     if (profSnap.l3Cleared && Lore && Lore.get('xiExtra.afterGeneralLine')) {
       firstLine = Lore.get('xiExtra.afterGeneralLine');
@@ -1419,7 +1448,30 @@
     } else if (state.spottedKey) {
       firstLine = DATA.xiVoice.firstEnter.afterWinNoDoor;
     } else {
+      priority = false;
       firstLine = state.memory.visits > 1 ? DATA.xiVoice.firstEnter.regularReturn : DATA.xiVoice.firstEnter.lateNight;
+    }
+
+    if (pendingVisit) {
+      // 文末对话只有两个去向，避免点按文字时触发后面的场景热点。
+      $('app').classList.add('is-reading-post');
+      $('diorama-viewport').inert = true;
+      var visit = pendingVisit;
+      pendingVisit = null;
+      var lines = priority ? [firstLine] : [];
+      lines.push({ sprite: 'thinking', text: visit.line });
+      showCaption(DATA.character.name, lines, [
+        { label: visit.returnLabel, onSelect: function () {
+          closeCaption();
+          window.parent.postMessage({ type: 'midnight-bar:read' }, location.origin);
+        } },
+        { label: visit.stayLabel, onSelect: function () {
+          closeCaption();
+          talkToXiAtBar(true);
+        } }
+      ]);
+      if (priority) $('vn-strip').focus({ preventScroll: true });
+      return;
     }
 
     var choices = [];
@@ -1502,7 +1554,8 @@
     }
 
     choices.push({ label: '先在店里再逛逛', onSelect: closeCaption });
-    showCaption(DATA.character.name, [firstLine, DATA.xiVoice.talkMenuIntro], choices);
+    var intro = continueVisit ? [DATA.xiVoice.talkMenuIntro] : [firstLine, DATA.xiVoice.talkMenuIntro];
+    showCaption(DATA.character.name, intro, choices);
   }
 
   function buildXiRecordTopic() {
@@ -3546,7 +3599,7 @@
     },
     syncSidebar: function () {
       if (window.parent && window.parent !== window) {
-        try { window.parent.postMessage({ type: 'midnight-bar:sync' }, '*'); } catch (e) {}
+        try { window.parent.postMessage({ type: 'midnight-bar:sync' }, location.origin); } catch (e) {}
       }
       refreshActDirectJumpButtons();
     },
