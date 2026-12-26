@@ -35,72 +35,21 @@
       </tags>
   </entry>
   <entry>
-    <title>Gemini 刻意练习</title>
-    <url>/2026/01/10/Gemini%20%E5%88%BB%E6%84%8F%E7%BB%83%E4%B9%A0-%E5%A6%82%E4%BD%95%E6%8F%90%E9%97%AE/</url>
-    <content><![CDATA[<h3 id="📚-必读参考资料"><a href="#📚-必读参考资料" class="headerlink" title="📚 必读参考资料  "></a>📚 必读参考资料 <a href="https://github.com/ryanhanwu/How-To-Ask-Questions-The-Smart-Way" title="" target="">提问的智慧 (GitHub 中文版),</a> <a href="http://www.catb.org/~esr/faqs/smart-questions.html" title="]" target="">How To Ask Questions The Smart Way (英文原版),</a></h3><h2 id="事情起因"><a href="#事情起因" class="headerlink" title="事情起因"></a>事情起因</h2><p>这篇文章写的很好建议有空都来看看，虽然他是计算机领域但是跟任何地方殊途同归，道是一样的<br>我依稀记得几年前我好像记录过关于学业上的如何提问，到时候我会找到并贴在下面补充<br>于是有了测试自己念头，接着我让Gemini基于文章给我出题，也是非常有意思</p>
-<h2 id="题目"><a href="#题目" class="headerlink" title="题目"></a>题目</h2><p>题目 A：技术排查类 (难度：⭐⭐⭐)<br>【场景】：你正在学习 Python 数据分析。你试图用 pip install pandas 安装库，但是终端出现了一大片红色的报错代码。你完全看不懂报错信息，只看到最后一行写着 Error: Microsoft Visual C++ 14.0 is required.</p>
-<p>【假如你是小白】：你可能会问：“我的 Python 坏了，安装不了 pandas，怎么办？”</p>
-<p>【你的任务】：请根据《提问的智慧》，撰写一个能让大佬在 30 秒内愿意回复你的求助帖。</p>
-<p>题目 B：寻求推荐&#x2F;决策类 (难度：⭐⭐⭐⭐)<br>【场景】：你想买一台笔记本电脑用于大学学习。你的专业需要跑一些代码（Java, Python），偶尔剪辑视频，还想能流畅玩《CS:GO》。预算是 7000 元人民币左右。你不喜欢太重的“游戏本”外观。</p>
-<p>【假如你是小白】：你可能会问：“求推荐 7000 左右的电脑，大学生用。”（这种问题通常会被无视，因为范围太广）。</p>
-<p>【你的任务】：请在“笔吧评测室”或数码论坛提问，如何设定限定条件，让别人能给出精准的型号推荐，而不是把你当“伸手党”？</p>
-<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20260110204114518.png" alt="image.png"></p>
-<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20260110204151089.png" alt="image.png"><br>看的出我真是忘得一干二净了，比如多重这个问题每个人感觉是不一样的不具体，以及忽略了python版本兼容性和环境问题。</p>
-<h3 id="AI-答案参考"><a href="#AI-答案参考" class="headerlink" title="AI 答案参考"></a>AI 答案参考</h3><details>
-<summary>👉 点击展开：题目 A (Python 报错排查) 优化范例</summary>
-
-<blockquote>
-<p><strong>标题：</strong> [Python 3.12] pip install pandas 失败，提示 MSVC++ 14.0 required，已安装 Build Tools 但无效</p>
-</blockquote>
-<p><strong>【环境信息】</strong></p>
-<ul>
-<li><strong>系统</strong>：Windows 11 64位</li>
-<li><strong>Python 版本</strong>：3.12.0 (刚下载的最新版)</li>
-</ul>
-<p><strong>【问题描述】</strong><br>在终端运行 <code>pip install pandas</code> 时报错，提示需要 Microsoft Visual C++ 14.0。</p>
-<p><strong>【报错片段】</strong></p>
-<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">error: Microsoft Visual C++ 14.0 or greater is required. Get it with &quot;Microsoft C++ Build Tools&quot;: [https://visualstudio.microsoft.com/visual-cpp-build-tools/](https://visualstudio.microsoft.com/visual-cpp-build-tools/)</span><br><span class="line">【已做尝试】 我已经下载并安装了 Visual Studio Build Tools 2022，并且确认勾选了“使用 C++ 的桌面开发”工作负载（见附件截图1）。 重启电脑后依然报同样的错。</span><br><span class="line"></span><br><span class="line">【疑问】 是因为 Python 3.12 太新导致没有适配的 Wheel 吗？如果是，我是否应该降级 Python 版本，还是有其他手动配置编译器的方法？</span><br><span class="line"></span><br><span class="line">[附件]</span><br><span class="line"></span><br><span class="line">Build Tools 安装界面截图.jpg</span><br><span class="line"></span><br><span class="line">&lt;/details&gt;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
-<details>
-<summary>👉 点击展开：题目 B (大学生笔电选购) 优化范例</summary>
-
-<blockquote>
-<p><strong>标题：</strong> [求推荐] 预算7k，想要一台能玩CS2的“轻薄全能本”（拒接习武之人）</p>
-</blockquote>
-<p><strong>【个人背景】</strong><br>计算机大一新生，每天需要背电脑去图书馆&#x2F;教室，所以<strong>极其看重便携性</strong>。</p>
-<p><strong>【核心冲突】</strong><br>我看了一圈 7000 价位的评测（如拯救者 R9000P），性能虽好但动辄 2.5kg+，实在背不动。想请教在这个价位，有没有<strong>重量在 2kg 左右，且显卡能跑得动 CS2</strong> 的笔记本？</p>
-<p><strong>【硬性需求】</strong></p>
-<ol>
-<li><strong>预算</strong>：7000 RMB 左右（可小浮动）。</li>
-<li><strong>游戏</strong>：CS2 低画质能稳 100帧+（也就是主要吃 CPU 单核性能）。</li>
-<li><strong>专业</strong>：Python&#x2F;Java 开发，偶尔剪辑 1080P 视频。</li>
-<li><strong>重量</strong>：希望裸机 &lt; 2.0kg。</li>
-</ol>
-<p><strong>【备选疑问】</strong><br>目前在看 <strong>联想小新 Pro 16</strong> 或 <strong>ThinkBook 14+</strong>，这种搭载 RTX 4050 的全能本散热压得住 CS2 吗？或者大家有更好的方案解决“既要性能又要轻便”的问题吗？</p>
-</details>
-
-<h2 id="结语"><a href="#结语" class="headerlink" title="结语"></a>结语</h2><p>其实好的提问一是自己省时间方便自己更快解决问题，二是尊重他人时间，至少别随便浪费别人的宝贵时间。本质还是双赢。</p>
-<pre><code>
-</code></pre>
+    <title>8月27日</title>
+    <url>/2022/08/27/8%E6%9C%8827%E6%97%A5/</url>
+    <content><![CDATA[<p>【2025年编者按】</p>
+<p>整理旧物，偶然发现了这篇写于2022年夏天的日记。那时我还在高中，被各种关于未来的念头填满。字里行间充满了稚气、焦虑和一股不服输的劲儿。如今三年过去，有些目标实现了，有些道路拐了弯，有些问题至今仍在探索。</p>
+<p>我决定原封不动地把它发出来，作为一份时间的标本。献给当时那个急切地想长大的自己，也送给所有正在路上、同样憧憬着“自由”的朋友。</p>
+<p>—— 2025年夏，于Blog存档</p>
+<p>8月27日<br>我找到自己活着的价值<br>现在的我希望赶紧成长未来有很多憧憬的事<br>未来是自由！在自由之前资金是个前提（偶然看见视频中男生在家7年不上班依靠自己赚了8位数）嗯资金得是第一个解决的问题倒是羡慕他这七年他干了自己的事学了发展了自己喜欢的东西。值得参考！<br>第二个来说还得是硬知识！现在的我随高中但还得为未来做些铺垫没错！是的！现在得赶紧获取这些知识！完成高考！毕竟高考还是得考到一所好学校的至少明面上还看！的确我很好高骛远因为在这个世界上我有很多事情该去解决但是因为太过过于犹豫也太着急导致一事无成，对不能着急不能着急要想改变世界不能着急。等高考结束后除了自由外便是选专业可以考虑计算机的毕竟也是我的兴趣之一也对发明有很大帮助！不过最好可以去跟我父亲传承一下手艺。那毕竟是我家族一直在做的我得传承况且磨具零件不紧可以锻炼自己手臂还可以提升手工没错！大学三年毕竟也是锻炼的三年倒是可以好好把握！如果可以的确应该找个女朋友，女朋友……算了谁知道呢在没有成就之前很难接受啊emm算了以后的事以后再说吧至于大学之后的事还是留给现在身处大学的你吧！哈哈未来真有好多事要去做啊我真的很期待很期待！不过现在的我也得把现在的事做好放心我虽然放诞不羁该做的事还是会搞好的哈哈</p>
 ]]></content>
       <categories>
-        <category>方法</category>
+        <category>生活</category>
       </categories>
       <tags>
-        <tag>AI</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>csgo 可视化 demo 记录</title>
-    <url>/2026/01/12/csgo%20%E5%8F%AF%E8%A7%86%E5%8C%96%20demo%20%E8%AE%B0%E5%BD%95/</url>
-    <content><![CDATA[<p>用来防止自己忘记使用方法<br>1：用vscode打开桌面文件夹<br>2：下载视频demo “.dem”文件放进文件夹右键复制地址<br>3：粘贴至main.py 中src.config.DEMO_PATH &#x3D; r”C:\Users\你的用户名\Desktop\cs demo\donk1.dem”   注意两个反斜杆不可缺少 r不可缺少<br>4:按 <code>Ctrl + S</code> 保存<br>5：启动游戏，调出控制台，输入playdemo xxxx 自动跳转播放demo<br>6：打开vscode终端 输入<br>.\venv\Scripts\Activate<br>python main.py<br>7：解析完毕调出键盘即可</p>
-<p>暂时遇到的问题：<br>游戏界面无法显示键盘<br>解决办法：游戏界面调成窗口全屏<br>按f9不能同时播放demo和键盘，换言之无法协同<br>解决办法：暂时还没找到完全处理办法，有种说法是无法确认是游戏界面导致游戏里指令没有读取建议播放前鼠标左键一下，但是我测试了一下一会好一会不好，建议多试一下过了就跳回去等解析完按f9。</p>
-]]></content>
-      <categories>
-        <category>方法</category>
-      </categories>
-      <tags>
-        <tag>方法</tag>
-        <tag>游戏</tag>
+        <tag>回忆存档</tag>
+        <tag>搬运</tag>
+        <tag>朝花夕拾</tag>
       </tags>
   </entry>
   <entry>
@@ -370,15 +319,72 @@
       </tags>
   </entry>
   <entry>
-    <title>七海表情包</title>
-    <url>/2025/12/27/%E4%B8%83%E6%B5%B7%E8%A1%A8%E6%83%85%E5%8C%85/</url>
-    <content><![CDATA[<p>设计了几个好玩的表情包<br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/769e36211c67a0500b31290b4a69d63f.png" alt="769e36211c67a0500b31290b4a69d63f.png"><br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20251231130819255.png" alt="image.png"></p>
+    <title>csgo 可视化 demo 记录</title>
+    <url>/2026/01/12/csgo%20%E5%8F%AF%E8%A7%86%E5%8C%96%20demo%20%E8%AE%B0%E5%BD%95/</url>
+    <content><![CDATA[<p>用来防止自己忘记使用方法<br>1：用vscode打开桌面文件夹<br>2：下载视频demo “.dem”文件放进文件夹右键复制地址<br>3：粘贴至main.py 中src.config.DEMO_PATH &#x3D; r”C:\Users\你的用户名\Desktop\cs demo\donk1.dem”   注意两个反斜杆不可缺少 r不可缺少<br>4:按 <code>Ctrl + S</code> 保存<br>5：启动游戏，调出控制台，输入playdemo xxxx 自动跳转播放demo<br>6：打开vscode终端 输入<br>.\venv\Scripts\Activate<br>python main.py<br>7：解析完毕调出键盘即可</p>
+<p>暂时遇到的问题：<br>游戏界面无法显示键盘<br>解决办法：游戏界面调成窗口全屏<br>按f9不能同时播放demo和键盘，换言之无法协同<br>解决办法：暂时还没找到完全处理办法，有种说法是无法确认是游戏界面导致游戏里指令没有读取建议播放前鼠标左键一下，但是我测试了一下一会好一会不好，建议多试一下过了就跳回去等解析完按f9。</p>
 ]]></content>
       <categories>
-        <category>游戏</category>
+        <category>方法</category>
       </categories>
       <tags>
+        <tag>方法</tag>
         <tag>游戏</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>Gemini 刻意练习</title>
+    <url>/2026/01/10/Gemini%20%E5%88%BB%E6%84%8F%E7%BB%83%E4%B9%A0-%E5%A6%82%E4%BD%95%E6%8F%90%E9%97%AE/</url>
+    <content><![CDATA[<h3 id="📚-必读参考资料"><a href="#📚-必读参考资料" class="headerlink" title="📚 必读参考资料  "></a>📚 必读参考资料 <a href="https://github.com/ryanhanwu/How-To-Ask-Questions-The-Smart-Way" title="" target="">提问的智慧 (GitHub 中文版),</a> <a href="http://www.catb.org/~esr/faqs/smart-questions.html" title="]" target="">How To Ask Questions The Smart Way (英文原版),</a></h3><h2 id="事情起因"><a href="#事情起因" class="headerlink" title="事情起因"></a>事情起因</h2><p>这篇文章写的很好建议有空都来看看，虽然他是计算机领域但是跟任何地方殊途同归，道是一样的<br>我依稀记得几年前我好像记录过关于学业上的如何提问，到时候我会找到并贴在下面补充<br>于是有了测试自己念头，接着我让Gemini基于文章给我出题，也是非常有意思</p>
+<h2 id="题目"><a href="#题目" class="headerlink" title="题目"></a>题目</h2><p>题目 A：技术排查类 (难度：⭐⭐⭐)<br>【场景】：你正在学习 Python 数据分析。你试图用 pip install pandas 安装库，但是终端出现了一大片红色的报错代码。你完全看不懂报错信息，只看到最后一行写着 Error: Microsoft Visual C++ 14.0 is required.</p>
+<p>【假如你是小白】：你可能会问：“我的 Python 坏了，安装不了 pandas，怎么办？”</p>
+<p>【你的任务】：请根据《提问的智慧》，撰写一个能让大佬在 30 秒内愿意回复你的求助帖。</p>
+<p>题目 B：寻求推荐&#x2F;决策类 (难度：⭐⭐⭐⭐)<br>【场景】：你想买一台笔记本电脑用于大学学习。你的专业需要跑一些代码（Java, Python），偶尔剪辑视频，还想能流畅玩《CS:GO》。预算是 7000 元人民币左右。你不喜欢太重的“游戏本”外观。</p>
+<p>【假如你是小白】：你可能会问：“求推荐 7000 左右的电脑，大学生用。”（这种问题通常会被无视，因为范围太广）。</p>
+<p>【你的任务】：请在“笔吧评测室”或数码论坛提问，如何设定限定条件，让别人能给出精准的型号推荐，而不是把你当“伸手党”？</p>
+<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20260110204114518.png" alt="image.png"></p>
+<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20260110204151089.png" alt="image.png"><br>看的出我真是忘得一干二净了，比如多重这个问题每个人感觉是不一样的不具体，以及忽略了python版本兼容性和环境问题。</p>
+<h3 id="AI-答案参考"><a href="#AI-答案参考" class="headerlink" title="AI 答案参考"></a>AI 答案参考</h3><details>
+<summary>👉 点击展开：题目 A (Python 报错排查) 优化范例</summary>
+
+<blockquote>
+<p><strong>标题：</strong> [Python 3.12] pip install pandas 失败，提示 MSVC++ 14.0 required，已安装 Build Tools 但无效</p>
+</blockquote>
+<p><strong>【环境信息】</strong></p>
+<ul>
+<li><strong>系统</strong>：Windows 11 64位</li>
+<li><strong>Python 版本</strong>：3.12.0 (刚下载的最新版)</li>
+</ul>
+<p><strong>【问题描述】</strong><br>在终端运行 <code>pip install pandas</code> 时报错，提示需要 Microsoft Visual C++ 14.0。</p>
+<p><strong>【报错片段】</strong></p>
+<figure class="highlight text"><table><tr><td class="code"><pre><span class="line">error: Microsoft Visual C++ 14.0 or greater is required. Get it with &quot;Microsoft C++ Build Tools&quot;: [https://visualstudio.microsoft.com/visual-cpp-build-tools/](https://visualstudio.microsoft.com/visual-cpp-build-tools/)</span><br><span class="line">【已做尝试】 我已经下载并安装了 Visual Studio Build Tools 2022，并且确认勾选了“使用 C++ 的桌面开发”工作负载（见附件截图1）。 重启电脑后依然报同样的错。</span><br><span class="line"></span><br><span class="line">【疑问】 是因为 Python 3.12 太新导致没有适配的 Wheel 吗？如果是，我是否应该降级 Python 版本，还是有其他手动配置编译器的方法？</span><br><span class="line"></span><br><span class="line">[附件]</span><br><span class="line"></span><br><span class="line">Build Tools 安装界面截图.jpg</span><br><span class="line"></span><br><span class="line">&lt;/details&gt;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+<details>
+<summary>👉 点击展开：题目 B (大学生笔电选购) 优化范例</summary>
+
+<blockquote>
+<p><strong>标题：</strong> [求推荐] 预算7k，想要一台能玩CS2的“轻薄全能本”（拒接习武之人）</p>
+</blockquote>
+<p><strong>【个人背景】</strong><br>计算机大一新生，每天需要背电脑去图书馆&#x2F;教室，所以<strong>极其看重便携性</strong>。</p>
+<p><strong>【核心冲突】</strong><br>我看了一圈 7000 价位的评测（如拯救者 R9000P），性能虽好但动辄 2.5kg+，实在背不动。想请教在这个价位，有没有<strong>重量在 2kg 左右，且显卡能跑得动 CS2</strong> 的笔记本？</p>
+<p><strong>【硬性需求】</strong></p>
+<ol>
+<li><strong>预算</strong>：7000 RMB 左右（可小浮动）。</li>
+<li><strong>游戏</strong>：CS2 低画质能稳 100帧+（也就是主要吃 CPU 单核性能）。</li>
+<li><strong>专业</strong>：Python&#x2F;Java 开发，偶尔剪辑 1080P 视频。</li>
+<li><strong>重量</strong>：希望裸机 &lt; 2.0kg。</li>
+</ol>
+<p><strong>【备选疑问】</strong><br>目前在看 <strong>联想小新 Pro 16</strong> 或 <strong>ThinkBook 14+</strong>，这种搭载 RTX 4050 的全能本散热压得住 CS2 吗？或者大家有更好的方案解决“既要性能又要轻便”的问题吗？</p>
+</details>
+
+<h2 id="结语"><a href="#结语" class="headerlink" title="结语"></a>结语</h2><p>其实好的提问一是自己省时间方便自己更快解决问题，二是尊重他人时间，至少别随便浪费别人的宝贵时间。本质还是双赢。</p>
+<pre><code>
+</code></pre>
+]]></content>
+      <categories>
+        <category>方法</category>
+      </categories>
+      <tags>
+        <tag>AI</tag>
       </tags>
   </entry>
   <entry>
@@ -551,6 +557,18 @@
       </tags>
   </entry>
   <entry>
+    <title>七海表情包</title>
+    <url>/2025/12/27/%E4%B8%83%E6%B5%B7%E8%A1%A8%E6%83%85%E5%8C%85/</url>
+    <content><![CDATA[<p>设计了几个好玩的表情包<br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/769e36211c67a0500b31290b4a69d63f.png" alt="769e36211c67a0500b31290b4a69d63f.png"><br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20251231130819255.png" alt="image.png"></p>
+]]></content>
+      <categories>
+        <category>游戏</category>
+      </categories>
+      <tags>
+        <tag>游戏</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>休息日</title>
     <url>/2025/11/29/%E4%BC%91%E6%81%AF%E6%97%A5/</url>
     <content><![CDATA[<p>周六回深圳，是时候彻底休息了。<br>我的休息方式很简单：跟喜欢的人待在一起，或者，骑上单车出去“浪”，漫无目的。如果条件允许，我甚至想试试睡在野外。</p>
@@ -587,20 +605,6 @@
       </tags>
   </entry>
   <entry>
-    <title>元旦快乐</title>
-    <url>/2026/01/01/%E5%85%83%E6%97%A6%E5%BF%AB%E4%B9%90/</url>
-    <content><![CDATA[<p>先祝自己元旦快乐！祝看到这里的大家元旦快乐！与每一个拜喜的人同乐！</p>
-<p>ps：别看（过了这么多元旦我有一个感慨，那就是我的一个转变，我本来在与人很认真交谈问题丝毫没注意到以经是26年了，只听到窗外传来的烟花声音，我只觉得吵闹，甚至有点想破口大骂的冲动；接下来我的妹妹手机传来震动铃声我猜那是他的好姐妹在给他卡点发祝福。仔细想想我好像以前也做过这种“蠢事”了，真是可爱啊，我的手机也出现了这种情况响个不停，我本能的想去开勿扰模式。不过收到朋友的祝福我还是很开心的，是的啊，大家都还是大家呀。不过，我还是喜欢自己一个人安静，我呀还是这么矛盾，由于今天是元旦前夕，买东西的人多了导致平常20分钟搞定的事情如今等了1个小时，我都能感觉到工作人员并不开心，因为订单很多忙不过来，看来元旦也不是全部人都很快乐，但是我很享受）</p>
-]]></content>
-      <categories>
-        <category>生活</category>
-      </categories>
-      <tags>
-        <tag>生活</tag>
-        <tag>开始</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>反复删除回答的屑知乎</title>
     <url>/2025/11/08/%E5%8F%8D%E5%A4%8D%E5%88%A0%E9%99%A4%E5%9B%9E%E7%AD%94%E7%9A%84%E5%B1%91%E7%9F%A5%E4%B9%8E/</url>
     <content><![CDATA[<p>今早登上知乎时发现有红点未读，打开一看是两条关于违规回答删除通知。<br>好家伙这么不尊重别人的劳动成果嘛&#x2F;(ㄒoㄒ)&#x2F;~~</p>
@@ -614,6 +618,20 @@
       <tags>
         <tag>规则</tag>
         <tag>知乎</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>元旦快乐</title>
+    <url>/2026/01/01/%E5%85%83%E6%97%A6%E5%BF%AB%E4%B9%90/</url>
+    <content><![CDATA[<p>先祝自己元旦快乐！祝看到这里的大家元旦快乐！与每一个拜喜的人同乐！</p>
+<p>ps：别看（过了这么多元旦我有一个感慨，那就是我的一个转变，我本来在与人很认真交谈问题丝毫没注意到以经是26年了，只听到窗外传来的烟花声音，我只觉得吵闹，甚至有点想破口大骂的冲动；接下来我的妹妹手机传来震动铃声我猜那是他的好姐妹在给他卡点发祝福。仔细想想我好像以前也做过这种“蠢事”了，真是可爱啊，我的手机也出现了这种情况响个不停，我本能的想去开勿扰模式。不过收到朋友的祝福我还是很开心的，是的啊，大家都还是大家呀。不过，我还是喜欢自己一个人安静，我呀还是这么矛盾，由于今天是元旦前夕，买东西的人多了导致平常20分钟搞定的事情如今等了1个小时，我都能感觉到工作人员并不开心，因为订单很多忙不过来，看来元旦也不是全部人都很快乐，但是我很享受）</p>
+]]></content>
+      <categories>
+        <category>生活</category>
+      </categories>
+      <tags>
+        <tag>生活</tag>
+        <tag>开始</tag>
       </tags>
   </entry>
   <entry>
@@ -632,21 +650,17 @@
       </tags>
   </entry>
   <entry>
-    <title>8月27日</title>
-    <url>/2022/08/27/8%E6%9C%8827%E6%97%A5/</url>
-    <content><![CDATA[<p>【2025年编者按】</p>
-<p>整理旧物，偶然发现了这篇写于2022年夏天的日记。那时我还在高中，被各种关于未来的念头填满。字里行间充满了稚气、焦虑和一股不服输的劲儿。如今三年过去，有些目标实现了，有些道路拐了弯，有些问题至今仍在探索。</p>
-<p>我决定原封不动地把它发出来，作为一份时间的标本。献给当时那个急切地想长大的自己，也送给所有正在路上、同样憧憬着“自由”的朋友。</p>
-<p>—— 2025年夏，于Blog存档</p>
-<p>8月27日<br>我找到自己活着的价值<br>现在的我希望赶紧成长未来有很多憧憬的事<br>未来是自由！在自由之前资金是个前提（偶然看见视频中男生在家7年不上班依靠自己赚了8位数）嗯资金得是第一个解决的问题倒是羡慕他这七年他干了自己的事学了发展了自己喜欢的东西。值得参考！<br>第二个来说还得是硬知识！现在的我随高中但还得为未来做些铺垫没错！是的！现在得赶紧获取这些知识！完成高考！毕竟高考还是得考到一所好学校的至少明面上还看！的确我很好高骛远因为在这个世界上我有很多事情该去解决但是因为太过过于犹豫也太着急导致一事无成，对不能着急不能着急要想改变世界不能着急。等高考结束后除了自由外便是选专业可以考虑计算机的毕竟也是我的兴趣之一也对发明有很大帮助！不过最好可以去跟我父亲传承一下手艺。那毕竟是我家族一直在做的我得传承况且磨具零件不紧可以锻炼自己手臂还可以提升手工没错！大学三年毕竟也是锻炼的三年倒是可以好好把握！如果可以的确应该找个女朋友，女朋友……算了谁知道呢在没有成就之前很难接受啊emm算了以后的事以后再说吧至于大学之后的事还是留给现在身处大学的你吧！哈哈未来真有好多事要去做啊我真的很期待很期待！不过现在的我也得把现在的事做好放心我虽然放诞不羁该做的事还是会搞好的哈哈</p>
+    <title>吐槽</title>
+    <url>/2025/11/13/%E5%90%90%E6%A7%BD/</url>
+    <content><![CDATA[<p>晚上跟室友讨论了一下学校的饭菜<br>真不是要求高筛选下来真没剩几个店了，当然我也理解开店的人，虽然学校人口基数庞大消费者多但是竞争对手也是真多啊；每个人绞尽脑子把客人引入到自己店里，有时你走去一楼那简直就是菜市场，客户都是靠抢的！如果你不去呦呵，那你就会被饿死。看似和平的校园处处是战场啊。<br>那么又解法吗？不好说，毕竟如果算敌人的话不仅有竞争对手还有他的上级-学校，甚至是消费者！<br>消费者能够与生意人双赢吗？我觉得不太可能，据我所知已经有不少店家倒闭了，甚至有几家是我名单上记录。很好，再也吃不到实惠的了，当店家别平台压榨，这里的损失靠谁接着？我想得转向消费者了。</p>
 ]]></content>
       <categories>
         <category>生活</category>
       </categories>
       <tags>
-        <tag>回忆存档</tag>
-        <tag>搬运</tag>
-        <tag>朝花夕拾</tag>
+        <tag>生活</tag>
+        <tag>校园</tag>
+        <tag>吐槽</tag>
       </tags>
   </entry>
   <entry>
@@ -664,21 +678,6 @@
       <tags>
         <tag>生活</tag>
         <tag>校园</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>真正的男人，只有在了解一切之后才可以落下眼泪</title>
-    <url>/2025/11/09/%E6%8E%A8%E8%8D%90%E6%B8%B8%E6%88%8F/</url>
-    <content><![CDATA[<p>推荐一个最近在玩的推理游戏《<strong>逆转裁判1-3</strong>》！！！！！！！！！！！！！！<br>真的非常好玩！！！！！！<br>真的非常好玩！！！！！！<br>真的非常好玩啊！！！！！</p>
-<p>认赌服输在玩1的时候卡关了一次，当我推出了所有可能性然后不对去查攻略得知答案大喊卧槽；属实没想到是这个证物真就有点欧亨式那味恨不得抽自己几个大嘴巴子</p>
-<p><em>《逆转裁判:三部曲合集》是一款由CAPCOM公司发行的一款推理辩证文字冒险游戏。玩家将扮演主人公新晋律师成步堂，在迷雾重重的案件中，抽丝剥茧，找寻关键证据给狡猾的被告嫌疑人定罪。该系列最早于2001年登入GBA平台，如今三部曲合集完整收入了成步堂合集，并把更精美的画面带上PC平台，喜欢的玩家不容错过。9.5&#x2F;10（支持繁简中文）</em></p>
-]]></content>
-      <categories>
-        <category>游戏</category>
-      </categories>
-      <tags>
-        <tag>生活</tag>
-        <tag>游戏</tag>
       </tags>
   </entry>
   <entry>
@@ -758,20 +757,18 @@
       </tags>
   </entry>
   <entry>
-    <title>有关最近的一次攻击</title>
-    <url>/2025/11/30/%E6%94%BB%E5%87%BB/</url>
-    <content><![CDATA[<p>事情发生在29号晚上公司里<br>在手机端访问我的blog时候提醒SSL 证书有问题，提醒有人利用我的域名把访问者引去别的ip<br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/db3cecd3d9fe67965e1af484217e72b9.jpg" alt="db3cecd3d9fe67965e1af484217e72b9.jpg"><br>这里可以看到恶意服务器ip地址</p>
-<p>我原以为是黑客对我blog进行了攻击，虽然我并不知道为什么<br>但实际上他并不是攻击我而是截获连接局域网的所有人<br>他劫持了公司网络流量，当网络不稳定，无法正常访问时将访问者引导至一个由攻击者恶意服务器，该服务器使用假冒SSL证书来冒充我的网站</p>
-<p>blog并没有事情，而是访问者自身局域网或者路由器受到了篡改改造。</p>
-<p>所幸blog并没有受到干扰<br>谨记不要瞎连网络！不要瞎连网络！不要瞎连网络！</p>
+    <title>真正的男人，只有在了解一切之后才可以落下眼泪</title>
+    <url>/2025/11/09/%E6%8E%A8%E8%8D%90%E6%B8%B8%E6%88%8F/</url>
+    <content><![CDATA[<p>推荐一个最近在玩的推理游戏《<strong>逆转裁判1-3</strong>》！！！！！！！！！！！！！！<br>真的非常好玩！！！！！！<br>真的非常好玩！！！！！！<br>真的非常好玩啊！！！！！</p>
+<p>认赌服输在玩1的时候卡关了一次，当我推出了所有可能性然后不对去查攻略得知答案大喊卧槽；属实没想到是这个证物真就有点欧亨式那味恨不得抽自己几个大嘴巴子</p>
+<p><em>《逆转裁判:三部曲合集》是一款由CAPCOM公司发行的一款推理辩证文字冒险游戏。玩家将扮演主人公新晋律师成步堂，在迷雾重重的案件中，抽丝剥茧，找寻关键证据给狡猾的被告嫌疑人定罪。该系列最早于2001年登入GBA平台，如今三部曲合集完整收入了成步堂合集，并把更精美的画面带上PC平台，喜欢的玩家不容错过。9.5&#x2F;10（支持繁简中文）</em></p>
 ]]></content>
       <categories>
-        <category>生活</category>
+        <category>游戏</category>
       </categories>
       <tags>
-        <tag>崩溃</tag>
-        <tag>博客</tag>
-        <tag>攻击</tag>
+        <tag>生活</tag>
+        <tag>游戏</tag>
       </tags>
   </entry>
   <entry>
@@ -788,6 +785,38 @@
         <tag>生活</tag>
         <tag>开始</tag>
         <tag>博客</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>有关最近的一次攻击</title>
+    <url>/2025/11/30/%E6%94%BB%E5%87%BB/</url>
+    <content><![CDATA[<p>事情发生在29号晚上公司里<br>在手机端访问我的blog时候提醒SSL 证书有问题，提醒有人利用我的域名把访问者引去别的ip<br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/db3cecd3d9fe67965e1af484217e72b9.jpg" alt="db3cecd3d9fe67965e1af484217e72b9.jpg"><br>这里可以看到恶意服务器ip地址</p>
+<p>我原以为是黑客对我blog进行了攻击，虽然我并不知道为什么<br>但实际上他并不是攻击我而是截获连接局域网的所有人<br>他劫持了公司网络流量，当网络不稳定，无法正常访问时将访问者引导至一个由攻击者恶意服务器，该服务器使用假冒SSL证书来冒充我的网站</p>
+<p>blog并没有事情，而是访问者自身局域网或者路由器受到了篡改改造。</p>
+<p>所幸blog并没有受到干扰<br>谨记不要瞎连网络！不要瞎连网络！不要瞎连网络！</p>
+]]></content>
+      <categories>
+        <category>生活</category>
+      </categories>
+      <tags>
+        <tag>博客</tag>
+        <tag>崩溃</tag>
+        <tag>攻击</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>敬畏心</title>
+    <url>/2025/12/05/%E6%95%AC%E7%95%8F%E5%BF%83/</url>
+    <content><![CDATA[<p>淹死的都是会游泳的人，不会游的根本不去海边<br>昔有关羽大意失荆州，今有我大意失跳绳<br>我记得考驾照时候，我一个不确定甚至模拟只有一次过的学生，在正式考核中做到一次过<br>反观跟我们同行的10年老司机，却倒在了科目三</p>
+<p>这是非常奇怪的现象，好像大部分人并不是在不擅长领域死亡，反倒是擅长甚至自信的领域栽跟头<br>就如今天拳击考试，我从去年就选了这门课，而且甚至都无一例外统统通过，反倒是这次意外失误</p>
+<p>归其因，或许是练得少，导致失误一次断了绳。<br>说到底还是缺乏敬畏心，我以为我有着两个学期经验直接高估自己身体，在我看来随便过的东西身体居然掉了链子，这就好比知识，最高境界一定是条件反射或者说不假思索。一切需要思考一定是停留在印象这个阶段。如果是理工科，一定条件下印象足以解决问题，但是对于一些科目比如英语，拳击那么印象就远远不够。而把印象变成条件反射又需要大量实践练习。</p>
+]]></content>
+      <categories>
+        <category>生活</category>
+      </categories>
+      <tags>
+        <tag>生活</tag>
+        <tag>校园</tag>
       </tags>
   </entry>
   <entry>
@@ -808,20 +837,6 @@
       </tags>
   </entry>
   <entry>
-    <title>吐槽</title>
-    <url>/2025/11/13/%E5%90%90%E6%A7%BD/</url>
-    <content><![CDATA[<p>晚上跟室友讨论了一下学校的饭菜<br>真不是要求高筛选下来真没剩几个店了，当然我也理解开店的人，虽然学校人口基数庞大消费者多但是竞争对手也是真多啊；每个人绞尽脑子把客人引入到自己店里，有时你走去一楼那简直就是菜市场，客户都是靠抢的！如果你不去呦呵，那你就会被饿死。看似和平的校园处处是战场啊。<br>那么又解法吗？不好说，毕竟如果算敌人的话不仅有竞争对手还有他的上级-学校，甚至是消费者！<br>消费者能够与生意人双赢吗？我觉得不太可能，据我所知已经有不少店家倒闭了，甚至有几家是我名单上记录。很好，再也吃不到实惠的了，当店家别平台压榨，这里的损失靠谁接着？我想得转向消费者了。</p>
-]]></content>
-      <categories>
-        <category>生活</category>
-      </categories>
-      <tags>
-        <tag>生活</tag>
-        <tag>校园</tag>
-        <tag>吐槽</tag>
-      </tags>
-  </entry>
-  <entry>
     <title>index 事件</title>
     <url>/2025/11/13/%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97index%E4%BA%8B%E4%BB%B6/</url>
     <content><![CDATA[<p>由于WARN No layout: index.html引起的blog崩溃现已经修复成功</p>
@@ -833,41 +848,8 @@
         <category>方法</category>
       </categories>
       <tags>
-        <tag>崩溃</tag>
         <tag>博客</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>敬畏心</title>
-    <url>/2025/12/05/%E6%95%AC%E7%95%8F%E5%BF%83/</url>
-    <content><![CDATA[<p>淹死的都是会游泳的人，不会游的根本不去海边<br>昔有关羽大意失荆州，今有我大意失跳绳<br>我记得考驾照时候，我一个不确定甚至模拟只有一次过的学生，在正式考核中做到一次过<br>反观跟我们同行的10年老司机，却倒在了科目三</p>
-<p>这是非常奇怪的现象，好像大部分人并不是在不擅长领域死亡，反倒是擅长甚至自信的领域栽跟头<br>就如今天拳击考试，我从去年就选了这门课，而且甚至都无一例外统统通过，反倒是这次意外失误</p>
-<p>归其因，或许是练得少，导致失误一次断了绳。<br>说到底还是缺乏敬畏心，我以为我有着两个学期经验直接高估自己身体，在我看来随便过的东西身体居然掉了链子，这就好比知识，最高境界一定是条件反射或者说不假思索。一切需要思考一定是停留在印象这个阶段。如果是理工科，一定条件下印象足以解决问题，但是对于一些科目比如英语，拳击那么印象就远远不够。而把印象变成条件反射又需要大量实践练习。</p>
-]]></content>
-      <categories>
-        <category>生活</category>
-      </categories>
-      <tags>
-        <tag>生活</tag>
-        <tag>校园</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>游玩</title>
-    <url>/2025/12/06/%E6%B8%B8%E7%8E%A9/</url>
-    <content><![CDATA[<p>闲来无事便出去走走<br>本来打算去趟公园找一处可以骑行的路线<br>奈何地势等各方面因素暂且并没有找到，索性就去观音山看看</p>
-<p>很难想象学校后面居然有个大水库，我也是去了才知道。<br>在地形上他是一刀切下来相当于中间有一个巨大创口隔绝南北<br>终于找到了导航为啥总不灵光的原因了</p>
-<p>我是自己一个人前去，可以说考察地形也可以说散步<br>其实在山上可以看见大部分是组团来的，有很多大妈大爷<br>但是更多的是家庭带上孩子，更多的人还是放松与陪伴</p>
-<p>非常遗憾的是，这里道路算得上不错，可惜不能骑行；再者这里算的上荒废，当我爬上山顶，没见到观音庙，只留下一堆残渣。或许有一天，他会建起来但不是现在</p>
-<p>如果可以骑行会更好</p>
-<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/1892d6eea5c69eabc7c88e2cb61fc63c.jpg" alt="1892d6eea5c69eabc7c88e2cb61fc63c.jpg"><br>                                步行道<br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/1fe069d255797b29f1e592dda4f9f1f6.jpg" alt="1fe069d255797b29f1e592dda4f9f1f6.jpg"><br>                           水库</p>
-]]></content>
-      <categories>
-        <category>游戏</category>
-      </categories>
-      <tags>
-        <tag>生活</tag>
-        <tag>游玩</tag>
+        <tag>崩溃</tag>
       </tags>
   </entry>
   <entry>
@@ -917,6 +899,69 @@
       </tags>
   </entry>
   <entry>
+    <title>游玩</title>
+    <url>/2025/12/06/%E6%B8%B8%E7%8E%A9/</url>
+    <content><![CDATA[<p>闲来无事便出去走走<br>本来打算去趟公园找一处可以骑行的路线<br>奈何地势等各方面因素暂且并没有找到，索性就去观音山看看</p>
+<p>很难想象学校后面居然有个大水库，我也是去了才知道。<br>在地形上他是一刀切下来相当于中间有一个巨大创口隔绝南北<br>终于找到了导航为啥总不灵光的原因了</p>
+<p>我是自己一个人前去，可以说考察地形也可以说散步<br>其实在山上可以看见大部分是组团来的，有很多大妈大爷<br>但是更多的是家庭带上孩子，更多的人还是放松与陪伴</p>
+<p>非常遗憾的是，这里道路算得上不错，可惜不能骑行；再者这里算的上荒废，当我爬上山顶，没见到观音庙，只留下一堆残渣。或许有一天，他会建起来但不是现在</p>
+<p>如果可以骑行会更好</p>
+<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/1892d6eea5c69eabc7c88e2cb61fc63c.jpg" alt="1892d6eea5c69eabc7c88e2cb61fc63c.jpg"><br>                                步行道<br><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/1fe069d255797b29f1e592dda4f9f1f6.jpg" alt="1fe069d255797b29f1e592dda4f9f1f6.jpg"><br>                           水库</p>
+]]></content>
+      <categories>
+        <category>游戏</category>
+      </categories>
+      <tags>
+        <tag>生活</tag>
+        <tag>游玩</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>红色极光</title>
+    <url>/2026/11/20/%E7%BA%A2%E8%89%B2%E6%9E%81%E5%85%89/</url>
+    <content><![CDATA[<p>用 Unity 做的一个第一人称叙事短篇，也是游戏程序设计的期末作业。</p>
+<p>故事纯属虚构，献给将军。做它只是想把这一段故事讲出来，留在这里做个纪念。仅此而已。</p>
+<div class="ra-player" style="margin:22px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(120,130,150,0.24);background:#070a10;box-shadow:0 14px 36px rgba(0,0,0,0.16);">
+  <div class="ra-stage" style="position:relative;width:100%;aspect-ratio:16/10;background:#070a10;">
+    <div class="ra-cover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:linear-gradient(180deg,rgba(7,10,16,0.56),rgba(7,10,16,0.84)),url('/red-aurora/poster.webp') center/cover no-repeat;z-index:2;">
+      <p style="margin:0 0 6px;font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:0.34em;text-indent:0.34em;color:#f4f7fb;">红色极光</p>
+      <p style="margin:0 0 22px;font-size:13px;letter-spacing:0.2em;color:rgba(232,237,245,0.72);">献给将军</p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <button type="button" style="appearance:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:13px;line-height:1.4;cursor:pointer;border:1px solid rgba(217,83,79,0.65);background:rgba(217,83,79,0.28);color:#fff;" onclick="var r=this.closest('.ra-player'),h=r.querySelector('.ra-frame-host');if(!h.querySelector('iframe')){var f=document.createElement('iframe');f.src='/red-aurora/?embed=1';f.allow='fullscreen; pointer-lock; autoplay';f.allowFullscreen=true;f.style.cssText='width:100%;height:100%;border:0;display:block;';h.appendChild(f);}r.querySelector('.ra-cover').style.display='none';r.querySelector('.ra-bar').style.display='flex';">在这里直接试玩</button>
+        <a href="/red-aurora/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:13px;line-height:1.4;text-decoration:none;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#e8edf5;">全屏独立页试玩 ↗</a>
+      </div>
+    </div>
+    <div class="ra-frame-host" style="position:absolute;inset:0;z-index:1;"></div>
+  </div>
+  <div class="ra-bar" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#0c111a;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:rgba(232,237,245,0.72);">
+    <span>红色极光 · 网页试玩</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" style="appearance:none;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#e8edf5;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;cursor:pointer;" onclick="var f=this.closest('.ra-player').querySelector('iframe');if(f&&f.requestFullscreen){f.requestFullscreen();}">全屏</button>
+      <a href="/red-aurora/" target="_blank" rel="noopener" style="border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#e8edf5;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;text-decoration:none;">新标签打开 ↗</a>
+      <button type="button" style="appearance:none;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#e8edf5;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;cursor:pointer;" onclick="var r=this.closest('.ra-player'),h=r.querySelector('.ra-frame-host');if(document.exitPointerLock){document.exitPointerLock();}h.innerHTML='';r.querySelector('.ra-bar').style.display='none';r.querySelector('.ra-cover').style.display='flex';">收起</button>
+    </div>
+  </div>
+</div>
+
+<h3 id="按键"><a href="#按键" class="headerlink" title="按键"></a>按键</h3><ul>
+<li><code>W A S D</code> + <code>鼠标</code>：移动、转视角（雪橇关卡控制方向与速度）</li>
+<li><code>E</code> &#x2F; <code>空格</code> + <code>1–8</code> 或鼠标点击：交互、翻页与选项（掐时机也可用鼠标左键）</li>
+<li><code>A S D F</code>（长按空格可跳过）&#x2F; <code>Tab</code> &#x2F; <code>Esc</code>：合奏轨道 &#x2F; 手账与物品栏 &#x2F; 暂停与返回</li>
+</ul>
+<blockquote>
+<p>建议电脑端 Chrome &#x2F; Edge 游玩，支持全屏；首次加载约 76 MB（未压缩约 113 MB），之后会自动缓存，换场景自动存档在本地浏览器。</p>
+</blockquote>
+]]></content>
+      <categories>
+        <category>游戏</category>
+      </categories>
+      <tags>
+        <tag>游戏</tag>
+        <tag>Unity</tag>
+        <tag>红色极光</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>烦心事——有关银行</title>
     <url>/2025/11/05/%E7%83%A6%E5%BF%83%E4%BA%8B%E2%80%94%E2%80%94%E5%AD%98%E9%92%B1/</url>
     <content><![CDATA[<p>说起来，银行作为众所周知的存钱机构，一直被看作是守护财富、促进资金流动的经济基石。可最近我用银行卡买东西，却被告知“超出单笔限额”；我不死心，想一笔一笔转出来，它又提示“已达单日限额”。这不是闹着玩吗？</p>
@@ -932,6 +977,32 @@
       </categories>
       <tags>
         <tag>生活</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>纯粹性</title>
+    <url>/2026/04/01/%E7%BA%AF%E7%B2%B9%E6%80%A7/</url>
+    <content><![CDATA[<p>今天吃饭的时候，我突然想起一件让我有点在意的事。</p>
+<p>我之前一直很喜欢一个知识分享博主。喜欢他的表达，也喜欢他讲东西时那种状态。那种感觉有点难形容，反正就是会让我觉得，他做这件事本身就很认真，很投入，不像是在刻意经营什么，更像是真的想把自己知道的东西分享出来。</p>
+<p>可能也正因为这样，我会在心里默认他是一个“很纯粹”的人。</p>
+<p>但最近看他的新视频时，我发现他开始挺明显地给自己的课程做引流。其实这件事本身很正常。知识博主卖课、做转化、把内容变现，完全能理解。我理性上也知道，这没什么问题，甚至可以说这是很现实也很合理的一步。</p>
+<p>但奇怪的是，虽然我理解，我对他的喜欢还是一下子打了折扣。</p>
+<p>不是那种“从此讨厌了”的程度，只是会很明确地感觉到：我没有以前那么喜欢他了。我对他的敬佩，也没原来那么强了。</p>
+<p>后来我顺着这件事往下想，发现可能问题也不完全在他身上，而是在我对“纯粹性”这件事的想象里。</p>
+<p>我好像会下意识觉得，一个我欣赏的人，只要被我归进“纯粹”这个类别里，那他最好就不要掺杂别的东西。不能有太强的商业目的，不能有太明显的自我经营，甚至最好连“我在变现”这件事都不要让我太清楚地看见。只要一看见，我心里的感觉就会变掉一点。</p>
+<p>可现实显然不是这样。一个人认真分享知识，同时也想把知识变成收入，这本来也不矛盾。只是我以前可能把“纯粹”想得太单一了，好像它一旦混进了别的成分，就不再成立。</p>
+<p>但人真的能那么单纯吗？或者说，我期待的那种“纯粹”，本来就是一种很理想化的东西？</p>
+<p>这件事我还没想明白。</p>
+<p>我只是在吃饭的时候突然意识到，原来我对“纯粹性”的要求，可能比我自己以为的还高。高到哪怕我能理解一件事，也不代表我还会像以前那样喜欢它。</p>
+<p>这大概就是这顿饭里，我想到的东西。</p>
+<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20260331124553823.png" alt="image.png"></p>
+]]></content>
+      <categories>
+        <category>思考</category>
+      </categories>
+      <tags>
+        <tag>生活</tag>
+        <tag>思考</tag>
       </tags>
   </entry>
   <entry>
@@ -1008,104 +1079,6 @@
         <tag>工具</tag>
         <tag>开源</tag>
         <tag>百宝匣</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>红色极光</title>
-    <url>/2026/11/20/%E7%BA%A2%E8%89%B2%E6%9E%81%E5%85%89/</url>
-    <content><![CDATA[<p>用 Unity 做的一个第一人称叙事短篇，也是游戏程序设计的期末作业。</p>
-<p>故事纯属虚构，献给将军。做它只是想把这一段故事讲出来，留在这里做个纪念。仅此而已。</p>
-<div class="ra-player" style="margin:22px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(120,130,150,0.24);background:#070a10;box-shadow:0 14px 36px rgba(0,0,0,0.16);">
-  <div class="ra-stage" style="position:relative;width:100%;aspect-ratio:16/10;background:#070a10;">
-    <div class="ra-cover" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:linear-gradient(180deg,rgba(7,10,16,0.56),rgba(7,10,16,0.84)),url('/red-aurora/poster.webp') center/cover no-repeat;z-index:2;">
-      <p style="margin:0 0 6px;font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:0.34em;text-indent:0.34em;color:#f4f7fb;">红色极光</p>
-      <p style="margin:0 0 22px;font-size:13px;letter-spacing:0.2em;color:rgba(232,237,245,0.72);">献给将军</p>
-      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
-        <button type="button" style="appearance:none;display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:13px;line-height:1.4;cursor:pointer;border:1px solid rgba(217,83,79,0.65);background:rgba(217,83,79,0.28);color:#fff;" onclick="var r=this.closest('.ra-player'),h=r.querySelector('.ra-frame-host');if(!h.querySelector('iframe')){var f=document.createElement('iframe');f.src='/red-aurora/?embed=1';f.allow='fullscreen; pointer-lock; autoplay';f.allowFullscreen=true;f.style.cssText='width:100%;height:100%;border:0;display:block;';h.appendChild(f);}r.querySelector('.ra-cover').style.display='none';r.querySelector('.ra-bar').style.display='flex';">在这里直接试玩</button>
-        <a href="/red-aurora/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:8px;font-size:13px;line-height:1.4;text-decoration:none;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#e8edf5;">全屏独立页试玩 ↗</a>
-      </div>
-    </div>
-    <div class="ra-frame-host" style="position:absolute;inset:0;z-index:1;"></div>
-  </div>
-  <div class="ra-bar" style="display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#0c111a;border-top:1px solid rgba(255,255,255,0.08);font-size:12px;color:rgba(232,237,245,0.72);">
-    <span>红色极光 · 网页试玩</span>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button type="button" style="appearance:none;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#e8edf5;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;cursor:pointer;" onclick="var f=this.closest('.ra-player').querySelector('iframe');if(f&&f.requestFullscreen){f.requestFullscreen();}">全屏</button>
-      <a href="/red-aurora/" target="_blank" rel="noopener" style="border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#e8edf5;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;text-decoration:none;">新标签打开 ↗</a>
-      <button type="button" style="appearance:none;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.05);color:#e8edf5;padding:4px 10px;border-radius:6px;font-size:12px;line-height:1.4;cursor:pointer;" onclick="var r=this.closest('.ra-player'),h=r.querySelector('.ra-frame-host');if(document.exitPointerLock){document.exitPointerLock();}h.innerHTML='';r.querySelector('.ra-bar').style.display='none';r.querySelector('.ra-cover').style.display='flex';">收起</button>
-    </div>
-  </div>
-</div>
-
-<h3 id="按键"><a href="#按键" class="headerlink" title="按键"></a>按键</h3><ul>
-<li><code>W A S D</code> + <code>鼠标</code>：移动、转视角（雪橇关卡控制方向与速度）</li>
-<li><code>E</code> &#x2F; <code>空格</code> + <code>1–8</code> 或鼠标点击：交互、翻页与选项（掐时机也可用鼠标左键）</li>
-<li><code>A S D F</code>（长按空格可跳过）&#x2F; <code>Tab</code> &#x2F; <code>Esc</code>：合奏轨道 &#x2F; 手账与物品栏 &#x2F; 暂停与返回</li>
-</ul>
-<blockquote>
-<p>建议电脑端 Chrome &#x2F; Edge 游玩，支持全屏；首次加载约 76 MB（未压缩约 113 MB），之后会自动缓存，换场景自动存档在本地浏览器。</p>
-</blockquote>
-]]></content>
-      <categories>
-        <category>游戏</category>
-      </categories>
-      <tags>
-        <tag>游戏</tag>
-        <tag>Unity</tag>
-        <tag>红色极光</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>纯粹性</title>
-    <url>/2026/04/01/%E7%BA%AF%E7%B2%B9%E6%80%A7/</url>
-    <content><![CDATA[<p>今天吃饭的时候，我突然想起一件让我有点在意的事。</p>
-<p>我之前一直很喜欢一个知识分享博主。喜欢他的表达，也喜欢他讲东西时那种状态。那种感觉有点难形容，反正就是会让我觉得，他做这件事本身就很认真，很投入，不像是在刻意经营什么，更像是真的想把自己知道的东西分享出来。</p>
-<p>可能也正因为这样，我会在心里默认他是一个“很纯粹”的人。</p>
-<p>但最近看他的新视频时，我发现他开始挺明显地给自己的课程做引流。其实这件事本身很正常。知识博主卖课、做转化、把内容变现，完全能理解。我理性上也知道，这没什么问题，甚至可以说这是很现实也很合理的一步。</p>
-<p>但奇怪的是，虽然我理解，我对他的喜欢还是一下子打了折扣。</p>
-<p>不是那种“从此讨厌了”的程度，只是会很明确地感觉到：我没有以前那么喜欢他了。我对他的敬佩，也没原来那么强了。</p>
-<p>后来我顺着这件事往下想，发现可能问题也不完全在他身上，而是在我对“纯粹性”这件事的想象里。</p>
-<p>我好像会下意识觉得，一个我欣赏的人，只要被我归进“纯粹”这个类别里，那他最好就不要掺杂别的东西。不能有太强的商业目的，不能有太明显的自我经营，甚至最好连“我在变现”这件事都不要让我太清楚地看见。只要一看见，我心里的感觉就会变掉一点。</p>
-<p>可现实显然不是这样。一个人认真分享知识，同时也想把知识变成收入，这本来也不矛盾。只是我以前可能把“纯粹”想得太单一了，好像它一旦混进了别的成分，就不再成立。</p>
-<p>但人真的能那么单纯吗？或者说，我期待的那种“纯粹”，本来就是一种很理想化的东西？</p>
-<p>这件事我还没想明白。</p>
-<p>我只是在吃饭的时候突然意识到，原来我对“纯粹性”的要求，可能比我自己以为的还高。高到哪怕我能理解一件事，也不代表我还会像以前那样喜欢它。</p>
-<p>这大概就是这顿饭里，我想到的东西。</p>
-<p><img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/20260331124553823.png" alt="image.png"></p>
-]]></content>
-      <categories>
-        <category>思考</category>
-      </categories>
-      <tags>
-        <tag>生活</tag>
-        <tag>思考</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>细语</title>
-    <url>/2025/12/26/%E7%BB%86%E8%AF%AD/</url>
-    <content><![CDATA[<p>我似乎很喜欢跟朋友一起互相揭短，把对方怼得无地自容，非常畅快，在抱在一起哭一起难过一起治愈疗伤。<br>不说了我现在非常难过视乎很久没有痛痛快快大哭一场了呢</p>
-<p>但那是不可能的啦<img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/063205fdf7c2e84cad0b3d70064ab0b37ea01963.png%401082w_1774h.avif" alt="063205fdf7c2e84cad0b3d70064ab0b37ea01963.png@1082w_1774h.avif"></p>
-]]></content>
-      <categories>
-        <category>生活</category>
-      </categories>
-      <tags>
-        <tag>生活</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>诗句</title>
-    <url>/2026/10/16/%E8%AF%97%E5%8F%A5/</url>
-    <content><![CDATA[<p>26&#x2F;10&#x2F;16<br>饮水机的水流声很轻， 我经过你身后时的脚步也是。</p>
-<p>楼梯间的玻璃替我留住了阳光， 也留住了你被折射出的、毫无防备的背影。 你在光里毫无察觉地走远， 一次也没有回头。</p>
-<p>然后我也走了。 像一阵刚好路过窗户的风， 你不知道我来过， 但我知道，这就够了。</p>
-]]></content>
-      <categories>
-        <category>生活</category>
-      </categories>
-      <tags>
-        <tag>校园</tag>
       </tags>
   </entry>
   <entry>
@@ -1261,6 +1234,33 @@ print(&quot;\n任务结束！&quot;)
       </tags>
   </entry>
   <entry>
+    <title>细语</title>
+    <url>/2025/12/26/%E7%BB%86%E8%AF%AD/</url>
+    <content><![CDATA[<p>我似乎很喜欢跟朋友一起互相揭短，把对方怼得无地自容，非常畅快，在抱在一起哭一起难过一起治愈疗伤。<br>不说了我现在非常难过视乎很久没有痛痛快快大哭一场了呢</p>
+<p>但那是不可能的啦<img src="https://cdn.jsdelivr.net/gh/mengyiheqiao/blog-images@main/063205fdf7c2e84cad0b3d70064ab0b37ea01963.png%401082w_1774h.avif" alt="063205fdf7c2e84cad0b3d70064ab0b37ea01963.png@1082w_1774h.avif"></p>
+]]></content>
+      <categories>
+        <category>生活</category>
+      </categories>
+      <tags>
+        <tag>生活</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>诗句</title>
+    <url>/2026/10/16/%E8%AF%97%E5%8F%A5/</url>
+    <content><![CDATA[<p>26&#x2F;10&#x2F;16<br>饮水机的水流声很轻， 我经过你身后时的脚步也是。</p>
+<p>楼梯间的玻璃替我留住了阳光， 也留住了你被折射出的、毫无防备的背影。 你在光里毫无察觉地走远， 一次也没有回头。</p>
+<p>然后我也走了。 像一阵刚好路过窗户的风， 你不知道我来过， 但我知道，这就够了。</p>
+]]></content>
+      <categories>
+        <category>生活</category>
+      </categories>
+      <tags>
+        <tag>校园</tag>
+      </tags>
+  </entry>
+  <entry>
     <title>神奇的某音律诗歌（23年某月末日）</title>
     <url>/2023/03/03/%E8%AF%97%E6%AD%8C/</url>
     <content><![CDATA[<p>【编者】<br>没想到这首诗居然还在，一晃已经2年了啊<br>由于当时没写标题现在再加也没啥意义<br>——2025年冬，于Blog存档</p>
@@ -1277,22 +1277,6 @@ print(&quot;\n任务结束！&quot;)
         <tag>回忆存档</tag>
         <tag>朝花夕拾</tag>
         <tag>诗歌</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>闭合与开放——资源</title>
-    <url>/2025/11/26/%E9%97%AD%E5%90%88%E4%B8%8E%E5%BC%80%E6%94%BE1/</url>
-    <content><![CDATA[<p>很难想象，一个大学生竟然不会刷课！一个大学生连电脑都不会用！竟然还有人连这都不知道！<br>这是我这几天的感慨，不得不说信息闭塞非常严重。这些本该被大众熟知的东西，又不是什么非常困难非常难学的东西，我以为大伙都懂但实际上是大伙不懂。从经济角度出发，这些东西投入与输入差距是巨大的，收入远远大于付出.</p>
-<p>就拿刷课来讲，每个大学生都有这样的需求，而且大学生是源源不断的，也就是说他如同流水线一样源源不断进来，源源不断有需求就有源源不断金钱。把目光放到22年疫情的时候，大学生普遍在家里上课，网课需求达到了一个新高，有需求就有市场；那个时候如果你会刷课可以说有了一个副业赚点小零花钱。其实最赚钱的不是下面刷客的人，我承认那个时候收入还是比较可观的，但是当所有人都知道都进去的时候那么必然会面临僧多粥少的问题，当供过于求市场价格下跌未必然。有没有解决办法？还真有，恐怕得效仿美国经济危机倒牛奶了。（当然这里其实不是最好的解决办法但是我说他有一定道理别骂我）那个时候如果你有足够条件，可以写网站写插件的话，没错我们来做下面代刷课人的供应商！刷客人赚不赚我不知道但是我作为他们的供应商我一定赚甚至赚的更多，节约人力物力财力，让平台给我赚钱。以此达到不断复利。确实有人利用这个一年赚取60万虽然代价也有点大。这个人就是我的一个网友；24年相识，后面据她所说他的60万别收走了，他的两个合伙人大学同学通通留下案底，他的话目前出国留学。也许正是这次，照旧了他发疯在互联网上当键盘侠把。对天对地，情绪输出，炫富寻找认同。后来他的事情我也不知道了。真诚希望将来我不至于此。回过头来说说25年刷客资源过剩已经卷到1快钱一科了，但是仍然还是有盈利只要样本足够大，毕竟全国多少大学生你要想，说说如果再往后可以怎么搞，如果可以，宣传尽可能多的人，然后别人不能做，只有你可以做。放在22年我会推荐你去学习如何利用插件刷客，但是放到今天，我推荐找代刷。毕竟价格已经足够低了。</p>
-<p>下面我来说说实际意义<br>于实用价值：自给自足，不求人<br>于精神价值：从陌生到精通成就感<br>于认知价值：接触到新领域，深耕发现更多<br>于长期价值：未来储备</p>
-<p>再给一个没有人拒绝的理由：谈诺你恰好有这些条件，在那个时代下你才能创造价值。谈诺没有，要么不能创造，要么慢人一步。</p>
-<p>所以我在想，这个东西似乎很容易忘记，我们是否也有这些学习成本不高但是收益极高的“小知识”不知道呢？在投资领域，这就是我们说的性价比最高的潜力股，无数人趋之若鹜对象。问题是我们不知道，我也不清楚。但是非常值得注意。很难想象，如果那个同学没有做到我旁边，如果不是我电脑坏了换了过去，如果不是他活泼开朗性格主动搭话，如果不是他抱怨了一句被我听见，倘若大家都不交流又有多少东西被雪藏。资源整合，整合资源，我们对现有的资源有什么真的清楚吗？</p>
-]]></content>
-      <categories>
-        <category>思考</category>
-      </categories>
-      <tags>
-        <tag>哲学</tag>
       </tags>
   </entry>
   <entry>
@@ -1369,6 +1353,89 @@ print(&quot;\n任务结束！&quot;)
         <tag>游戏</tag>
         <tag>思考</tag>
         <tag>吐槽</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>闭合与开放——资源</title>
+    <url>/2025/11/26/%E9%97%AD%E5%90%88%E4%B8%8E%E5%BC%80%E6%94%BE1/</url>
+    <content><![CDATA[<p>很难想象，一个大学生竟然不会刷课！一个大学生连电脑都不会用！竟然还有人连这都不知道！<br>这是我这几天的感慨，不得不说信息闭塞非常严重。这些本该被大众熟知的东西，又不是什么非常困难非常难学的东西，我以为大伙都懂但实际上是大伙不懂。从经济角度出发，这些东西投入与输入差距是巨大的，收入远远大于付出.</p>
+<p>就拿刷课来讲，每个大学生都有这样的需求，而且大学生是源源不断的，也就是说他如同流水线一样源源不断进来，源源不断有需求就有源源不断金钱。把目光放到22年疫情的时候，大学生普遍在家里上课，网课需求达到了一个新高，有需求就有市场；那个时候如果你会刷课可以说有了一个副业赚点小零花钱。其实最赚钱的不是下面刷客的人，我承认那个时候收入还是比较可观的，但是当所有人都知道都进去的时候那么必然会面临僧多粥少的问题，当供过于求市场价格下跌未必然。有没有解决办法？还真有，恐怕得效仿美国经济危机倒牛奶了。（当然这里其实不是最好的解决办法但是我说他有一定道理别骂我）那个时候如果你有足够条件，可以写网站写插件的话，没错我们来做下面代刷课人的供应商！刷客人赚不赚我不知道但是我作为他们的供应商我一定赚甚至赚的更多，节约人力物力财力，让平台给我赚钱。以此达到不断复利。确实有人利用这个一年赚取60万虽然代价也有点大。这个人就是我的一个网友；24年相识，后面据她所说他的60万别收走了，他的两个合伙人大学同学通通留下案底，他的话目前出国留学。也许正是这次，照旧了他发疯在互联网上当键盘侠把。对天对地，情绪输出，炫富寻找认同。后来他的事情我也不知道了。真诚希望将来我不至于此。回过头来说说25年刷客资源过剩已经卷到1快钱一科了，但是仍然还是有盈利只要样本足够大，毕竟全国多少大学生你要想，说说如果再往后可以怎么搞，如果可以，宣传尽可能多的人，然后别人不能做，只有你可以做。放在22年我会推荐你去学习如何利用插件刷客，但是放到今天，我推荐找代刷。毕竟价格已经足够低了。</p>
+<p>下面我来说说实际意义<br>于实用价值：自给自足，不求人<br>于精神价值：从陌生到精通成就感<br>于认知价值：接触到新领域，深耕发现更多<br>于长期价值：未来储备</p>
+<p>再给一个没有人拒绝的理由：谈诺你恰好有这些条件，在那个时代下你才能创造价值。谈诺没有，要么不能创造，要么慢人一步。</p>
+<p>所以我在想，这个东西似乎很容易忘记，我们是否也有这些学习成本不高但是收益极高的“小知识”不知道呢？在投资领域，这就是我们说的性价比最高的潜力股，无数人趋之若鹜对象。问题是我们不知道，我也不清楚。但是非常值得注意。很难想象，如果那个同学没有做到我旁边，如果不是我电脑坏了换了过去，如果不是他活泼开朗性格主动搭话，如果不是他抱怨了一句被我听见，倘若大家都不交流又有多少东西被雪藏。资源整合，整合资源，我们对现有的资源有什么真的清楚吗？</p>
+]]></content>
+      <categories>
+        <category>思考</category>
+      </categories>
+      <tags>
+        <tag>哲学</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>鬼故事</title>
+    <url>/2026/12/20/%E9%AC%BC%E6%95%85%E4%BA%8B/</url>
+    <content><![CDATA[<p>小时候，她总喜欢给我讲鬼故事。</p>
+<p>她讲的鬼故事里很少有鬼。</p>
+<p>「你知道吗，人饿极了，是会吃同伴的。」</p>
+<p>「你知道吗，所有对你好的人，都是因为你还有用。」</p>
+<p>她说这些话的时候没什么表情，像在背课文。</p>
+<p>人饿极了会怎么样，我不知道，毕竟我也没饿到过那个地步。不过对于后者，我倒是很有发言权。</p>
+<p>「可是我身边的人都很好啊。」</p>
+<p>她看了我一眼。</p>
+<p>「那是因为你过得好。」</p>
+<p>我当时并不认同她的说法，总觉得她把这个世界想得太坏了。</p>
+<p>说来也奇怪，尽管我不喜欢她讲的那些故事，却很喜欢听她讲话。</p>
+<hr>
+<p>后来，我选择了那条路。</p>
+<p>她主动来找了我。</p>
+<p>这是一件很稀奇的事情，她向来不怎么主动找人。</p>
+<p>那天她把从前讲过的那些鬼故事又给我讲了一遍，只是这一次讲得有些急。</p>
+<p>「那条路上的人，比你见过的所有鬼都可怕。」</p>
+<p>我笑着跟她说，强者不会被拉下去，强者会把别人拉上来。</p>
+<p>现在想想，当时的我还真敢说啊。</p>
+<p>不过我那时候确实是这么想的。</p>
+<p>她看了我很久，没再说什么，转身走了。</p>
+<p>我以为她生气了。</p>
+<hr>
+<p>再后来，她讲的那些鬼故事，我自己也能讲上几个了。</p>
+<p>我见过为了利益反目成仇的兄弟，也见过转身就能出卖恩人的朋友。</p>
+<p>有那么一段时间，我甚至觉得她当年讲得还算保守。</p>
+<p>我开始认同她的观点，人性本恶。</p>
+<p>直到后来我发现了一件很有意思的事情。</p>
+<p>我试着改变了一些规则，让合作比背叛更划算，让那些愿意帮助别人的人能够得到相应的回报。</p>
+<p>还是原来那群人。</p>
+<p>他们变得慷慨、可靠，有些时候甚至让我觉得很温柔。</p>
+<p>而当我把规则改回去的时候，那些曾经让我厌恶的东西又悉数回来了。</p>
+<p>这让我对人性本善还是本恶这个争论逐渐失去了兴趣。</p>
+<p>我更愿意用这样一句话来形容人性。</p>
+<p><strong>人是条件的回声。</strong></p>
+<hr>
+<p>有一天，我忽然想起了她说过的那句话。</p>
+<p>「那是因为你过得好。」</p>
+<p>我跟她说的是我身边的人怎么样，她回答的却是我过得怎么样。</p>
+<p>隔了这么多年，我才发现她这句话说得很有水平。</p>
+<p>过去我总觉得自己有一双善于发现美好的眼睛，现在想想，这其中多少也有些运气的成分。</p>
+<p>倘若我们交换一下彼此的成长环境，或许当年那个滔滔不绝地讲着鬼故事的人就该是我了。</p>
+<p>我曾经花了很多心思去反驳她，却很少去想，她究竟经历过些什么，才会觉得那些事情如此稀松平常。</p>
+<p>也渐渐明白了，为什么那天一个向来不怎么主动找人的人，会特意跑来找我。</p>
+<p>我想她当时大概是有些害怕的。</p>
+<p>可惜那时候的我满脑子都是强者如何如何。</p>
+<p>其实回她一句「我会小心的」，应该就够了。</p>
+<hr>
+<p>不过，有一件事我至今仍然觉得很有意思。</p>
+<p>一个如此坚信人性本恶的人，却在自己的处境并不那么好的时候，一次又一次地对我好。</p>
+<p>以至于直到今天，如果让我去反驳她当年的那些观点，我能找到的最有力的证据，依然是她自己。</p>
+<p>她说我过得好。</p>
+<p>这一点我现在倒是承认了。</p>
+<p>只是她大概不知道，当年我说身边的人都很好的时候，也是把她算在里面的。</p>
+<p style="margin-top:2.4em;font-size:0.86em;opacity:0.58;letter-spacing:0.06em;">—— 散场后的短波频道：4 个数字 . 年龄 MHz</p>
+]]></content>
+      <categories>
+        <category>思考</category>
+      </categories>
+      <tags>
+        <tag>朝花夕拾</tag>
+        <tag>人性</tag>
       </tags>
   </entry>
   <entry>
@@ -1564,73 +1631,6 @@ print(&quot;\n任务结束！&quot;)
         <tag>方法</tag>
         <tag>AI</tag>
         <tag>规则</tag>
-      </tags>
-  </entry>
-  <entry>
-    <title>鬼故事</title>
-    <url>/2026/12/20/%E9%AC%BC%E6%95%85%E4%BA%8B/</url>
-    <content><![CDATA[<p>小时候，她总喜欢给我讲鬼故事。</p>
-<p>她讲的鬼故事里很少有鬼。</p>
-<p>「你知道吗，人饿极了，是会吃同伴的。」</p>
-<p>「你知道吗，所有对你好的人，都是因为你还有用。」</p>
-<p>她说这些话的时候没什么表情，像在背课文。</p>
-<p>人饿极了会怎么样，我不知道，毕竟我也没饿到过那个地步。不过对于后者，我倒是很有发言权。</p>
-<p>「可是我身边的人都很好啊。」</p>
-<p>她看了我一眼。</p>
-<p>「那是因为你过得好。」</p>
-<p>我当时并不认同她的说法，总觉得她把这个世界想得太坏了。</p>
-<p>说来也奇怪，尽管我不喜欢她讲的那些故事，却很喜欢听她讲话。</p>
-<hr>
-<p>后来，我选择了那条路。</p>
-<p>她主动来找了我。</p>
-<p>这是一件很稀奇的事情，她向来不怎么主动找人。</p>
-<p>那天她把从前讲过的那些鬼故事又给我讲了一遍，只是这一次讲得有些急。</p>
-<p>「那条路上的人，比你见过的所有鬼都可怕。」</p>
-<p>我笑着跟她说，强者不会被拉下去，强者会把别人拉上来。</p>
-<p>现在想想，当时的我还真敢说啊。</p>
-<p>不过我那时候确实是这么想的。</p>
-<p>她看了我很久，没再说什么，转身走了。</p>
-<p>我以为她生气了。</p>
-<hr>
-<p>再后来，她讲的那些鬼故事，我自己也能讲上几个了。</p>
-<p>我见过为了利益反目成仇的兄弟，也见过转身就能出卖恩人的朋友。</p>
-<p>有那么一段时间，我甚至觉得她当年讲得还算保守。</p>
-<p>我开始认同她的观点，人性本恶。</p>
-<p>直到后来我发现了一件很有意思的事情。</p>
-<p>我试着改变了一些规则，让合作比背叛更划算，让那些愿意帮助别人的人能够得到相应的回报。</p>
-<p>还是原来那群人。</p>
-<p>他们变得慷慨、可靠，有些时候甚至让我觉得很温柔。</p>
-<p>而当我把规则改回去的时候，那些曾经让我厌恶的东西又悉数回来了。</p>
-<p>这让我对人性本善还是本恶这个争论逐渐失去了兴趣。</p>
-<p>我更愿意用这样一句话来形容人性。</p>
-<p><strong>人是条件的回声。</strong></p>
-<hr>
-<p>有一天，我忽然想起了她说过的那句话。</p>
-<p>「那是因为你过得好。」</p>
-<p>我跟她说的是我身边的人怎么样，她回答的却是我过得怎么样。</p>
-<p>隔了这么多年，我才发现她这句话说得很有水平。</p>
-<p>过去我总觉得自己有一双善于发现美好的眼睛，现在想想，这其中多少也有些运气的成分。</p>
-<p>倘若我们交换一下彼此的成长环境，或许当年那个滔滔不绝地讲着鬼故事的人就该是我了。</p>
-<p>我曾经花了很多心思去反驳她，却很少去想，她究竟经历过些什么，才会觉得那些事情如此稀松平常。</p>
-<p>也渐渐明白了，为什么那天一个向来不怎么主动找人的人，会特意跑来找我。</p>
-<p>我想她当时大概是有些害怕的。</p>
-<p>可惜那时候的我满脑子都是强者如何如何。</p>
-<p>其实回她一句「我会小心的」，应该就够了。</p>
-<hr>
-<p>不过，有一件事我至今仍然觉得很有意思。</p>
-<p>一个如此坚信人性本恶的人，却在自己的处境并不那么好的时候，一次又一次地对我好。</p>
-<p>以至于直到今天，如果让我去反驳她当年的那些观点，我能找到的最有力的证据，依然是她自己。</p>
-<p>她说我过得好。</p>
-<p>这一点我现在倒是承认了。</p>
-<p>只是她大概不知道，当年我说身边的人都很好的时候，也是把她算在里面的。</p>
-<p style="margin-top:2.4em;font-size:0.86em;opacity:0.58;letter-spacing:0.06em;">—— 散场后的短波频道：4 个数字 . 年龄 MHz</p>
-]]></content>
-      <categories>
-        <category>思考</category>
-      </categories>
-      <tags>
-        <tag>朝花夕拾</tag>
-        <tag>人性</tag>
       </tags>
   </entry>
 </search>
