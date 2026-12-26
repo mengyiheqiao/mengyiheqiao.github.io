@@ -10,7 +10,7 @@ aside: false # 【关键】关闭侧边栏，实现沉浸式居中阅读
   .about-page {
     max-width: 860px;
     margin: 0 auto;
-    padding: 36px 20px 56px;
+    padding: 0 clamp(0px, 4vw - 16px, 20px) 32px;
     text-align: center;
   }
 
@@ -103,7 +103,7 @@ aside: false # 【关键】关闭侧边栏，实现沉浸式居中阅读
 
   .about-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 16px;
     margin-bottom: 28px;
   }
@@ -188,14 +188,12 @@ aside: false # 【关键】关闭侧边栏，实现沉浸式居中阅读
   </div>
 
   <section class="intro-panel">
-    <h1 class="intro-title">你好，我是 jiayu</h1>
+    <h2 class="intro-title">你好，我是 jiayu</h2>
     <p class="intro-text">
-      这里不是一个只服务于某个单一主题的博客，更像是我给自己留出的长期空间。
-      我会在这里记录生活、写下思考、整理方法，也会保留一些更阶段性的近况。
+      这里放着我写的故事、去过的地方，还有几件做着玩的东西。
     </p>
     <p class="intro-text">
-      如果你只是第一次路过，最适合的打开方式不是从最新一篇开始，
-      而是先看我现在处在什么状态，再决定往哪一条线继续读。
+      第一次来，可以先<a href="/start/">挑一篇读</a>。要是还不困，就去<a href="/coast/">海堤上走走</a>吧。
     </p>
   </section>
 

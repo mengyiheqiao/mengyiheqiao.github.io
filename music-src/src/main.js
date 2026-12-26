@@ -38,6 +38,7 @@ const director = new VisualDirector();
 const renderer = new Renderer(canvas, fallbackSea);
 
 let scheduler = null;
+let playbackSession = 0;
 let introStartVT = -1;
 let interludeTimer = null;
 let endingRevealTimer = null;
@@ -327,6 +328,7 @@ function applyLoadedSong(entry, startOffset = 0) {
 async function enterExperience() {
   if (getState().phase === 'Loading') return;
   errRetryBtn.hidden = true;
+  const session = ++playbackSession;
   gate.setVisible(false);
   patchState({ phase: 'Loading', loadProgress: 0 });
   loadingLabel.hidden = false;
@@ -339,6 +341,7 @@ async function enterExperience() {
       initialMeta ? fetchBuiltinSong(initialMeta) : Promise.resolve(null)
     ]);
 
+    if (session !== playbackSession) return;
     loadingLabel.hidden = true;
     clock.attachContext(audio.ctx);
     clock.setRate(s.settings.slowMode ? 0.85 : 1);
@@ -354,6 +357,7 @@ async function enterExperience() {
     acquireWakeLock();
     audio.notifyPlayingMutex();
   } catch (err) {
+    if (session !== playbackSession) return;
     console.error('[Yechao Audio/Load Error]', err);
     loadingLabel.hidden = true;
     patchState({ phase: 'Error' });
@@ -366,12 +370,14 @@ errRetryBtn.addEventListener('click', () => enterExperience());
 async function switchToTrack(meta, { isLocal = false, showInterlude = true } = {}) {
   const s = getState();
   if (s.phase === 'Gate' || s.phase === 'Loading') return;
+  const session = ++playbackSession;
+  if (audio.ctx?.state === 'suspended') audio.ctx.resume();
   clearEndingTimers();
   scheduler?.pause();
 
   try {
     const entry = isLocal ? songCache.get(meta.id) : await fetchBuiltinSong(meta);
-    if (!entry) return;
+    if (!entry || session !== playbackSession) return;
 
     applyLoadedSong(entry, -0.3);
     audio.notifyPlayingMutex();
@@ -825,6 +831,25 @@ function frameLoop() {
   renderer.renderFrame(director, s, clock, introStartVT, sleepDimFactor, livePedalDown || liveSoftDown);
   rafId = requestAnimationFrame(frameLoop);
 }
+
+// 离开夜潮时停下调度和海浪声。仅切到后台时仍沿用原有的听歌逻辑。
+window.addEventListener('pagehide', () => {
+  playbackSession++;
+  clearEndingTimers();
+  clearTimeout(playHintTimer);
+  releaseWakeLock();
+  scheduler?.pause();
+  if (audio.ctx && audio.ctx.state !== 'closed') audio.ctx.suspend().catch(() => {});
+  if (getState().phase === 'Loading') {
+    loadingLabel.hidden = true;
+    gate.setVisible(true);
+    patchState({ phase: 'Gate' });
+  } else if (scheduler) {
+    caption.hide();
+    hud.setPlaying(false);
+    patchState({ phase: 'Paused' });
+  }
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {

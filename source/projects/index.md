@@ -11,15 +11,13 @@ top_img: false
 .projects-page {
   max-width: 980px;
   margin: 0 auto;
-  padding: 28px 20px 60px;
+  padding: 0 clamp(0px, 4vw - 16px, 20px) 32px;
 }
 
-.projects-page h1::before,
 .projects-page h2::before {
   display: none !important;
 }
 
-.projects-page h1,
 .projects-page h2 {
   padding-left: 0 !important;
   border-bottom: none !important;
@@ -38,12 +36,6 @@ top_img: false
   text-transform: uppercase;
 }
 
-.projects-title {
-  margin: 0 0 12px;
-  font-size: clamp(2.2rem, 4vw, 3.2rem);
-  letter-spacing: 0.04em;
-}
-
 .projects-subtitle {
   max-width: 680px;
   margin: 0 auto;
@@ -54,7 +46,7 @@ top_img: false
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 18px;
 }
 
@@ -188,7 +180,6 @@ top_img: false
 <div class="projects-page">
 <header class="projects-hero">
 <p class="projects-kicker">Playground &amp; Works</p>
-<h1 class="projects-title">造物</h1>
 <p class="projects-subtitle">文章之外，顺手做过的小游戏、工具和网页实验，收在这里留个档。</p>
 </header>
 <section class="projects-grid">

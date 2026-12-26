@@ -18,18 +18,32 @@ nav:
   fixed: false
 
 menu:
-     主页: / || fas fa-home
-     开始读: /start/ || fas fa-compass
-     造物: /projects/ || fas fa-flask
-     夜潮: /music/ || fas fa-moon
-     海吧: /midnight-bar/ || fas fa-glass-martini-alt
-     窗台: /zhilan/ || fas fa-cat
-     免费AI: /fable/ || fas fa-bolt
-     Now: /now/ || fas fa-satellite-dish
-     说说: /shuoshuo/ || fas fa-comment-dots
-     归档: /archives/ || fas fa-archive
-     标签: /tags/ || fas fa-tags
-     关于: /about/ || fas fa-heart
+  主页: / || fas fa-home
+  记录 || fas fa-book:
+    开始读: /start/
+    全部分类: /categories/
+    生活: /categories/生活/
+    思考: /categories/思考/
+    方法: /categories/方法/
+    游戏: /categories/游戏/
+  造物 || fas fa-flask:
+    作品总览: /projects/
+    红色极光: /2026/11/20/红色极光/
+    百宝匣: /2026/10/29/百宝匣/
+    免费 AI 彩蛋: /fable/
+  海岸 || fas fa-moon:
+    海岸索引: /coast/
+    零时海吧: /midnight-bar/
+    夜潮: /music/
+    十一的窗台: /zhilan/
+    海风手账: /midnight-bar/diary/
+  此刻 || fas fa-clock:
+    Now 与光阴长河: /now/
+    说说: /shuoshuo/
+  关于 || fas fa-heart:
+    关于我: /about/
+    归档: /archives/
+    标签: /tags/
 
 # --------------------------------------
 # Code Blocks Settings
@@ -995,6 +1009,8 @@ pjax:
   enable: true
   # Exclude the specified pages from pjax, such as '/music/'
   exclude:
+    - /coast/
+    - /coast/index.html
     - /red-aurora/
     - /red-aurora/index.html
     - /cidian/
@@ -1085,7 +1101,6 @@ inject:
     # 启动动画「道生万物」；想换回「峡湾与鲸」，把下面两行换成 /css/splash.css 和 /js/splash.js
     - <link rel="stylesheet" href="/css/splash-wanwu.css">
     - <script src="/js/splash-wanwu.js"></script>
-    - <script defer src="/live2d-widget/dist/autoload.js"></script>
     - <link rel="stylesheet" href="/bgm/aplayer/APlayer.min.css">
     - <link rel="stylesheet" href="/bgm/player.css">
     - <link rel="stylesheet" href="/css/seasonal-particles.css">
@@ -1095,6 +1110,7 @@ inject:
     - <div id="blog-aplayer" class="no-destroy"></div>
     - <script src="/bgm/aplayer/APlayer.min.js"></script>
     - <script src="/bgm/player.js"></script>
+    - <script defer src="/js/blog-ui.js"></script>
     - <script defer src="/js/seasonal-particles.js"></script>
     - <script defer src="/midnight-bar/blog-resident.js?v=3"></script>
 # CDN Settings

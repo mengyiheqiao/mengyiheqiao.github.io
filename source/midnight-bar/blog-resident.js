@@ -90,7 +90,7 @@
     var frame = drawerEl && drawerEl.querySelector('iframe');
     if (frame && frame.contentWindow) {
       try {
-        frame.contentWindow.postMessage({ type: 'midnight-bar:clear-memory' }, '*');
+        frame.contentWindow.postMessage({ type: 'midnight-bar:clear-memory' }, location.origin);
       } catch (e) {}
     }
   }
@@ -100,7 +100,7 @@
       if (cb) cb();
       return;
     }
-    if (dataLoading) return;
+    if (dataLoading || typeof fetch !== 'function') return;
     dataLoading = true;
 
     Promise.all([
@@ -143,32 +143,19 @@
     var legacySess = readLegacySession();
 
     var h = new Date().getHours();
-    var statusText = '';
-    var isDaytime = false;
-    var lines = [];
-
-    if (h >= 22 || h < 5) {
-      statusText = st.lateNight || '';
-      lines = (wh.lateNight || []).slice();
-    } else if (h >= 18) {
-      statusText = st.evening || '';
-      lines = (wh.evening || []).slice();
-    } else if (h >= 12) {
-      statusText = st.afternoon || '';
-      isDaytime = true;
-      lines = (wh.afternoon || []).slice();
-    } else {
-      statusText = st.morning || '';
-      isDaytime = true;
-      lines = (wh.morning || []).slice();
-    }
+    var period = h < 5 || h >= 22 ? 'lateNight' : h >= 18 ? 'evening' : h >= 12 ? 'afternoon' : 'morning';
+    var statusText = st[period] || '';
+    var isDaytime = period === 'morning' || period === 'afternoon';
+    var lines = (wh[period] || []).slice();
 
     // 博客构建期动态文章与 Now 联动
     if (feed.latestPosts && feed.latestPosts[0] && feed.latestPosts[0].title && wh.latestPostTemplate) {
       lines.unshift(formatStr(wh.latestPostTemplate, { title: feed.latestPosts[0].title }));
     }
     if (feed.now && feed.now.summary && wh.nowStatusTemplate) {
-      lines.splice(1, 0, formatStr(wh.nowStatusTemplate, { summary: feed.now.summary }));
+      var stale = diffDays(feed.now.updated, getLocalDateStr()) > 30;
+      var template = stale ? wh.pastNoteTemplate : wh.nowStatusTemplate;
+      if (template) lines.splice(1, 0, formatStr(template, { date: feed.now.updated, summary: feed.now.summary }));
     }
 
     // 跨关进度与回访记忆优先级
@@ -191,6 +178,8 @@
 
     return {
       title: sb.title || '',
+      noteTitle: sb.noteTitle || sb.title,
+      shortNote: (sb.shortNotes && sb.shortNotes[period]) || statusText,
       openBtn: sb.openBtn || '',
       nextLineTitle: sb.nextLineTitle || '',
       clearBtnText: (lore.meta && lore.meta.clearMemoryBtn) || '',
@@ -204,19 +193,53 @@
     };
   }
 
-  function mountSidebarCard() {
-    var aside = document.getElementById('aside-content');
-    if (!aside) return;
+  var mobile = window.matchMedia('(max-width: 768px)');
+  var navigating = false;
 
-    if (!cachedLore) {
-      ensureDataLoaded(mountSidebarCard);
+  function mountSidebarCard() {
+    if (navigating) return;
+    var aside = document.getElementById('aside-content');
+    var first = mobile.matches && /^\/(index\.html)?$/.test(location.pathname) &&
+      document.querySelector('#recent-posts > .recent-post-items > .recent-post-item');
+    var existing = document.getElementById('card-midnight-bar');
+    var note = document.getElementById('mb-home-note');
+    if (mobile.matches && existing) existing.remove();
+    if (!first && note) note.remove();
+    if (mobile.matches ? !first : !aside) return;
+
+    // 普通链接先挂载，文案未到或离线时仍可从这里直接进店。
+    if (!cachedLore || !cachedLore.sidebar || !cachedLore.sidebar.openBtn) {
+      if ((first && !note) || (!mobile.matches && !existing)) {
+        var link = document.createElement('a');
+        link.id = first ? 'mb-home-note' : 'card-midnight-bar';
+        link.className = first ? 'mb-home-note' : 'card-widget';
+        link.href = '/midnight-bar/';
+        link.dataset.barDirect = 'true';
+        link.textContent = '零时海吧 →';
+        if (first) first.after(link);
+        else aside.prepend(link);
+      }
+      if (!cachedLore) ensureDataLoaded(mountSidebarCard);
       return;
     }
 
-    var existing = document.getElementById('card-midnight-bar');
-    if (existing) existing.remove();
-
     var prof = buildTimeProfile();
+    if (first) {
+      if (!note) {
+        note = document.createElement('a');
+        note.id = 'mb-home-note';
+        note.className = 'mb-home-note';
+        note.href = '/midnight-bar/';
+        first.after(note);
+      }
+      delete note.dataset.barDirect;
+      note.innerHTML = '<span><strong></strong><span></span></span><span class="mb-note-go"></span>';
+      note.querySelector('strong').textContent = prof.noteTitle;
+      note.querySelector('strong + span').textContent = prof.shortNote;
+      note.querySelector('.mb-note-go').textContent = prof.openBtn + ' →';
+      return;
+    }
+    if (existing) existing.remove();
     var card = document.createElement('div');
     card.id = 'card-midnight-bar';
     card.className = 'card-widget card-midnight-bar' + (prof.isDaytime ? ' is-daytime' : '');
@@ -283,14 +306,14 @@
     var clearBtn = card.querySelector('.mb-win-clear-btn');
     var whisperEl = card.querySelector('.mb-win-whisper');
 
-    artEl.addEventListener('click', openTavernDrawer);
+    artEl.addEventListener('click', function () { openTavernDrawer(artEl); });
     artEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openTavernDrawer();
+        openTavernDrawer(artEl);
       }
     });
-    openBtn.addEventListener('click', openTavernDrawer);
+    openBtn.addEventListener('click', function () { openTavernDrawer(openBtn); });
 
     nextBtn.addEventListener('click', function () {
       clearedOverrideLine = null;
@@ -320,48 +343,32 @@
      原地无缝推门剧场浮层（PJAX 安全保活 + 懒加载 iframe + 关门释放音频）
      ------------------------------------------------------------------------ */
   var drawerEl = null;
-  var bgmWasPlaying = false;
-
-  function pauseBlogBgmIfPlaying() {
-    bgmWasPlaying = false;
-    try {
-      var audio = document.querySelector('#blog-aplayer audio, .aplayer audio');
-      if (audio && !audio.paused) {
-        bgmWasPlaying = true;
-        audio.pause();
-      }
-    } catch (e) {}
-  }
-
-  function resumeBlogBgmIfNeeded() {
-    if (!bgmWasPlaying) return;
-    bgmWasPlaying = false;
-    try {
-      var audio = document.querySelector('#blog-aplayer audio, .aplayer audio');
-      if (audio && audio.paused) audio.play().catch(function () {});
-    } catch (e) {}
-  }
+  var returnTo = null;
+  var previousOverflow = '';
+  var closeTimer = 0;
+  var openingFrame = 0;
 
   function ensureDrawer() {
     if (drawerEl && document.body.contains(drawerEl)) return drawerEl;
     var lore = cachedLore || {};
-    var brandTitle = (lore.sidebar && lore.sidebar.title) || '';
+    var brandTitle = (lore.sidebar && lore.sidebar.title) || '零时海吧';
     var fanNote = (lore.meta && lore.meta.fanDisclaimer) || '';
 
-    drawerEl = document.createElement('div');
+    drawerEl = document.createElement('dialog');
     drawerEl.id = 'mb-drawer-backdrop';
     drawerEl.className = 'mb-drawer-backdrop no-destroy';
+    drawerEl.setAttribute('aria-labelledby', 'mb-drawer-brand-text');
     drawerEl.innerHTML =
-      '<div class="mb-drawer-shell" role="dialog" aria-modal="true">' +
+      '<div class="mb-drawer-shell">' +
         '<div class="mb-drawer-topbar">' +
           '<span class="mb-drawer-brand"><span class="mb-lamp-dot"></span><span id="mb-drawer-brand-text"></span></span>' +
           '<div class="mb-drawer-controls">' +
-            '<button id="mb-drawer-fs" class="mb-drawer-btn" type="button">⛶</button>' +
-            '<a class="mb-drawer-btn" href="' + withVer('/midnight-bar/') + '" target="_blank" rel="noopener">↗</a>' +
-            '<button id="mb-drawer-close" class="mb-drawer-btn" type="button">✕</button>' +
+            '<button id="mb-drawer-fs" class="mb-drawer-btn" type="button" aria-label="全屏">⛶</button>' +
+            '<a class="mb-drawer-btn" href="' + withVer('/midnight-bar/') + '" target="_blank" rel="noopener" aria-label="在新标签页打开海吧">↗</a>' +
+            '<button id="mb-drawer-close" class="mb-drawer-btn" type="button" autofocus aria-label="关门，返回博客">✕</button>' +
           '</div>' +
         '</div>' +
-        '<div id="mb-drawer-host" style="flex:1;position:relative;width:100%;height:100%;"></div>' +
+        '<div id="mb-drawer-host" style="flex:1;position:relative;width:100%;min-height:0;"></div>' +
       '</div>';
 
     drawerEl.querySelector('#mb-drawer-brand-text').textContent = brandTitle + (fanNote ? ' · ' + fanNote : '');
@@ -369,6 +376,10 @@
 
     drawerEl.addEventListener('click', function (e) {
       if (e.target === drawerEl) closeTavernDrawer();
+    });
+    drawerEl.addEventListener('cancel', function (e) {
+      e.preventDefault();
+      closeTavernDrawer();
     });
     drawerEl.querySelector('#mb-drawer-close').addEventListener('click', closeTavernDrawer);
     drawerEl.querySelector('#mb-drawer-fs').addEventListener('click', function () {
@@ -379,42 +390,114 @@
     return drawerEl;
   }
 
-  function openTavernDrawer() {
-    pauseBlogBgmIfPlaying();
+  var articleTop = null;
+  var readEnding = false;
+
+  function articleScene(trigger) {
+    if (trigger.id !== 'mb-article-visit' || trigger.dataset.scene !== 'ghost-story' ||
+        !trigger.matches('#post > #article-container + a')) return '';
+    try {
+      var path = decodeURIComponent(location.pathname).replace(/\/(?:index\.html)?$/, '') + '/';
+      return path === trigger.dataset.post ? trigger.dataset.scene : '';
+    } catch (err) { return ''; }
+  }
+
+  function openTavernDrawer(trigger) {
     var el = ensureDrawer();
+    if (!el.showModal) {
+      location.assign('/midnight-bar/');
+      return;
+    }
+    if (el.open && !closeTimer) return;
+    var scene = articleScene(trigger);
     var host = el.querySelector('#mb-drawer-host');
+    // 同一入口快速重开时复用 iframe，不同入口之间不复用文章问候。
+    if (el.open && returnTo !== trigger) host.replaceChildren();
+    clearTimeout(closeTimer);
+    closeTimer = 0;
+    readEnding = false;
+    articleTop = scene ? trigger.getBoundingClientRect().top : null;
+    if (!el.open || returnTo !== trigger) {
+      returnTo = trigger;
+      if (trigger.closest('#sidebar-menus')) {
+        var mask = document.getElementById('menu-mask');
+        if (mask) mask.click();
+        returnTo = document.getElementById('toggle-menu');
+      } else if (trigger.closest('#nav .menus_item_child')) {
+        returnTo = trigger.closest('.menus_item_child').previousElementSibling;
+      }
+    }
+    if (!el.open) {
+      previousOverflow = document.documentElement.style.overflow;
+      document.dispatchEvent(new Event('midnight-bar:open'));
+      document.documentElement.style.overflow = 'hidden';
+      el.showModal();
+    }
     if (!host.querySelector('iframe')) {
       var iframe = document.createElement('iframe');
       iframe.className = 'mb-drawer-frame';
-      iframe.src = withVer('/midnight-bar/?embed=1&host=blog');
+      iframe.title = '零时海吧';
+      iframe.src = withVer('/midnight-bar/?embed=1&host=blog' +
+        (scene ? '&scene=' + encodeURIComponent(scene) : ''));
       iframe.allow = 'fullscreen; autoplay';
       iframe.allowFullscreen = true;
       host.appendChild(iframe);
     }
-    document.documentElement.style.overflow = 'hidden';
-    requestAnimationFrame(function () {
+    openingFrame = requestAnimationFrame(function () {
       el.classList.add('is-open');
     });
   }
 
-  function closeTavernDrawer() {
-    if (!drawerEl) return;
+  function releaseDrawer(resume, restoreFocus) {
+    if (!drawerEl || !drawerEl.open) return;
+    cancelAnimationFrame(openingFrame);
+    clearTimeout(closeTimer);
+    closeTimer = 0;
     drawerEl.classList.remove('is-open');
-    document.documentElement.style.overflow = '';
-    setTimeout(function () {
-      if (!drawerEl.classList.contains('is-open')) {
-        var host = drawerEl.querySelector('#mb-drawer-host');
-        if (host) host.innerHTML = '';
-        resumeBlogBgmIfNeeded();
-        clearedOverrideLine = null;
-        mountSidebarCard();
+    drawerEl.querySelector('#mb-drawer-host').replaceChildren();
+    drawerEl.close();
+    document.documentElement.style.overflow = previousOverflow;
+    document.dispatchEvent(new CustomEvent('midnight-bar:closed', { detail: { resume: resume } }));
+    clearedOverrideLine = null;
+    if (restoreFocus) {
+      mountSidebarCard();
+      var target = returnTo;
+      if (target && !target.isConnected) {
+        target = document.querySelector('#mb-home-note, #card-midnight-bar .mb-win-open-btn');
       }
-    }, 280);
+      if (target) target.focus({ preventScroll: true });
+      if (articleTop != null && target && articleScene(target)) {
+        // 保持邀请相对视口的位置。只有主动选「读回」且末段在屏幕外才重新定位。
+        var delta = target.getBoundingClientRect().top - articleTop;
+        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+        var hint = target.previousElementSibling.lastElementChild;
+        var last = hint && hint.previousElementSibling;
+        if (readEnding && last) {
+          var rect = last.getBoundingClientRect();
+          if (rect.top < 72 || rect.bottom > innerHeight) {
+            last.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        }
+      }
+    }
+    returnTo = null;
+  }
+
+  function closeTavernDrawer() {
+    if (!drawerEl || !drawerEl.open || closeTimer) return;
+    cancelAnimationFrame(openingFrame);
+    drawerEl.classList.remove('is-open');
+    closeTimer = setTimeout(function () { releaseDrawer(true, true); }, 280);
   }
 
   window.addEventListener('message', function (e) {
-    if (!e || !e.data || typeof e.data !== 'object') return;
-    if (e.data.type === 'midnight-bar:close') {
+    var frame = drawerEl && drawerEl.querySelector('iframe');
+    if (!frame || e.origin !== location.origin || e.source !== frame.contentWindow) return;
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'midnight-bar:read' && articleTop != null) {
+      readEnding = true;
+      closeTavernDrawer();
+    } else if (e.data.type === 'midnight-bar:close') {
       closeTavernDrawer();
     } else if (e.data.type === 'midnight-bar:sync') {
       clearedOverrideLine = null;
@@ -425,20 +508,21 @@
   document.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     var link = e.target && e.target.closest('a[href="/midnight-bar/"]');
-    if (!link) return;
+    if (!link || link.dataset.barDirect || link.target === '_blank') return;
     if (link.closest('.mb-drawer-topbar')) return;
     e.preventDefault();
-    openTavernDrawer();
+    openTavernDrawer(link);
   });
 
-  // PJAX 切换前确保不破坏浮层；若未开启浮层则释放残留滚动锁
+  // 离开页面时不让延迟回调误删新页面的浮层。
   document.addEventListener('pjax:send', function () {
-    if (drawerEl && !drawerEl.classList.contains('is-open')) {
-      document.documentElement.style.overflow = '';
-    }
+    navigating = true;
+    releaseDrawer(true, false);
   });
+  window.addEventListener('pagehide', function () { releaseDrawer(false, false); });
 
   function boot() {
+    navigating = false;
     mountSidebarCard();
   }
 
@@ -448,4 +532,7 @@
     boot();
   }
   document.addEventListener('pjax:complete', boot);
+  document.addEventListener('pjax:error', boot);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) boot(); });
+  mobile.addEventListener('change', mountSidebarCard);
 })();

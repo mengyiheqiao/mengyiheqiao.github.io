@@ -225,10 +225,28 @@ body.is-pure .hud-layer * {
   pointer-events: none !important;
 }
 
+/* 开场、空闲和纯净模式都会隐藏 HUD，回程链接独立于 HUD。 */
+.coast-link {
+  position: fixed;
+  z-index: 61;
+  top: max(env(safe-area-inset-top), calc(var(--edge) - 12px));
+  left: max(env(safe-area-inset-left), var(--edge));
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--t1);
+}
+.coast-link:hover { color: var(--c-ivory); }
+@media (max-width: 420px) {
+  .hud-top-left span { display: none; }
+}
+
 .hud-top-left {
   position: fixed;
-  top: var(--edge);
-  left: var(--edge);
+  top: max(calc(env(safe-area-inset-top) + 12px), var(--edge));
+  left: calc(max(env(safe-area-inset-left), var(--edge)) + 82px);
   font-size: 13px;
   color: var(--t2);
   display: flex;

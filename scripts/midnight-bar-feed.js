@@ -262,6 +262,22 @@ hexo.extend.filter.register('after_generate', async function stampMidnightBarRou
   const route = this.route;
   const ver = getBuildVersion(this.base_dir);
 
+  // 只在文章的最终页面加邀请，正文、摘要、搜索和 RSS 均不包含场景文案。
+  const lore = JSON.parse(await readRouteUtf8(route, 'midnight-bar/data/lore.json') || '{}');
+  const visit = lore.articleVisit;
+  if (visit && visit.id === 'ghost-story' && visit.invitation && /^\/[\w\u4e00-\u9fff/-]+\/$/.test(visit.path)) {
+    const postPath = visit.path.slice(1) + 'index.html';
+    const post = await readRouteUtf8(route, postPath);
+    if (post && !post.includes('id="mb-article-visit"')) {
+      const text = visit.invitation.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const link = '<a id="mb-article-visit" href="/midnight-bar/" data-scene="' + visit.id +
+        '" data-post="' + visit.path + '">' + text + '</a>';
+      const marked = post.replace(/<article\b[^>]*\bid="article-container"[^>]*>[\s\S]*?<\/article>/,
+        article => article + link);
+      if (marked !== post) route.set(postPath, marked);
+    }
+  }
+
   const indexHtml = await readRouteUtf8(route, 'midnight-bar/index.html');
   if (indexHtml != null) {
     const stampedHtml = indexHtml.replace(

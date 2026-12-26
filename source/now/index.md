@@ -18,18 +18,12 @@ Now 填写提示
   .now-page {
     max-width: 860px;
     margin: 0 auto;
-    padding: 24px 20px 56px;
+    padding: 0 clamp(0px, 4vw - 16px, 20px) 32px;
   }
 
   .now-header {
     margin-bottom: 28px;
     text-align: center;
-  }
-
-  .now-title {
-    margin: 0 0 10px;
-    font-size: clamp(2rem, 4vw, 3rem);
-    letter-spacing: 0.08em;
   }
 
   .now-updated {
@@ -54,7 +48,7 @@ Now 填写提示
 
   .now-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 18px;
   }
 
@@ -96,7 +90,6 @@ Now 填写提示
 
 <div class="now-page">
 <div class="now-header">
-<h1 class="now-title">Now</h1>
 <p class="now-updated">最后更新：2026-04-12</p>
 </div>
 <div class="now-intro">

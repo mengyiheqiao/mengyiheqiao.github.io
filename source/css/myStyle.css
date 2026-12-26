@@ -166,8 +166,7 @@
 }
 
 /* ===== 主内容卡片（尊重阅读模式，不覆盖 .read-mode） ===== */
-body:not(.read-mode) .layout > #post,
-#recent-posts > .recent-post-item,
+#recent-posts > .recent-post-items > .recent-post-item,
 .layout > #page,
 .layout > #archive,
 .layout > #category,
@@ -175,8 +174,117 @@ body:not(.read-mode) .layout > #post,
   background: var(--jiayu-panel-bg);
 }
 
+/* 只接管已初始化的桌面菜单，脚本不可用时仍由主题处理悬停。 */
+#nav .menus_items .menus_item .group[aria-expanded="false"] + .menus_item_child {
+  display: none;
+}
+
+#nav .menus_items .menus_item .group[aria-expanded="true"] + .menus_item_child {
+  display: block;
+  margin-top: 0;
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
+}
+
+#nav .group[aria-expanded] + .menus_item_child::before {
+  pointer-events: none;
+}
+
+#nav .menus_items .menus_item .group[aria-expanded="true"] > i:last-child {
+  transform: rotate(180deg);
+}
+
+#nav .menus_items .menus_item .group[aria-expanded="false"] > i:last-child {
+  transform: none;
+}
+
+#nav .site-page:focus-visible,
+#sidebar-menus .site-page:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+#sidebar #sidebar-menus .menus_items .site-page {
+  min-height: 44px;
+}
+
+/* 菜单、音乐和搜索在同一行，增大点击范围时不改变 Butterfly 的折叠判断。 */
+#nav.hide-menu #menus {
+  display: flex;
+  align-items: center;
+}
+#nav.hide-menu #search-button { padding: 0; }
+#nav.hide-menu #toggle-menu,
+#nav.hide-menu #search-button > .search {
+  display: inline-grid !important;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+#nav.hide-menu #blog-music-button { margin: 0; }
+#nav.hide-menu #search-button > .search { font-size: inherit; }
+#page-header #scroll-down {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+}
+#nav #toggle-menu:focus-visible,
+#page-header #scroll-down:focus-visible,
+#close-site-menu:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+#sidebar #close-site-menu {
+  position: absolute;
+  inset: 8px 8px auto auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--font-color);
+  font-size: 26px;
+  line-height: 1;
+}
+#sidebar #close-site-menu:hover { background: var(--text-bg-hover); }
+body:has(#sidebar-menus.open) { overflow: hidden; }
+#sidebar:has(#sidebar-menus.open) #menu-mask { display: block !important; }
+#sidebar:has(#sidebar-menus:not(.open)) #menu-mask { pointer-events: none; }
+
+@media (max-width: 768px), (pointer: coarse) {
+  #page-header.full_page {
+    height: 100svh;
+    background-attachment: scroll;
+  }
+  #page-header #scroll-down {
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  #page-header.full_page #site-info {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+
+#page:has(.start-page, .projects-page, .now-page, .about-page) > .page-title {
+  text-align: center;
+}
+
 /* ===== 移动端与减少动态效果降级 ===== */
+html:not(.jiayu-cover-active) :is(#waifu, #waifu-toggle) {
+  display: none !important;
+}
+
+/* 给左下角的折叠播放器留出位置，仍允许看板娘自身的隐藏动画。 */
+html.jiayu-cover-active #waifu.waifu-active {
+  bottom: 68px;
+}
+
 @media (max-width: 768px) {
+  #waifu, #waifu-toggle {
+    display: none !important;
+  }
+
   #aside-content > .card-widget.card-info {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -199,33 +307,51 @@ body:not(.read-mode) .layout > #post,
 }
 
 
-/* ===== 方案 A：极简无封面列表与正文阅读排版精修 ===== */
-#recent-posts > .recent-post-item {
+/* 无封面列表按内容撑开，覆盖 Butterfly 双栏布局的固定卡片高度 */
+#recent-posts > .recent-post-items > .recent-post-item {
+  height: auto;
   border-radius: 16px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-#recent-posts > .recent-post-item:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #recent-posts > .recent-post-items > .recent-post-item {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  #recent-posts > .recent-post-items > .recent-post-item:hover {
+    transform: translateY(-2px);
+  }
 }
 
-#recent-posts > .recent-post-item > .recent-post-info {
+#recent-posts > .recent-post-items > .recent-post-item > .recent-post-info {
+  min-width: 0;
   padding: 26px 32px;
 }
 
-#recent-posts > .recent-post-item > .recent-post-info > .article-title {
+#recent-posts > .recent-post-items > .recent-post-item > .recent-post-info > .article-title {
   margin-bottom: 8px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-#recent-posts > .recent-post-item > .recent-post-info > .content {
+#recent-posts > .recent-post-items > .recent-post-item > .recent-post-info > .content {
   margin-top: 10px;
   line-height: 1.85;
   opacity: 0.9;
 }
 
 /* 正文区阅读舒适度优化（兼容暗黑模式与阅读模式） */
-#article-container {
+body:not(.read-mode) .layout > #post {
+  min-width: 0;
+  background: var(--card-bg);
+}
+
+body:not(.read-mode) #post #article-container {
+  max-width: 740px;
+  margin-inline: auto;
+}
+
+#post #article-container {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans SC", sans-serif;
   font-size: 16px;
@@ -234,45 +360,54 @@ body:not(.read-mode) .layout > #post,
   overflow-wrap: break-word;
 }
 
-#article-container p {
+#post #article-container p {
   margin: 0 0 1.15em;
 }
 
-#article-container h2 {
+#post #article-container h2 {
   margin-top: 2em;
   margin-bottom: 0.75em;
   padding-bottom: 0.3em;
   border-bottom: 1px solid rgba(73, 177, 245, 0.18);
 }
 
-#article-container h3 {
+#post #article-container h3 {
   margin-top: 1.6em;
   margin-bottom: 0.6em;
 }
 
-#article-container blockquote {
+#post #article-container blockquote {
   margin: 1.3em 0;
   padding: 0.85em 1.2em;
   border-radius: 0 10px 10px 0;
   line-height: 1.8;
 }
 
-#article-container img {
+#post #article-container img {
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
 }
 
-[data-theme="dark"] #article-container img {
+[data-theme="dark"] #post #article-container img {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+#post #article-container :is(.table-wrap, figure.highlight, pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 @media (max-width: 768px) {
-  #recent-posts > .recent-post-item > .recent-post-info {
+  #recent-posts > .recent-post-items > .recent-post-item > .recent-post-info {
     padding: 20px;
   }
 
-  #article-container {
-    font-size: 15.5px;
+  body:not(.read-mode) .layout > #post {
+    padding-inline: clamp(18px, 5vw, 20px);
+  }
+
+  #post #article-container {
+    font-size: 16px;
     line-height: 1.8;
   }
 }

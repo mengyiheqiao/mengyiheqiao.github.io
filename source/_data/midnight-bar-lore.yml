@@ -17,9 +17,23 @@ general:
   enabled: true
   absentLine: "今天她不在。"
 
+articleVisit:
+  id: ghost-story
+  path: /2026/12/20/鬼故事/
+  invitation: "海堤那头还亮着灯。去找汐坐一会儿？"
+  line: "你也读完了？我倒一直在想，那天她从哪儿赶来找他的。"
+  returnLabel: "读回最后一段"
+  stayLabel: "随便坐坐"
+
 sidebar:
   title: "零时海吧"
   openBtn: "推门坐坐"
+  noteTitle: "汐的便签"
+  shortNotes:
+    morning: "海雾还没散，门开着呢。"
+    afternoon: "看累了就进来歇一会儿吧。"
+    evening: "窗边的灯刚亮，来坐坐？"
+    lateNight: "吧台还空着一个位子。"
   nextLineTitle: "听汐再说一句"
   clearBtnTitle: "清除零时海吧本地记忆"
   statusByTime:
@@ -33,6 +47,7 @@ sidebar:
     longAbsence: "好些天没见你推门了。"
     latestPostTemplate: "站长前些天写了《{title}》，推门进来坐会儿聊两句？"
     nowStatusTemplate: "听说站长最近的状态是「{summary}」——外头忙，这里照常留灯。"
+    pastNoteTemplate: "上次留下的便签（{date}）写着「{summary}」。"
     afterStudy: "书房那边看过了？别忘了随时回吧台喝一杯。"
     afterWin: "上次那局算你手气好——什么时候再来过两招？"
     lateNight:

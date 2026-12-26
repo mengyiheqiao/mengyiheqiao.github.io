@@ -380,9 +380,42 @@
 /* ==========================================================================
    原地无缝推门剧场浮层（直接在博客页面上打开，零跳转不打断阅读）
    ========================================================================== */
+#recent-posts .mb-home-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 48px;
+  margin: 0 0 20px;
+  padding: 14px 20px;
+  border-radius: 14px;
+  color: var(--font-color);
+  background: var(--card-bg);
+  box-shadow: var(--card-box-shadow);
+  line-height: 1.75;
+}
+
+.mb-home-note strong {
+  display: block;
+  color: #226765;
+  font-size: .88em;
+}
+.mb-home-note .mb-note-go { color: #226765; white-space: nowrap; }
+[data-theme="dark"] .mb-home-note :is(strong, .mb-note-go) { color: #9adbd8; }
+
+.mb-drawer-backdrop:not([open]) { display: none; }
+.mb-drawer-backdrop::backdrop { background: transparent; }
 .mb-drawer-backdrop {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
   z-index: 99990;
   display: flex;
   align-items: center;
@@ -435,12 +468,19 @@
 }
 
 .mb-drawer-brand {
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
   color: #eef5ff;
   letter-spacing: 0.08em;
+}
+
+#mb-drawer-brand-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mb-drawer-brand .mb-lamp-dot {
@@ -473,6 +513,7 @@
 }
 
 .mb-drawer-frame {
+  display: block;
   flex: 1;
   width: 100%;
   height: 100%;
@@ -492,6 +533,18 @@
     padding: 0;
   }
 
+  .mb-drawer-topbar { height: 50px; padding-inline: 12px 4px; }
+  .mb-drawer-controls { flex: none; gap: 2px; }
+  .mb-drawer-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+    background: transparent;
+    border-color: transparent;
+  }
+
   .mb-drawer-shell {
     width: 100vw;
     height: 100dvh;
@@ -501,6 +554,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mb-drawer-backdrop,
+  .mb-drawer-shell,
   #aside-content .card-widget.card-midnight-bar,
   #aside-content .card-widget.card-midnight-bar::before,
   .mb-win-art-img {
@@ -515,3 +570,35 @@
     display: none;
   }
 }
+
+/* 邀请和短波提示留出一段间距，不打断文章最后一句。 */
+#post #mb-article-visit {
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(2.75rem, 7vw, 4.5rem) auto 1.5rem;
+  padding: 12px 14px;
+  color: #346463;
+  font-size: 1rem;
+  line-height: 1.8;
+  text-align: center;
+  text-wrap: balance;
+  scroll-margin-block: 6rem;
+}
+#post #mb-article-visit::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto 13px;
+  border-radius: 50%;
+  background: #eab56c;
+  box-shadow: 0 0 0 4px #eab56c26, 0 0 14px #f3bd70a1;
+}
+[data-theme="dark"] #post #mb-article-visit { color: #addbd4; }
+#post #mb-article-visit:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .32em;
+}
+#post #mb-article-visit:focus-visible { outline: 2px solid currentColor; }

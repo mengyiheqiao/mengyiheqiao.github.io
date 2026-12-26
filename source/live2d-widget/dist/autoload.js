@@ -33,9 +33,7 @@ function loadExternalResource(url, type) {
 }
 
 (async () => {
-  // 移动端小屏跳过加载，避免遮挡阅读
-  if (screen.width < 768) return;
-
+  // blog-ui.js 根据实际视口和首页封面的可见性加载本入口。
   // Load waifu.css and waifu-tips.js
   // 加载 waifu.css 和 waifu-tips.js
   await Promise.all([

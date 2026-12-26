@@ -11,34 +11,36 @@ top_img: false
   .start-page {
     max-width: 980px;
     margin: 0 auto;
-    padding: 28px 20px 60px;
+    padding: 0 clamp(0px, 4vw - 16px, 20px) 32px;
   }
 
-  .start-hero {
-    margin-bottom: 28px;
-    text-align: center;
+  .start-pick {
+    display: block;
+    padding: 18px 0;
+    color: var(--font-color);
+    line-height: 1.8;
   }
 
-  .start-kicker {
-    margin: 0 0 10px;
-    color: var(--font-color-secondary);
-    font-size: 0.82rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+  .start-pick + .start-pick {
+    border-top: 1px solid rgba(128, 150, 170, 0.25);
   }
 
-  .start-title {
-    margin: 0 0 12px;
-    font-size: clamp(2.3rem, 4vw, 3.4rem);
-    letter-spacing: 0.04em;
+  .start-pick strong {
+    display: block;
+    font-size: 1.18em;
+    margin-bottom: 4px;
   }
 
-  .start-subtitle {
-    max-width: 680px;
-    margin: 0 auto;
-    color: var(--font-color-secondary);
-    font-size: 1rem;
-    line-height: 1.9;
+  .start-pick:hover strong,
+  .start-pick:focus-visible strong {
+    color: var(--theme-color);
+  }
+
+  .start-page summary {
+    cursor: pointer;
+    padding: 12px 0;
+    margin-bottom: 12px;
+    font-weight: 600;
   }
 
   .start-intro {
@@ -56,11 +58,6 @@ top_img: false
       linear-gradient(135deg, rgba(24, 31, 42, 0.94), rgba(31, 42, 57, 0.82));
     border-color: rgba(73, 177, 245, 0.2);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
-  }
-
-  .start-intro p {
-    margin: 0;
-    line-height: 1.95;
   }
 
   .start-links {
@@ -91,7 +88,7 @@ top_img: false
 
   .start-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 18px;
   }
 
@@ -180,29 +177,13 @@ top_img: false
     --route-accent: #8d6ae1;
   }
 
-  .start-footer {
-    margin: 28px 0 0;
-    text-align: center;
-    color: var(--font-color-secondary);
-    line-height: 1.9;
-  }
 </style>
 
 <div class="start-page">
-  <header class="start-hero">
-    <p class="start-kicker">First Entry</p>
-    <h1 class="start-title">开始读</h1>
-    <p class="start-subtitle">
-      这个站不是单线主题博客，更像一份持续更新的个人记录系统。第一次来时，不必按时间线硬翻，
-      从这里挑一条你最感兴趣的路线就够了。
-    </p>
-  </header>
-
-  <section class="start-intro">
-    <p>
-      如果你想先认识人，可以从最早的自我介绍和最近的近况开始；如果你更想看长文思考、实用方法或游戏记录，
-      下面已经帮你分好了入口。站内还保留了一页 <a href="/now/">Now</a>，用来记录此刻，而不是完整人生。
-    </p>
+  <section class="start-intro" aria-label="先读这三篇">
+    <a class="start-pick" href="/2026/12/20/鬼故事/"><strong>鬼故事</strong>小时候，她总喜欢给我讲鬼故事。可她讲的故事里，很少有鬼。</a>
+    <a class="start-pick" href="/2026/10/29/大连游记/"><strong>大连，八月的海</strong>为了等一个日落，我喝了三杯咖啡。后来想去看鹿，又爬错了山。</a>
+    <a class="start-pick" href="/2026/11/20/红色极光/"><strong>红色极光</strong>我把一段想送给将军的故事做成了期末作业。你可以进去走走。</a>
     <div class="start-links">
       <a href="/about/">先认识我</a>
       <a href="/projects/">看我的造物</a>
@@ -211,10 +192,12 @@ top_img: false
     </div>
   </section>
 
+  <details>
+  <summary>按主题挑文章</summary>
   <section class="start-grid">
     <article class="route-card" data-tone="life">
       <h2>生活与近况</h2>
-      <p class="route-lead">先看人，再看观点。这一组更接近这个站最原始的气质。</p>
+      <p class="route-lead">从第一篇自我介绍，到十九岁那年的回望。</p>
       <div class="route-list">
         <div class="route-item">
           <a href="/2025/11/04/%E5%BE%88%E9%AB%98%E5%85%B4%E8%AE%A4%E8%AF%86%E4%BD%A0jiayu/">很高兴认识你 jiayu</a>
@@ -230,17 +213,17 @@ top_img: false
         </div>
         <div class="route-item">
           <a href="/2026/10/29/%E5%A4%A7%E8%BF%9E%E6%B8%B8%E8%AE%B0/">大连，八月的海</a>
-          <p>带着妹妹去大连的七天独行实拍记录，海风、咖啡店和烟花，是这个站少有的完整游记。</p>
+          <p>和妹妹在大连的七天，有海风、咖啡店和烟花。</p>
         </div>
       </div>
     </article>
     <article class="route-card" data-tone="thought">
       <h2>思考与长文</h2>
-      <p class="route-lead">这里更偏分析、抽象和延展，不一定轻，但比较能看出你在意什么。</p>
+      <p class="route-lead">有些问题在脑子里转了很久，索性写下来。</p>
       <div class="route-list">
         <div class="route-item">
           <a href="/2026/04/09/jung-anima/">从夏娃到索菲亚：深度研究阿尼玛</a>
-          <p>目前最适合作为长文代表作的入口，完成度和结构都比较强。</p>
+          <p>从夏娃到索菲亚，读荣格笔下的四个原型。</p>
         </div>
         <div class="route-item">
           <a href="/2025/12/24/%E8%BF%91%E4%BB%A3%E5%8F%B2%E5%A4%8D%E4%B9%A0%E5%BC%95%E5%8F%91%E7%9A%84%E8%AE%A4%E7%9F%A5%E7%AD%96%E7%95%A5%E5%8F%8D%E6%80%9D/">近代史复习引发的认知策略反思</a>
@@ -262,11 +245,11 @@ top_img: false
         </div>
         <div class="route-item">
           <a href="/2025/11/26/%EF%BC%88%E6%80%BB%E7%BB%93%EF%BC%89deepseek%E4%BD%BF%E7%94%A8%E6%96%B9%E6%B3%95/">（总结）deepseek使用方法</a>
-          <p>更偏整理和复盘，能看出你是怎么把零散经验压成可复用的方法。</p>
+          <p>把用过的提问方法整理在了一起。</p>
         </div>
         <div class="route-item">
           <a href="/2026/03/18/Hexo%E5%8D%9A%E5%AE%A2%E7%89%B9%E5%AE%9A%E6%97%B6%E9%97%B4%E6%B5%81%E6%98%9F%E9%9B%A8%E5%92%8C%E5%9C%A3%E8%AF%9E%E4%B8%8B%E9%9B%AA%E6%95%99%E7%A8%8B/">Hexo 博客特定时间流星雨和圣诞下雪教程</a>
-          <p>偏实操，适合想看你在博客和工具层面的折腾过程。</p>
+          <p>想知道博客里的雪和流星是怎么来的吗？</p>
         </div>
         <div class="route-item">
           <a href="/2026/10/29/%E7%99%BE%E5%AE%9D%E5%8C%A3/">百宝匣：把常用工具和踩过的坑装进一个箱子</a>
@@ -276,7 +259,7 @@ top_img: false
     </article>
     <article class="route-card" data-tone="game">
       <h2>游戏与游玩</h2>
-      <p class="route-lead">这一列更像你的侧写，游戏在这里不只是娱乐，也常常连到情绪和判断。</p>
+      <p class="route-lead">玩过的游戏、看过的回放，还有我自己做的短篇。</p>
       <div class="route-list">
         <div class="route-item">
           <a href="/2025/11/09/%E6%8E%A8%E8%8D%90%E6%B8%B8%E6%88%8F/">真正的男人，只有在了解一切之后才可以落下眼泪</a>
@@ -288,7 +271,7 @@ top_img: false
         </div>
         <div class="route-item">
           <a href="/2026/01/12/csgo%20%E5%8F%AF%E8%A7%86%E5%8C%96%20demo%20%E8%AE%B0%E5%BD%95/">csgo 可视化 demo 记录</a>
-          <p>带一点折腾味，也说明你在“玩”和“研究”之间切换得很自然。</p>
+          <p>把一场对局做成可以回看的可视化记录。</p>
         </div>
         <div class="route-item">
           <a href="/2026/11/20/%E7%BA%A2%E8%89%B2%E6%9E%81%E5%85%89/">红色极光</a>
@@ -297,8 +280,5 @@ top_img: false
       </div>
     </article>
   </section>
-
-  <p class="start-footer">
-    如果你只想用一句话概括这个站：这里记录正在发生的生活，也记录它如何被理解。
-  </p>
+  </details>
 </div>

@@ -140,7 +140,7 @@ export class KeyboardInput {
     window.addEventListener('keydown', ev => {
       if (ev.isComposing || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'A') return;
 
       const state = this.deps.getState();
 

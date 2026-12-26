@@ -141,10 +141,11 @@ function buildSnapshot(rawContent, fallbackDate, options = {}) {
     options.summary || extractIntro(body) || (notes[0] ? notes[0].content : stripHtml(body)),
     150
   );
-  const date = collapseWhitespace(options.date || extractUpdatedLabel(body) || fallbackDate || '');
+  const date = collapseWhitespace(extractUpdatedLabel(body) || fallbackDate || '');
   const label = collapseWhitespace(options.label || '');
   const badge = collapseWhitespace(options.badge || '');
-  const plainBody = collapseWhitespace(stripHtml(body));
+  // 排版和模板标题变化不应产生一条新的便签。
+  const plainBody = stripHtml(body.replace(/<h1 class="now-title">Now<\/h1>/i, ''));
 
   return {
     date,
@@ -153,7 +154,7 @@ function buildSnapshot(rawContent, fallbackDate, options = {}) {
     badge,
     summary,
     notes: notes.slice(0, NOTE_LIMIT),
-    signature: hash(options.signatureSeed || `${date}::${plainBody}`),
+    signature: hash(`${date}::${plainBody}`),
     kind: options.kind || 'git'
   };
 }
@@ -252,10 +253,8 @@ function loadGitSnapshots(hexo) {
       }
 
       return buildSnapshot(raw, date, {
-        date,
         badge: '归档',
-        kind: 'git',
-        signatureSeed: raw
+        kind: 'git'
       });
     })
     .filter(Boolean);
@@ -272,11 +271,9 @@ function loadCurrentSnapshot(hexo) {
   const modifiedDate = fs.statSync(nowFile).mtime.toISOString().slice(0, 10);
 
   return buildSnapshot(raw, modifiedDate, {
-    date: modifiedDate,
     label: '此刻',
     badge: '当前',
-    kind: 'current',
-    signatureSeed: raw
+    kind: 'current'
   });
 }
 

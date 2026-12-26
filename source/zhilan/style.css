@@ -62,6 +62,7 @@ button {
 /* 顶部极简导航 */
 .zl-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
@@ -83,6 +84,7 @@ button {
 
 .zl-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 20px;
 }
@@ -401,7 +403,16 @@ button {
   }
 
   .zl-nav {
-    gap: 14px;
+    gap: 6px 10px;
+  }
+
+  .zl-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-bottom: 0;
   }
 
   .zl-tagline {

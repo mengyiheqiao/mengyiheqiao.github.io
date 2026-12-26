@@ -2,7 +2,18 @@
 // 全部由代码实时生成：几十万个微粒组成的旋涡星系（金色核球、三条旋臂、外圈蓝紫色的气），
 // 镜头从高处俯视慢慢落到正面，所有微粒忽然聚拢、显出名字，停一会儿后升腾散去，露出博客。
 // 同一个标签页只播一次；点击 / 按键 / 滚轮可跳过；系统开启"减少动态效果"或浏览器不支持 WebGL2 时不播
-(() => {
+;(function startSplash() {
+  // 直达文章、分页和锚点不消耗开场机会。PJAX 首次回到主页时再判断。
+  const atHome = () => /^\/(index\.html)?$/.test(location.pathname) && !location.hash
+  if (!atHome()) {
+    const checkHome = () => {
+      if (!atHome() || !document.querySelector('#page-header.full_page')) return
+      document.removeEventListener('pjax:complete', checkHome)
+      startSplash()
+    }
+    document.addEventListener('pjax:complete', checkHome)
+    return
+  }
   const KEY = 'wy-splash-seen'
   const TEXT = 'jiayu' // 微粒聚成的字，想换成「万物」之类直接改这里
   const SUB = '愿你仍认得我' // 名字下面的小字，留空就不显示
@@ -25,14 +36,17 @@
   if (!force && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
   // 先试一下 WebGL2 和浮点渲染目标，不支持就干脆不播，不挡住博客
-  const probe = document.createElement('canvas').getContext('webgl2')
-  if (!probe) return
-  const f32 = !!probe.getExtension('EXT_color_buffer_float')
-  if (!f32 && !probe.getExtension('EXT_color_buffer_half_float')) return
-  const lose = probe.getExtension('WEBGL_lose_context')
-  if (lose) lose.loseContext()
+  let f32 = false
+  try {
+    const probe = document.createElement('canvas').getContext('webgl2')
+    if (!probe) return
+    f32 = !!probe.getExtension('EXT_color_buffer_float')
+    const supported = f32 || probe.getExtension('EXT_color_buffer_half_float')
+    const lose = probe.getExtension('WEBGL_lose_context')
+    if (lose) lose.loseContext()
+    if (!supported) return
+  } catch (e) { return }
 
-  try { sessionStorage.setItem(KEY, '1') } catch (e) { /* 同上 */ }
   const root = document.documentElement
   root.classList.add('wy-splash-on')
 
@@ -461,10 +475,11 @@
     let world = null
     try { world = startWorld(el.querySelector('canvas')) } catch (e) { console.warn('[splash]', e) }
     if (!world) { root.classList.remove('wy-splash-on'); el.remove(); return }
+    try { sessionStorage.setItem(KEY, '1') } catch (e) { /* 当前页面内只启动一次 */ }
     window.addEventListener('resize', world.resize)
 
     let raf = 0, prev = performance.now(), t = 0, frozen = false, subPlaced = false
-    const frame = now => {
+    const drawFrame = now => {
       let dt = Math.min((now - prev) / 1000, 1 / 30)
       prev = now
       if (freezeAt !== null) {
@@ -488,26 +503,42 @@
       }
       if (!hold && t >= T_DIS) el.classList.add('wy-dispersing')
       if (!stay && t >= T_OUT) finish(false)
-      raf = requestAnimationFrame(frame)
     }
-    raf = requestAnimationFrame(frame)
-
-    let done = false
+    const canvas = el.querySelector('canvas')
+    let done = false, timer
+    const frame = now => {
+      try { drawFrame(now) } catch (e) { dispose(); return }
+      if (el.isConnected) raf = requestAnimationFrame(frame)
+    }
+    const unbindSkip = () => {
+      ;['click', 'keydown', 'wheel', 'touchstart'].forEach(e => window.removeEventListener(e, skip))
+    }
+    const dispose = () => {
+      clearTimeout(timer)
+      cancelAnimationFrame(raf)
+      unbindSkip()
+      window.removeEventListener('resize', world.resize)
+      document.removeEventListener('pjax:send', dispose)
+      window.removeEventListener('pagehide', dispose)
+      canvas.removeEventListener('webglcontextlost', dispose)
+      root.classList.remove('wy-splash-on')
+      el.remove()
+    }
     const finish = fast => {
       if (done) return
       done = true
-      ;['click', 'keydown', 'wheel', 'touchstart'].forEach(e => window.removeEventListener(e, skip))
+      unbindSkip()
       if (fast) el.classList.add('wy-fast')
       root.classList.remove('wy-splash-on')
       el.classList.add('wy-out') // 画面淡出的同时微粒还在往上飘
-      setTimeout(() => {
-        cancelAnimationFrame(raf)
-        window.removeEventListener('resize', world.resize)
-        el.remove()
-      }, fast ? 550 : 1150)
+      timer = setTimeout(dispose, fast ? 550 : 1150)
     }
     const skip = () => finish(true)
+    document.addEventListener('pjax:send', dispose)
+    window.addEventListener('pagehide', dispose)
+    canvas.addEventListener('webglcontextlost', dispose)
     ;['click', 'keydown', 'wheel', 'touchstart'].forEach(e => window.addEventListener(e, skip, { passive: true }))
+    raf = requestAnimationFrame(frame)
   }
 
   if (document.body) build()
