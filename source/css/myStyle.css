@@ -270,15 +270,275 @@ body:has(#sidebar-menus.open) { overflow: hidden; }
   text-align: center;
 }
 
-/* ===== 移动端与减少动态效果降级 ===== */
-html:not(.jiayu-cover-active) :is(#waifu, #waifu-toggle) {
+/* 首页封面和正文右侧的小克 */
+html:not(.jiayu-companion) :is(#waifu, #waifu-toggle),
+:is(#waifu, #waifu-toggle)[hidden] {
   display: none !important;
 }
 
-/* 给左下角的折叠播放器留出位置，仍允许看板娘自身的隐藏动画。 */
-html.jiayu-cover-active #waifu.waifu-active {
-  bottom: 68px;
+#waifu, #waifu-toggle {
+  position: fixed;
+  right: 0;
+  bottom: calc(24px + var(--xiaoke-lift, 0px));
+  z-index: 5;
 }
+
+#waifu {
+  right: 8px;
+  bottom: var(--xiaoke-lift, 0px);
+  width: min(28vh, 23vw, 228px);
+  aspect-ratio: 480 / 606;
+  color: #fffaf2;
+  line-height: 1;
+}
+.jiayu-margin #waifu {
+  right: 54px;
+  width: min(var(--xiaoke-gap), 24vh, 194px);
+}
+.jiayu-margin #waifu-toggle {
+  right: 54px;
+  border-radius: 20px;
+}
+.jiayu-margin .xiaoke-tools {
+  right: -4px;
+}
+.jiayu-margin .xiaoke-tools button {
+  width: 26px;
+  height: 28px;
+}
+.xiaoke-portrait, .xiaoke-portrait canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xiaoke-portrait {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  filter: saturate(.95) drop-shadow(0 3px 6px #0c202e38);
+}
+.xiaoke-portrait:enabled {
+  cursor: pointer;
+  touch-action: none;
+}
+.xiaoke-portrait:disabled {
+  background: var(--outfit) center / contain no-repeat;
+  cursor: default;
+}
+.xiaoke-portrait:disabled canvas { visibility: hidden; }
+#waifu button { color: inherit; }
+.xiaoke-tools, #xiaoke-looks, #xiaoke-actions, #xiaoke-play, .xiaoke-note:not(:empty), #waifu-toggle {
+  color: #fffaf2;
+  border: 1px solid #fdf6ed42;
+  background: #192d33d9;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px #091b232e;
+}
+.xiaoke-tools {
+  position: absolute;
+  right: 0;
+  top: 9%;
+  display: grid;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity .18s, transform .18s;
+}
+#waifu:hover .xiaoke-tools, #waifu:has(:focus-visible, [aria-expanded="true"]) .xiaoke-tools {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.xiaoke-tools button, #xiaoke-looks button, #xiaoke-actions button {
+  display: flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.xiaoke-tools button {
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding: 0;
+}
+.xiaoke-tools svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.xiaoke-tools button:disabled, #xiaoke-looks[hidden], #xiaoke-actions[hidden],
+#xiaoke-looks .xiaoke-auto:disabled:not([aria-busy]) { display: none; }
+#waifu .xiaoke-tools button:hover { background: #ffffff1c; }
+#waifu button[aria-expanded="true"] {
+  color: #ffdcaa;
+  background: #ffd5a21c;
+}
+#xiaoke-looks, #xiaoke-actions {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  right: 0;
+  bottom: calc(100% + 4px);
+  box-sizing: border-box;
+  width: 100%;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 16px;
+  max-height: 56vh;
+  overflow-y: auto;
+}
+#xiaoke-actions {
+  grid-template-columns: repeat(2, 1fr);
+  padding: 6px;
+  gap: 2px;
+}
+#xiaoke-actions button {
+  justify-content: center;
+  padding: 9px 0;
+  font-size: 13px;
+  line-height: 1.2;
+  border-radius: 10px;
+}
+#xiaoke-actions button:is(:hover, :focus-visible), #xiaoke-looks .xiaoke-auto:hover {
+  background: #ffffff14;
+  color: #ffdaa7;
+}
+#xiaoke-actions button[data-motion="自然"] { color: #ffdaa7; }
+#xiaoke-looks .xiaoke-auto {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: 7px 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  border-radius: 8px;
+}
+.xiaoke-auto::after {
+  content: '';
+  width: 26px;
+  height: 15px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 7.5px, #fff 5px, transparent 5.7px) #ffffff38;
+}
+.xiaoke-auto[aria-checked="true"]::after {
+  background: radial-gradient(circle at 18.5px, #362a24 5px, transparent 5.7px) #ffce91;
+}
+#xiaoke-looks [data-look] {
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 4 / 5;
+  background: #f9eee6 var(--outfit) center 18% / 146% auto no-repeat;
+  border-radius: 8px;
+  opacity: .8;
+}
+#xiaoke-looks button:is(:hover, :focus-visible, [aria-pressed="true"]) { opacity: 1; }
+#xiaoke-looks button[aria-pressed="true"] { box-shadow: 0 0 0 2px #ffbf80; }
+#xiaoke-looks button.loading { opacity: .45; cursor: progress; }
+#xiaoke-looks span {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 12px;
+  padding-top: 4px;
+}
+.xiaoke-note:not(:empty) {
+  box-sizing: border-box;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: 100%;
+  line-height: 1.5;
+  border-radius: 12px;
+  font-size: 13px;
+  padding: 10px;
+}
+#waifu-toggle {
+  padding: 6px 10px 6px 14px;
+  border-radius: 20px 0 0 20px;
+  font-size: 13px;
+}
+#waifu-toggle span { color: #ffcf8c; }
+#xiaoke-play:not([hidden]) {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 5px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  box-sizing: border-box;
+  width: min(222px, var(--xiaoke-gap, 222px));
+  padding: 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  max-height: min(58vh, calc(100vh - 100% - var(--xiaoke-lift, 0px) - 12px));
+  overflow: auto;
+}
+#xiaoke-play p {
+  grid-column: 1 / -1;
+  margin: 0 3px 7px;
+  color: #ffdaa7;
+}
+#xiaoke-play button {
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  font: inherit;
+  cursor: pointer;
+  padding: 7px 1px;
+}
+#xiaoke-play button:last-child:nth-child(even) { grid-column: 1 / -1; }
+#xiaoke-play button:is(:hover, :focus-visible) { background: #ffffff1c; }
+#xiaoke-play svg { display: block; margin: auto; }
+.jiayu-margin #xiaoke-play button { font-size: 12px; }
+#waifu.xiaoke-hiding { visibility: hidden; }
+.xiaoke-peek {
+  position: fixed;
+  right: 0;
+  z-index: 12;
+  width: 58px;
+  height: 94px;
+  border: 0;
+  padding: 0;
+  background: transparent 28% 0 / 194px auto no-repeat;
+  mask-image: linear-gradient(black 72%, transparent);
+  cursor: pointer;
+  animation: xiaoke-peek 2.8s ease-in-out infinite;
+}
+@keyframes xiaoke-peek {
+  0%, 100% { transform: translateX(44px); }
+  45%, 60% { transform: translateX(0); }
+}
+.xiaoke-thought {
+  margin: 26px 0;
+  padding: 9px 16px;
+  border-left: 2px solid #d59d5b;
+  font-size: .95em;
+  line-height: 1.9;
+}
+.xiaoke-thought summary { cursor: pointer; }
+.xiaoke-find {
+  display: block;
+  padding: 6px;
+  margin: 4px auto;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 2px 3px #71421980);
+  transition: transform .25s;
+}
+.xiaoke-find:hover { transform: rotate(8deg) scale(1.16); }
+.xiaoke-found { display: block; text-align: center; font-size: 14px; }
+@media (hover: none) { .xiaoke-tools { opacity: 1; pointer-events: auto; } }
+@media (prefers-reduced-motion: reduce) { .xiaoke-tools { transition: none; } }
 
 @media (max-width: 768px) {
   #waifu, #waifu-toggle {

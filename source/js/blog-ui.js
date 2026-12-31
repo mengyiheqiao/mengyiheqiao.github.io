@@ -147,47 +147,71 @@
     })
   }
 
-  // 只在顶端的主封面加载看板娘。切页和缩放只改显隐，保留用户的关闭状态。
   const root = document.documentElement
+  const layoutObserver = new ResizeObserver(scheduleCover)
+  let layout = null
   let cover = null
   let frame = 0
 
   function syncCover() {
     frame = 0
-    const visible = Boolean(cover && cover.isConnected && !document.hidden &&
+    const bounds = layout.getBoundingClientRect()
+    // 给右侧浮动工具栏和正文边缘留出空间，不改文章本身的宽度。
+    const gap = Math.floor(root.clientWidth - bounds.right - 60)
+    const fits = gap >= 140
+    const onCover = cover && bounds.top >= (fits ? window.innerHeight - 28 : 74)
+    const visible = layout.isConnected && bounds.width > 0 && !document.hidden &&
       window.innerWidth > 768 && !root.classList.contains('wy-splash-on') &&
-      cover.getBoundingClientRect().bottom >= window.innerHeight - 1)
-    root.classList.toggle('jiayu-cover-active', visible)
-    if (!visible || document.getElementById('jiayu-live2d-loader')) return
+      (onCover || fits)
+    const margin = visible && !onCover
+    if (margin) root.style.setProperty('--xiaoke-gap', Math.min(194, gap) + 'px')
+    const lift = visible && !fits ? Math.max(0, window.innerHeight - bounds.top) : 0
+    root.style.setProperty('--xiaoke-lift', lift + 'px')
+    root.classList.toggle('jiayu-margin', margin)
+    root.classList.toggle('jiayu-reading', margin && !cover)
+    root.classList.toggle('jiayu-companion', visible)
+    if (!visible || document.readyState !== 'complete' || document.getElementById('jiayu-xiaoke-loader')) return
     const loader = document.createElement('script')
-    loader.id = 'jiayu-live2d-loader'
-    loader.src = '/live2d-widget/dist/autoload.js'
+    loader.id = 'jiayu-xiaoke-loader'
+    loader.type = 'module'
+    loader.src = '/js/xiaoke.js'
     loader.onerror = () => loader.remove()
     document.head.appendChild(loader)
   }
 
   function scheduleCover() {
-    if (cover && !frame) frame = requestAnimationFrame(syncCover)
+    if (layout && !frame) frame = requestAnimationFrame(syncCover)
+  }
+
+  function closeNavigation() {
+    dismissSidebar()
+    close()
   }
 
   function leave() {
-    dismissSidebar()
-    close()
     if (frame) cancelAnimationFrame(frame)
     frame = 0
+    layoutObserver.disconnect()
+    layout = null
     cover = null
-    root.classList.remove('jiayu-cover-active')
+    root.classList.remove('jiayu-companion', 'jiayu-margin', 'jiayu-reading')
+    root.style.removeProperty('--xiaoke-gap')
+    root.style.removeProperty('--xiaoke-lift')
   }
 
   function init() {
-    leave()
+    closeNavigation()
     setupControls()
     setup(document.getElementById('nav'), false)
     setup(document.getElementById('sidebar-menus'), true)
-    if (/^\/(index\.html)?$/.test(location.pathname)) {
-      cover = document.querySelector('#page-header.full_page')
-      scheduleCover()
-    }
+    const home = /^\/(page\/\d+\/)?(index\.html)?$/.test(location.pathname)
+    cover = home ? document.querySelector('#page-header.full_page') : null
+    if (!cover && !document.querySelector('#content-inner > #post, .now-river')) return leave()
+    import('/js/xiaoke-life.js').then(module => module.visitPage())
+    layoutObserver.disconnect()
+    layout = document.getElementById('content-inner')
+    layoutObserver.observe(layout)
+    scheduleCover()
   }
   function outside(event) {
     if (active && !active.parentElement.contains(event.target)) close()
@@ -205,7 +229,8 @@
   window.addEventListener('scroll', scheduleCover, { passive: true })
   document.addEventListener('visibilitychange', scheduleCover)
   window.addEventListener('pagehide', leave)
-  document.addEventListener('pjax:send', leave)
+  // 换页等待期间旧正文仍在，随新布局一起更新小克的位置。
+  document.addEventListener('pjax:send', closeNavigation)
   document.addEventListener('pjax:complete', init)
   document.addEventListener('pjax:error', init)
   window.addEventListener('pageshow', init)
