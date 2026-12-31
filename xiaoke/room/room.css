@@ -1,0 +1,232 @@
+* { box-sizing: border-box; }
+body {
+  --scene: url("attic.webp");
+  --paper: #fff1d6;
+  --ink: #442819;
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  background: #201821;
+  font: 15px/1.75 "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body.bar { --scene: url("/midnight-bar/assets/bg-counter.webp"); }
+body::before {
+  content: "";
+  position: fixed;
+  inset: -40px;
+  background: var(--scene) center / cover;
+  filter: blur(24px) brightness(.45);
+}
+button, a { cursor: pointer; color: inherit; font: inherit; text-decoration: none; }
+button { border: 0; padding: 0; background: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ffbb67; outline-offset: 3px; }
+#xiaoke-stage {
+  position: relative;
+  width: min(100vw, 177.77dvh);
+  aspect-ratio: 16/9;
+  isolation: isolate;
+}
+#xiaoke-stage::before, .counter {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--scene) center / cover;
+  transition: filter 2.5s;
+}
+.morning #xiaoke-stage::before { filter: brightness(1.08) saturate(.84); }
+.night:not(.bar) #xiaoke-stage::before { filter: brightness(.79) saturate(.87); }
+.window {
+  position: absolute;
+  inset: 12% 27% 40%;
+  overflow: hidden;
+  clip-path: polygon(10% 0,90% 0,96% 60%,100% 100%,0 100%,4% 60%);
+  pointer-events: none;
+}
+.morning .window { background: linear-gradient(#78bbff69, #cefaff21); }
+.night .window {
+  background: radial-gradient(circle at 68% 33%, #fff8cc 0 3%, #fffbc327 3.4%, transparent 14%),
+    linear-gradient(#112945e8, #434776ab 60%, #1f3755a3);
+  mix-blend-mode: hard-light;
+}
+.window i {
+  position: absolute;
+  top: -10%;
+  width: 1px;
+  height: 8%;
+  background: linear-gradient(transparent, #cbeaff);
+  animation: drops .9s linear infinite;
+}
+.rain .window { background-color: #32618470; }
+@keyframes drops { to { transform: translate(-36px, 1500%); } }
+.counter, .bar .window { display: none; }
+.bar .counter {
+  display: block;
+  background: url("/midnight-bar/assets/fg-counter-bar.webp") center / cover;
+  z-index: 4;
+  pointer-events: none;
+}
+#xiaoke-stage #waifu {
+  display: block !important;
+  position: absolute;
+  width: 43%;
+  left: 50%;
+  bottom: 2%;
+  transform: translateX(-50%);
+  color: var(--paper);
+}
+#xiaoke-stage #waifu:has([aria-expanded="true"], .xiaoke-note:not(:empty)) { z-index: 8; }
+#xiaoke-stage .xiaoke-portrait { filter: drop-shadow(1px 5px 7px #31130a80); }
+.bar #xiaoke-stage .xiaoke-portrait { clip-path: inset(0 0 37%); }
+#xiaoke-stage .xiaoke-portrait:disabled { background-position: center bottom; background-size: 66% auto; }
+#xiaoke-stage .xiaoke-close, .bar #waifu .xiaoke-change { display: none; }
+#xiaoke-stage .xiaoke-tools {
+  top: 30%;
+  right: 15%;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+#waifu :is(#xiaoke-reader, #xiaoke-play, #xiaoke-looks, #xiaoke-actions, .xiaoke-note):not([hidden], :empty) {
+  bottom: auto;
+  right: 91%;
+  top: 24%;
+  width: clamp(188px, 20vw, 258px);
+  max-height: 54dvh;
+  background: #30212aee;
+  color: var(--paper);
+}
+#waifu .xiaoke-note:not(:empty) { line-height: 1.85; font-size: 15px; }
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 3vw 42px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 8;
+  pointer-events: none;
+  text-shadow: 0 1px 4px #23150c;
+  background: linear-gradient(#1b1014b8, transparent);
+}
+header > * { pointer-events: auto; }
+header a, header button {
+  background: #26171eaa;
+  padding: 6px 15px;
+  border: 1px solid #ffdcab4d;
+  border-radius: 24px;
+  font-size: 14px;
+}
+h1, h2 { margin: 0; font: 600 24px/1.4 "Songti SC", SimSun, serif; letter-spacing: .1em; }
+time { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: .09em; }
+.spot {
+  position: absolute;
+  z-index: 7;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  width: 8%;
+  height: 12%;
+  display: grid;
+  place-items: center;
+}
+.spot::before {
+  content: "✦";
+  width: 25px;
+  height: 25px;
+  border: 1px solid #ffebbdc9;
+  border-radius: 50%;
+  line-height: 25px;
+  color: #fff3c8;
+  font-size: 17px;
+  background: #43201e80;
+  box-shadow: 0 0 18px #ffb546a6;
+  animation: shine 3s ease-in-out infinite;
+}
+@keyframes shine { 55% { box-shadow: 0 0 0 7px #ffe2aa31, 0 0 16px #ffe097b3; } }
+.spot span {
+  visibility: hidden;
+  position: absolute;
+  bottom: calc(50% + 21px);
+  white-space: nowrap;
+  padding: 3px 13px;
+  border-radius: 16px;
+  background: #271921e6;
+  border: 1px solid #ffc8857a;
+  font-size: 14px;
+}
+.spot:hover span, .spot:focus-visible span, .explore .spot span { visibility: visible; }
+.spot.drink::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  bottom: 30%;
+  height: 165%;
+  width: 140%;
+  z-index: -1;
+  background: url("/midnight-bar/assets/prop-tide-goblet.webp") center bottom / contain no-repeat;
+}
+#drawer {
+  position: fixed;
+  z-index: 10;
+  top: 50%;
+  left: max(3vw, calc(50vw - 78dvh));
+  transform: translateY(-50%);
+  width: min(34vw, 392px);
+  max-height: 78dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 5px 19px 19px 5px;
+  border: 1px solid #eac497;
+  border-left: 6px double #b68051;
+  box-shadow: 0 16px 56px #0e081283, inset 3px 0 18px #a65e2436;
+  background: linear-gradient(112deg, #f8dbaf, var(--paper) 37%, #ffe5bb);
+  color: var(--ink);
+  padding: 26px;
+}
+#drawer h2 { margin: 0 25px 18px 0; }
+#drawer p { margin: 0 0 15px; }
+#drawer :is(a, section button) {
+  display: block;
+  padding: 8px 0;
+  text-align: left;
+  color: #83441d;
+  width: 100%;
+  border-top: 1px solid #85451530;
+}
+#drawer :is(a, section button):hover { color: #bc492c; }
+#drawer small { display: block; color: #8d5a35; }
+#drawer svg { vertical-align: middle; margin-right: 10px; filter: drop-shadow(0 1px 2px #88441266); }
+#drawer img { width: 100%; max-height: 170px; object-fit: contain; margin-bottom: 10px; }
+#close { position: absolute; top: 11px; right: 14px; width: 36px; font-size: 24px; }
+@media (max-aspect-ratio: 6/5) {
+  #xiaoke-stage { width: min(170vw, 140dvh); }
+  body { display: flex; align-items: center; justify-content: center; }
+  #xiaoke-stage { flex: none; }
+  .spot { display: none; }
+  header { gap: 8px; justify-content: space-between; }
+  h1 { font-size: 17px; }
+  time { display: none; }
+  #places, header a { font-size: 13px; padding: 6px 11px; }
+  #drawer { inset: auto 4vw 4dvh; width: 92vw; transform: none; max-height: 53dvh; }
+  #waifu :is(#xiaoke-reader, #xiaoke-play, #xiaoke-looks, #xiaoke-actions, .xiaoke-note):not([hidden], :empty) {
+    position: absolute;
+    top: 76%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(80vw, 285px);
+    max-height: 31dvh;
+    z-index: 9;
+  }
+  #xiaoke-stage .xiaoke-tools { right: 2%; top: 17%; }
+}
+@media (max-height: 530px) {
+  header { padding-top: 5px; }
+  #xiaoke-stage .xiaoke-tools { right: 5%; top: 18%; }
+  #drawer { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot::before, .window i { animation: none; }
+}

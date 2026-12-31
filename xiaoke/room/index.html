@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN" class="jiayu-companion jiayu-reading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>小克的房间</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="/css/myStyle.css">
+  <link rel="stylesheet" href="/xiaoke/room/room.css">
+</head>
+<body>
+  <main id="xiaoke-stage" aria-label="小克的房间">
+    <div class="window" aria-hidden="true"></div>
+    <div class="counter" aria-hidden="true"></div>
+    <nav aria-label="四处看看"></nav>
+  </main>
+  <header>
+    <a href="/">‹ 回博客</a>
+    <h1>小克的房间</h1>
+    <time></time>
+    <button id="places" aria-expanded="false">四处看看</button>
+  </header>
+  <aside id="drawer" hidden>
+    <button aria-label="合上" id="close">×</button>
+    <h2></h2>
+    <section></section>
+  </aside>
+  <div hidden id="blog-aplayer"></div>
+  <script src="/bgm/aplayer/APlayer.min.js"></script>
+  <script src="/bgm/player.js"></script>
+  <script type="module" src="/xiaoke/room/room.js"></script>
+</body>
+</html>

@@ -15,7 +15,7 @@
   var DioramaClass = window.MidnightDiorama25D.Diorama25D;
   var Profile = window.MidnightProfile;
   var Lore = window.MidnightLore;
-  var TIDE_BUILD_VER = 'd2921d83e5';
+  var TIDE_BUILD_VER = '8f1090c66a';
   var tideLoadPromise = null;
 
   function $(id) {

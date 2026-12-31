@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var BUILD_VER = 'd2921d83e5';
+  var BUILD_VER = '8f1090c66a';
   var activeTag = 'all';
   var lifeData = null;
 
