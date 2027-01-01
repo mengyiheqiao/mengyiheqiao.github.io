@@ -1,11 +1,13 @@
-import { greeting, items, memory, give, icon, pageThought, roomURL, barURL } from './xiaoke-life.js'
+import {
+  greeting, firstVisitToday, items, memory, give, icon, roomURL, replies, recordNotes,
+  conversations, afterPout, stories, corners, photos
+} from './xiaoke-life.js'
 
 const root = document.documentElement
 const stage = document.getElementById('xiaoke-stage')
-const bar = Boolean(stage && new URLSearchParams(location.search).has('bar'))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const looks = { A: '原装', E: '慵懒居家', Q: '蜜桃睡衣', T: '冬日邮局', D: '勃艮第星夜' }
-const actions = ['挥手', '轻笑', '歪头', '读书', '整理头发', '伸懒腰', '托腮', '自然']
+const actions = ['轻笑', '歪头', '偷看', '调皮', '无奈', '宠溺', '认真注视', '慵懒', '读书', '整理头发', '伸懒腰', '托腮', '挥手', '自然']
 const image = code => `url("/xiaoke/${code === 'A' ? 'cover' : code}.webp")`
 const host = document.createElement('div')
 host.id = 'waifu'
@@ -17,7 +19,7 @@ host.innerHTML = `
       bottom: calc(100% + 4px);
       box-sizing: border-box;
       width: 222px;
-      max-height: min(56vh, calc(100vh - 100% - var(--xiaoke-lift, 0px) - 12px));
+      max-height: min(56vh, calc(100vh - 100% - 12px));
       overflow-y: auto;
       border: 1px solid #fdf6ed42;
       border-radius: 16px;
@@ -96,7 +98,7 @@ host.innerHTML = `
       box-shadow: -3px 0 #e8a552;
     }
   </style>
-  <button class="xiaoke-portrait" aria-label="和小克打招呼" disabled>
+  <button class="xiaoke-portrait" aria-label="和小克说话">
     <canvas aria-hidden="true"></canvas>
   </button>
   <div class="xiaoke-tools" role="group" aria-label="小克">
@@ -111,6 +113,9 @@ host.innerHTML = `
     </button>
     <button class="xiaoke-act" aria-label="动作" title="动作" aria-controls="xiaoke-actions" aria-expanded="false" disabled>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM18 2v6m-3-3h6"/></svg>
+    </button>
+    <button class="xiaoke-room" aria-label="小克的房间" title="小克的房间">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg>
     </button>
     <button class="xiaoke-close" aria-label="收起小克" title="收起小克">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
@@ -145,7 +150,7 @@ host.innerHTML = `
     ${actions.map(name => `<button data-motion="${name}">${name === '自然' ? '恢复自然' : name}</button>`).join('')}
   </div>
   <div id="xiaoke-play" role="group" aria-label="一起玩" hidden></div>
-  <div class="xiaoke-note" role="status"></div>`
+  <div class="xiaoke-note" role="status" aria-live="polite" aria-atomic="true"></div>`
 const portrait = host.querySelector('.xiaoke-portrait')
 const change = host.querySelector('.xiaoke-change')
 const act = host.querySelector('.xiaoke-act')
@@ -160,6 +165,12 @@ const auto = closet.querySelector('.xiaoke-auto')
 const caption = closet.querySelector('span')
 const note = host.querySelector('.xiaoke-note')
 const close = host.querySelector('.xiaoke-close')
+const door = host.querySelector('.xiaoke-room')
+door.onclick = () => location.assign(roomURL)
+if (stage) door.remove()
+if (!stage) {
+  for (const tool of [chat, change, act, games, motions, closet]) tool.remove()
+}
 const reopen = document.createElement('button')
 reopen.id = 'waifu-toggle'
 reopen.innerHTML = '<span aria-hidden="true">✦</span> 小克'
@@ -167,17 +178,37 @@ reopen.setAttribute('aria-label', '显示小克')
 const mount = stage || document.body
 mount.append(host, reopen)
 
-const closedAt = Number(localStorage.getItem('waifu-display'))
-let collapsed = !stage && Date.now() - closedAt <= 86400000
+const display = localStorage.getItem('waifu-display')
+let collapsed = !stage && (display === 'hidden' || Date.now() - Number(display) <= 86400000)
 let started = false
+let awake = Boolean(stage)
 let player
 let pendingItem
 let active = false
+let visible = false
 let messageTimer
-const saved = bar ? 'D' : localStorage.getItem('xiaoke-look')
+let quietUntil = 0
+let greetingTimer
+let murmurTimer
+let greeted = false
+let lastTap = 0
+let tapCount = 0
+let followUp = ''
+let followMood = 'warm'
+let recentPout = null
+let asideAfter = 0
+let dwellTimer
+let finishTimer
+let ending
+let finished = false
+const heard = new Set()
+const recentKey = 'xiaoke-last-story'
+const searchMask = document.getElementById('search-mask')
+const lastLines = new Map()
+const saved = localStorage.getItem('xiaoke-look')
 let locked = Object.hasOwn(looks, saved)
-let current = locked ? saved : 'A'
-let slot = ''
+let slot = outfitAt(new Date())
+let current = locked ? saved : slot
 let queued = ''
 
 function markOutfit() {
@@ -190,7 +221,11 @@ function markOutfit() {
 }
 
 function show(panel = null) {
-  if (panel) note.textContent = ''
+  if (panel) {
+    note.textContent = ''
+    followUp = ''
+    recentPout = null
+  }
   caption.textContent = looks[current]
   for (const [button, menu] of menus) {
     menu.hidden = menu !== panel
@@ -198,10 +233,212 @@ function show(panel = null) {
   }
 }
 
-export function say(line) {
+export function say(line, next = '', mood = 'warm', nextMood = 'warm') {
+  if (!visible || searchMask?.style.display || host.classList.contains('xiaoke-hiding') ||
+      menus.some(([, menu]) => !menu.hidden)) return false
   clearTimeout(messageTimer)
+  quietUntil = Date.now() + 12000
+  recentPout = null
+  followUp = next
+  followMood = nextMood
+  heard.add(line)
+  note.dataset.mood = mood
   note.textContent = line
-  messageTimer = setTimeout(() => { note.textContent = '' }, 4600)
+  if (!act.disabled) player.react(mood)
+  messageTimer = setTimeout(() => { note.textContent = '' }, Math.max(4200, line.length * 190))
+  return true
+}
+
+function occupied() {
+  return document.activeElement.matches('textarea, input:not(#local-search input), [contenteditable="true"]') ||
+    document.querySelector('.fancybox__container, .ra-frame-host iframe')
+}
+
+function aside([line, next], mood = 'think') {
+  if (Date.now() < Math.max(quietUntil, asideAfter) || heard.has(line) || occupied()) return
+  if (say(line, next, mood)) asideAfter = Date.now() + 32000
+}
+
+function continueTalk() {
+  if (recentPout && Date.now() < recentPout.until) {
+    return say(...pickLine(recentPout.lines))
+  }
+  if (!followUp || Date.now() >= quietUntil) return false
+  return say(followUp, '', followMood)
+}
+
+function pickLine(lines) {
+  const fresh = lines.filter(line => line !== lastLines.get(lines))
+  const line = fresh[Math.floor(Math.random() * fresh.length)]
+  lastLines.set(lines, line)
+  return line
+}
+
+const feelings = {
+  book: 'focus', locks: 'peek', pet: 'fond', muss: 'sigh', poke: 'surprise',
+  pout: 'pout', cross: 'pout'
+}
+
+function respond(kind) {
+  const now = Date.now()
+  if (kind === 'calmed' || kind === 'caught') {
+    recentPout = { lines: afterPout[kind], until: now + 30000 }
+    return
+  }
+  if (kind === 'forgive') {
+    return say(pickLine(replies.forgive), pickLine(replies.truce), 'warm', 'fond')
+  }
+  if (['tap', 'book', 'poke', 'locks'].includes(kind) && continueTalk()) return
+  if (!stage && (kind === 'tap' || kind === 'book')) {
+    const path = decodeURI(location.pathname)
+    const story = stories[path]
+    const previous = story?.after?.[sessionStorage.getItem(recentKey)]
+    const pair = finished ? story?.end : previous || story?.open || corners[path]
+    if (pair && !heard.has(pair[0])) return say(...pair, story ? 'focus' : 'think')
+    if (pair && !heard.has(pair[1]) && now < quietUntil) return say(pair[1])
+  }
+  if (kind === 'tap' || kind === 'book') {
+    tapCount = now - lastTap < 950 ? tapCount + 1 : 1
+    lastTap = now
+    if (tapCount > 3) return
+    if (tapCount === 3) return say(pickLine(replies.cross), '', 'pout')
+    if (tapCount === 2) return
+  }
+  if (['gaze', 'cookie'].includes(kind) && (now < quietUntil || Math.random() > .5)) return
+  if (kind === 'tap') return say(...pickLine(conversations))
+  say(pickLine(replies[kind]), '', feelings[kind])
+}
+
+export function listenToRecords(player, refresh) {
+  const list = player.list
+  let previous = list.index
+  let pending = null
+  // APlayer 先派发 listswitch，再更新 list.index。
+  player.on('listswitch', () => queueMicrotask(() => {
+    refresh?.()
+    if (previous === list.index) return
+    previous = list.index
+    pending = visible ? recordNotes[list.audios[list.index].url] : null
+  }))
+  player.audio.addEventListener('timeupdate', () => {
+    if (!pending || player.audio.paused || player.audio.currentTime < 2.2) return
+    const lines = pending
+    pending = null
+    if (!visible || player.audio.currentTime > 5 || Date.now() < quietUntil || occupied()) return
+    if (Date.now() < Number(sessionStorage.getItem('xiaoke-music-after')) || Math.random() >= .45) return
+    if (say(...pickLine(lines), 'think', 'fond')) sessionStorage.setItem('xiaoke-music-after', String(Date.now() + 45000))
+  })
+}
+if (!stage && window.__blogAPlayer) listenToRecords(window.__blogAPlayer)
+
+function watchReading() {
+  const path = decodeURI(location.pathname)
+  const story = stories[path]
+  const last = document.querySelector('#post .post-copyright, .now-river .xiaoke-thought')
+  if (!last || finished) return
+  const readyAt = Date.now() + 12000
+  ending = new IntersectionObserver((entries, observer) => {
+    if (ending !== observer || !visible) return
+    clearTimeout(finishTimer)
+    if (!entries.at(-1).isIntersecting) return
+    finishTimer = setTimeout(() => {
+      ending.disconnect()
+      finished = true
+      if (story?.home) sessionStorage.setItem(recentKey, path)
+      if (!story?.home) sessionStorage.removeItem(recentKey)
+      aside(story?.end || ['你读完会马上翻到下一篇吗？', '我总想先把最后一句再读一遍。'])
+    }, Math.max(2600, readyAt - Date.now()))
+  }, { rootMargin: '0px 0px -8% 0px' })
+  ending.observe(last)
+}
+
+function recall() {
+  const pair = stories[sessionStorage.getItem(recentKey)]?.home
+  if (!pair) return false
+  if (heard.has(pair[0])) {
+    sessionStorage.removeItem(recentKey)
+    return false
+  }
+  if (!say(...pair, 'think', 'fond')) return false
+  sessionStorage.removeItem(recentKey)
+  return true
+}
+
+if (!stage) {
+  const targets = '#nav a, a.article-title, a.article-sort-item-title, a.start-pick, a.pagination-related, .card-recent-post a.title, #article-container img, #post-comment .comment-head'
+  function linger(event) {
+    if (!visible || event.pointerType === 'touch') return
+    const target = event.target.closest(targets)
+    if (!target || target.contains(event.relatedTarget)) return
+    clearTimeout(dwellTimer)
+    if (event.type === 'pointerout' || event.type === 'focusout') return
+    const path = target.pathname && decodeURI(target.pathname)
+    const pair = corners[path] || stories[path]?.open ||
+      (decodeURI(location.pathname) === items.shell.url && photos[target.alt]) ||
+      (target.matches('.comment-head') && ['我每次写留言都要删掉第一句。', '太客气了。明明想说的是「我也有过」。'])
+    if (!pair) return
+    dwellTimer = setTimeout(() => aside(pair, target.matches('img') ? 'warm' : 'think'), target.matches('img') ? 2400 : 1650)
+  }
+  for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout']) {
+    document.addEventListener(type, linger)
+  }
+  document.addEventListener('click', event => {
+    if (visible && event.target.closest('#article-container .copy-button')) {
+      aside(['这段要带走呀。', '我会连旁边那句解释也记下来。上次只留了代码，自己都看不懂。'], 'playful')
+    }
+  })
+  document.addEventListener('copy', () => {
+    if (!visible) return
+    const parent = getSelection().anchorNode?.parentElement
+    if (parent?.closest('#article-container :is(pre, code)')) aside(['这一段，我也画过线。', '不过我画在纸上。抄的时候漏了个括号。'])
+  })
+  let searchAt = 0
+  new MutationObserver(() => {
+    if (searchMask.style.display) {
+      if (!searchAt && visible) searchAt = Date.now()
+      return
+    }
+    const elapsed = Date.now() - searchAt
+    const opened = searchAt > 0
+    searchAt = 0
+    if (!opened || elapsed < 1600 || !visible) return
+    const stats = document.getElementById('local-search-stats')
+    if (!stats.childElementCount) return aside(['忘了那篇叫什么？我也常这样。', '我找《19岁》会搜「坦克」。很好记吧。'])
+    if (!document.querySelector('#local-search-results li')) {
+      aside(['我也没翻到。也许他还没写。', '等他下次说不知道写什么，我就敲敲他的桌子。'], 'sigh')
+    }
+  }).observe(searchMask, { attributes: true, attributeFilter: ['style'] })
+}
+
+function settleIn() {
+  if (!stage && root.classList.contains('jiayu-reading')) return watchReading()
+  const recent = stories[sessionStorage.getItem(recentKey)]?.home
+  if (recent) {
+    greetingTimer = setTimeout(() => {
+      if (Date.now() >= quietUntil) recall()
+    }, Math.max(2400, quietUntil - Date.now()))
+  }
+  if (!recent && !greeted && firstVisitToday && !sessionStorage.getItem('xiaoke-welcome')) {
+    greeted = true
+    greetingTimer = setTimeout(() => {
+      if (Date.now() < quietUntil) return
+      if (say(...greeting, 'warm', 'fond')) sessionStorage.setItem('xiaoke-welcome', '1')
+    }, 1900)
+  }
+  const hour = new Date().getHours()
+  const late = hour >= 22 || hour < 5
+  const pair = late
+    ? ['这章读完就睡。', '……下一章只有三页。']
+    : ['这一页我好像折过角。', '找到了。原来上次喜欢的也是这一句。']
+  clearTimeout(murmurTimer)
+  murmurTimer = setTimeout(() => {
+    if (Date.now() < quietUntil || Math.random() > .55 || note.textContent) return
+    aside(pair)
+    if (followUp !== pair[1]) return
+    murmurTimer = setTimeout(() => {
+      if (followUp === pair[1]) say(pair[1])
+    }, 32000)
+  }, 85000 + Math.random() * 45000)
 }
 
 export function hold(key) {
@@ -289,7 +526,7 @@ function gifts() {
 function openGames() {
   if (throwing) return options('石头、剪刀……', [])
   const choices = []
-  if (!portrait.disabled) {
+  if (!act.disabled) {
     choices.push(['猜拳', duel], ['捉迷藏', hide], ['拉手', () => {
       show()
       player.play('挥手')
@@ -300,21 +537,14 @@ function openGames() {
     }])
   }
   choices.push(['送礼物', gifts])
-  if (!stage || bar) choices.push(['小克的房间 ↗', () => location.assign(roomURL)])
-  const hour = new Date().getHours()
-  const night = hour < 5 && !bar
-  if (night) choices.push(['去零时海吧 ↗', () => location.assign(barURL)])
-  const invite = night && Math.random() < .4
-  options(invite ? '还没睡呀？汐留了两个位置。' : pageThought() || greeting, choices)
+  options('书先合上。玩什么？', choices)
 }
 
 chat.onclick = () => games.hidden ? openGames() : show()
 document.addEventListener('xiaoke:found', event => {
-  if (!active) return
-  player?.play('惊喜')
-  say('是' + items[event.detail].name + '！在「一起玩」里就能送给我。')
+  if (active) player?.play('惊喜')
+  say('是' + items[event.detail].name + '。帮我带回窗边的架子上吧。')
 })
-document.addEventListener('xiaoke:thought', () => player?.play('点头'))
 
 const picks = [
   ['/2026/10/29/大连游记/', '大连，八月的海', '我想去那家叫「飞向海边」的书店。你等日落，我陪你看书。'],
@@ -447,15 +677,39 @@ if (location.hash === '#xiaoke-bookmark') {
 book.onclick = () => reader.hidden ? openReader() : show()
 reader.querySelector('.xiaoke-next').onclick = recommend
 window.pjax?.refresh(reader)
-document.addEventListener('pjax:send', () => show())
+function silence() {
+  followUp = ''
+  recentPout = null
+  tapCount = 0
+  ending?.disconnect()
+  ending = null
+  clearTimeout(finishTimer)
+  clearTimeout(dwellTimer)
+  clearTimeout(greetingTimer)
+  clearTimeout(murmurTimer)
+  clearTimeout(messageTimer)
+  note.textContent = ''
+  show()
+}
+document.addEventListener('pjax:send', () => {
+  finished = false
+  silence()
+})
+for (const type of ['pjax:complete', 'pjax:error']) {
+  document.addEventListener(type, () => {
+    // 相邻两篇文章可能共用相同的布局，正文换完仍需重新绑定页尾。
+    if (!visible) return
+    requestAnimationFrame(() => {
+      if (visible) settleIn()
+    })
+  })
+}
 
 async function wear(code, manual = false) {
   if (closet.hasAttribute('aria-busy')) {
     if (manual) queued = code
     return
   }
-  clearTimeout(messageTimer)
-  note.textContent = ''
   closet.setAttribute('aria-busy', 'true')
   auto.disabled = true
   auto.setAttribute('aria-busy', 'true')
@@ -487,9 +741,20 @@ async function wear(code, manual = false) {
   }
 }
 
+function outfitAt(date) {
+  const hour = date.getHours()
+  if (hour < 6 || hour >= 22) return 'Q'
+  if (hour >= 19) return 'D'
+  if (hour >= 15 && [11, 0, 1].includes(date.getMonth())) return 'T'
+  if (hour < 9 || hour >= 17) return 'E'
+  return 'A'
+}
+
 function checkTime() {
-  if (!active || !player || closet.hasAttribute('aria-busy')) return
-  const code = player.clock(new Date())
+  if (!visible || closet.hasAttribute('aria-busy')) return
+  const date = new Date()
+  if (active) player?.clock(date)
+  const code = outfitAt(date)
   if (code === slot) return
   slot = code
   if (!locked && current !== code) wear(code)
@@ -500,9 +765,9 @@ async function start() {
   try {
     const { createPortrait } = await import('/xiaoke/player.js')
     player = await createPortrait(portrait.firstElementChild, {
-      room: Boolean(stage), bar, say, music: () => window.__blogAPlayer?.audio
+      room: Boolean(stage), say, respond, continueTalk, music: () => window.__blogAPlayer?.audio
     })
-    if (memory().rain && !bar) weather(true)
+    if (memory().rain) weather(true)
     if (pendingItem) hold(pendingItem)
   } catch (error) {
     console.warn('小克使用静态封面', error)
@@ -513,24 +778,30 @@ async function start() {
 function sync() {
   host.hidden = collapsed
   reopen.hidden = !collapsed
-  const visible = !collapsed && root.classList.contains('jiayu-companion') && !document.hidden
-  if (!visible) show()
-  active = visible && !reduced.matches
+  const wasVisible = visible
+  visible = !collapsed && root.classList.contains('jiayu-companion') && !document.hidden
+  const article = !stage && root.classList.contains('jiayu-reading')
+  if (!visible && wasVisible) silence()
+  if (visible && !wasVisible) settleIn()
+  active = visible && awake && !reduced.matches
   if (active && !started) start()
   checkTime()
   const restoring = active && player && player.outfit !== current
   if (restoring && !closet.hasAttribute('aria-busy')) wear(current)
-  const wasDisabled = portrait.disabled
-  portrait.disabled = act.disabled = !player || !active || restoring
-  if (wasDisabled !== portrait.disabled && !games.hidden) openGames()
+  const wasDisabled = act.disabled
+  act.disabled = !player || !active || restoring
+  portrait.classList.toggle('is-live', !act.disabled)
+  if (wasDisabled && !act.disabled && note.textContent) player.react(note.dataset.mood)
+  portrait.title = !started && !reduced.matches ? '点一下，唤醒小克' : '和小克说话'
+  if (wasDisabled !== act.disabled && !games.hidden) openGames()
   auto.disabled = !player || !active || closet.hasAttribute('aria-busy')
   if (act.disabled && !motions.hidden) show()
-  player?.visible(!portrait.disabled, root.classList.contains('jiayu-reading'))
+  player?.visible(!act.disabled, Boolean(stage) || article, root.classList.contains('jiayu-margin'))
 }
 
 function toggle(hide) {
   collapsed = hide
-  if (hide) localStorage.setItem('waifu-display', String(Date.now()))
+  if (hide) localStorage.setItem('waifu-display', 'hidden')
   if (!hide) localStorage.removeItem('waifu-display')
   sync()
   const target = hide ? reopen : close
@@ -565,9 +836,20 @@ motions.onclick = event => {
   player.play(item.dataset.motion)
 }
 portrait.onclick = event => {
-  if (event.detail) return
+  if (event.detail && !act.disabled) return
   show()
-  player.play('挥手')
+  const wake = !awake && !reduced.matches
+  if (wake) {
+    awake = true
+    sync()
+  }
+  if (!stage && root.classList.contains('jiayu-reading')) return respond('book')
+  if (continueTalk()) return
+  if (recall()) return
+  if (wake && firstVisitToday && !root.classList.contains('jiayu-margin')) {
+    return say('刚才看书看得有点入神。猜猜是哪篇？', '《19岁》。我还在想，下一局要带什么才能打得过坦克。', 'think', 'playful')
+  }
+  respond('tap')
 }
 document.addEventListener('pointerdown', event => {
   if (!host.contains(event.target) && menus.some(([, menu]) => !menu.hidden)) show()
@@ -583,7 +865,7 @@ host.addEventListener('focusout', event => {
   if (event.relatedTarget && !host.contains(event.relatedTarget)) show()
 })
 portrait.addEventListener('pointerdown', event => {
-  if (portrait.disabled || !event.isPrimary || event.button !== 0) return
+  if (act.disabled || !event.isPrimary || event.button !== 0) return
   show()
   const rect = portrait.getBoundingClientRect()
   portrait.setPointerCapture(event.pointerId)
@@ -598,11 +880,18 @@ portrait.addEventListener('pointercancel', cancelPress)
 portrait.addEventListener('lostpointercapture', cancelPress)
 window.addEventListener('blur', cancelPress)
 portrait.addEventListener('pointermove', event => {
-  if (portrait.disabled || !event.isPrimary || (event.pointerType !== 'mouse' && !event.buttons)) return
+  if (act.disabled || !event.isPrimary || (event.pointerType !== 'mouse' && !event.buttons)) return
   const rect = portrait.getBoundingClientRect()
   player.follow((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height)
 }, { passive: true })
-portrait.addEventListener('pointerleave', () => player?.away())
+portrait.addEventListener('pointerleave', () => {
+  if (!act.disabled) player.away()
+})
+new MutationObserver(() => {
+  if (!visible || Date.now() < quietUntil) return
+  aside(root.dataset.theme === 'dark' ? ['嗯，纸面没那么晃眼了。', '这下又有理由多看一会儿了。'] :
+    ['等一下，让眼睛适应一下。', '好了。刚才读到哪儿来着？'])
+}).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
 new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] })
 reduced.addEventListener('change', sync)
 document.addEventListener('visibilitychange', sync)

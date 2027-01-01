@@ -15,7 +15,7 @@
   if (window.__midnightBarResidentInit) return;
   window.__midnightBarResidentInit = true;
 
-  var BUILD_VER = '8f1090c66a';
+  var BUILD_VER = 'd2921d83e5';
   var PROFILE_KEY = 'midnightBar.v1';
   var LEGACY_MEM_KEY = 'jiayu_midnight_bar_v4';
   var LEGACY_SESS_KEY = 'jiayu_midnight_bar_session_v4';
