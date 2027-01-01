@@ -1,15 +1,11 @@
-import { roomURL, barURL, memory, remember, items, icon, give, collect } from '/js/xiaoke-life.js'
-import { hold, weather, say } from '/js/xiaoke.js'
+import { memory, remember, items, icon, give, collect } from '/js/xiaoke-life.js'
+import { hold, weather, say, listenToRecords } from '/js/xiaoke.js'
 
-const bar = new URLSearchParams(location.search).has('bar')
 const nav = document.querySelector('#xiaoke-stage nav')
 const drawer = document.getElementById('drawer')
 const paper = drawer.querySelector('section')
 const places = document.getElementById('places')
 const windowPane = document.querySelector('.window')
-const title = bar ? '零时海吧 · 夜谈' : '小克的房间'
-document.title = document.querySelector('h1').textContent = title
-document.body.classList.toggle('bar', bar)
 const time = document.querySelector('time')
 function clock() {
   const now = new Date()
@@ -64,6 +60,13 @@ function diary() {
   open('窗边日记')
   const data = memory()
   if (!data.notes.length) paragraph('今天把窗边的位置收拾出来了。等你读完一篇，翻到末尾，听听我的页边话吧。')
+  if (!data.found.includes('bill')) {
+    entry('取出夹页里的小票', () => {
+      collect('bill')
+      close()
+      say('这张小票居然还在。帮我收到陈列架上吧。')
+    }, 'bill')
+  }
   for (const note of data.notes) {
     const date = document.createElement('small')
     date.textContent = note.day
@@ -79,7 +82,7 @@ function shelf() {
   const data = memory()
   for (const [key, item] of Object.entries(items)) {
     if (!data.found.includes(key)) {
-      entry('去' + item.place + '找找 ↗', item.url)
+      entry('去' + item.place + '找找 ↗', key === 'bill' ? diary : item.url)
       continue
     }
     const owned = data.given.includes(key)
@@ -103,7 +106,7 @@ function rain(on) {
     windowPane.append(drop)
   }
 }
-if (!bar) rain(memory().rain)
+rain(memory().rain)
 
 function windowView() {
   open('窗外的海')
@@ -125,7 +128,7 @@ function windowView() {
 }
 
 function record() {
-  open(bar ? '钢琴旁的唱片' : '唱片机')
+  open('唱片机')
   const player = window.__blogAPlayer
   const list = player.list
   const track = list.audios[list.index]
@@ -143,75 +146,14 @@ function record() {
 
 function refreshRecord() {
   if (!drawer.hidden && paper.querySelector('img')) record()
-  if (bar && !window.__blogAPlayer.audio.paused) revealNote()
-}
-
-function guestBook() {
-  const data = memory()
-  open('琴谱里的纸条')
-  const lines = [
-    '那晚我躲在钢琴后面，等最后一班船。汐明明看见了，却只把店里的钟往回拨了五分钟。',
-    '后来我才知道，末班船早就开走了。她只是怕我连告别的时间都没有。',
-    '所以我在小票背面写了一句「下次两个人来」。咦，你说那是汐的字？'
-  ]
-  if (data.song) {
-    lines.forEach(paragraph)
-    return
-  }
-  function read(index) {
-    open('琴谱里的纸条')
-    paragraph(lines[index])
-    if (index < 2) return entry(index ? '那张小票呢？' : '赶上船了吗？', () => read(index + 1))
-    remember({ ...memory(), song: true }, '零时海吧的钟慢了五分钟。今晚，终于有两个人一起听完了这首歌。')
-    entry('把纸条夹回去', close)
-  }
-  read(0)
-}
-
-function revealNote() {
-  if (!memory().drink || nav.querySelector('.music-note')) return
-  spot('琴谱里的纸条', 82, 45, guestBook, 'music-note')
-  say('琴谱里，好像夹着一张纸条。')
-}
-
-function drink() {
-  const data = memory()
-  open('今晚喝什么')
-  if (data.drink) {
-    paragraph('小克面前放着一杯' + data.drink + '。')
-    if (!data.found.includes('bill')) {
-      entry('拿起杯底的小票', () => {
-        collect('bill')
-        close()
-        say('别弄丢了。回房间放在陈列架上吧。')
-      }, 'bill')
-    }
-    entry('给钢琴旁的唱片翻个面', record)
-  }
-  for (const [name, text] of [
-    ['海盐青柠苏打', '有一点咸。像那年夏天，风把海水吹到了嘴角。'],
-    ['零时星海', '等气泡浮上来……看，星星都到杯口了。'],
-    ['晚潮热托迪', '捧在手里慢慢暖着就好。我还不想回去。']
-  ]) {
-    entry(name, () => {
-      const next = memory()
-      next.drink = name
-      remember(next)
-      close()
-      nav.querySelector('.order').classList.add('drink')
-      if (name === '晚潮热托迪') hold('tea')
-      say(text + ' 杯底好像压着什么。')
-      if (!window.__blogAPlayer.audio.paused) revealNote()
-    })
-  }
 }
 
 const actions = []
-function spot(name, x, y, action, extra = '') {
+function spot(name, x, y, action) {
   actions.push([name, action])
   const link = typeof action === 'string'
   const target = document.createElement(link ? 'a' : 'button')
-  target.className = 'spot ' + extra
+  target.className = 'spot'
   target.style.left = x + '%'
   target.style.top = y + '%'
   target.setAttribute('aria-label', name)
@@ -223,31 +165,21 @@ function spot(name, x, y, action, extra = '') {
   nav.append(target)
 }
 
-if (bar) {
-  spot('回房间', 12, 54, roomURL)
-  spot('找汐点单', 29, 61, '/midnight-bar/')
-  spot('酒单与杯底', 61, 61, drink, 'order')
-  spot('放一张唱片', 79, 62, record)
-  if (memory().drink) nav.querySelector('.order').classList.add('drink')
-  if (memory().song) revealNote()
-}
-if (!bar) {
-  spot('衣柜', 6, 49, () => {
-    close()
-    document.querySelector('.xiaoke-change').click()
-  })
-  spot('陈列架', 19, 39, shelf)
-  spot('唱片机', 13, 80, record)
-  spot('窗景', 34, 32, windowView)
-  spot('零时海吧', 90, 43, barURL)
-  spot('冲杯热茶', 83, 71, () => {
-    close()
-    hold('tea')
-    say('先暖暖手。你的那杯也放在桌上了。')
-  })
-  spot('窗边日记', 84, 85, diary)
-  spot('光阴长河', 68, 61, '/now/')
-}
+spot('衣柜', 6, 49, () => {
+  close()
+  document.querySelector('.xiaoke-change').click()
+})
+spot('陈列架', 19, 39, shelf)
+spot('唱片机', 13, 80, record)
+spot('窗景', 34, 32, windowView)
+spot('零时海吧', 90, 43, '/midnight-bar/')
+spot('冲杯热茶', 83, 71, () => {
+  close()
+  hold('tea')
+  say('先暖暖手。你的那杯也放在桌上了。')
+})
+spot('窗边日记', 84, 85, diary)
+spot('光阴长河', 68, 61, '/now/')
 
 places.onclick = () => {
   if (places.getAttribute('aria-expanded') === 'true') return close()
@@ -258,7 +190,8 @@ places.onclick = () => {
 }
 document.addEventListener('DOMContentLoaded', () => {
   const player = window.__blogAPlayer
-  for (const event of ['play', 'pause', 'listswitch']) player.on(event, () => queueMicrotask(refreshRecord))
-  if (!bar && location.hash === '#shelf') shelf()
-  if (!bar && location.hash === '#diary') diary()
+  for (const event of ['play', 'pause']) player.on(event, () => queueMicrotask(refreshRecord))
+  listenToRecords(player, refreshRecord)
+  if (location.hash === '#shelf') shelf()
+  if (location.hash === '#diary') diary()
 })

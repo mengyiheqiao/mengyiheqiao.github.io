@@ -4,9 +4,10 @@ import { VRMLoaderPlugin, VRMSpringBoneCollider, VRMSpringBoneColliderShapeCapsu
 import { actor, Direction, finishPortrait, windField } from 'portrait/perform.mjs'
 import { contactVolumes } from 'portrait/presence.mjs'
 import { Response as Quiet } from 'portrait/tracking.mjs'
-import { scheduled } from 'portrait/wardrobe.mjs'
 import { wardrobe } from './wardrobe.mjs'
 import { keepsakes, throwHand } from './props.mjs'
+
+const faces = { playful: '调皮', peek: '偷看', sigh: '无奈', fond: '宠溺', focus: '认真', surprise: '惊喜' }
 
 async function loadModel(loader, name) {
   const response = await fetch('/xiaoke/' + name + '.bin')
@@ -15,7 +16,7 @@ async function loadModel(loader, name) {
   return loader.parseAsync(await new Response(stream).arrayBuffer(), '')
 }
 
-export async function createPortrait(canvas, { room, bar, music, say } = {}) {
+export async function createPortrait(canvas, { room, music, say, respond, continueTalk } = {}) {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
   if (!context) throw Error('当前浏览器未开启 WebGL 2')
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true })
@@ -42,7 +43,7 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
   finishPortrait(T, model, scene)
   const volumes = contactVolumes(T, { VRMSpringBoneCollider, VRMSpringBoneColliderShapeCapsule }, model)
   const pose = actor(T, model)
-  // actor 最后添加的凳子和桌子，在房间里由窗台和吧台代替。
+  // actor 最后添加的凳子和桌子，在房间里由窗台代替。
   if (room) model.scene.remove(...model.scene.children.slice(-2))
   const props = keepsakes(scene, model, camera)
   // 在原有表情上叠加鼓腮，给按压回弹保留独立的顶点位移。
@@ -80,8 +81,6 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
   life.reachAt = life.next
   const aim = new T.Vector2()
   const eyes = new T.Vector2()
-  const gestures = ['挥手', '歪头', '点头', '靠近']
-  let gesture = 0
   let time = 0
   let reading = Boolean(room)
   let bookAt = room ? life.range(2.2, 3.6) : life.range(16, 26)
@@ -91,6 +90,9 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
   let response = 0
   let last = 0
   let frame = 0
+  let shown = false
+  let margin = false
+  let restAt = Infinity
   let press = null
   let leftAt = Date.now()
   let hiddenAt = 0
@@ -110,10 +112,14 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
   let sway = 0
   let napAt = Infinity
   let waveAfter = 0
+  let lastWave = -Infinity
   let raisedHand = false
   let petting = 0
   let pokes = 0
   let pokedAt = -Infinity
+  let sulk
+  let spokenAt = -Infinity
+  let mood = ''
   const pokePoint = new T.Vector2()
   let recoil = 1
   let pout = 0
@@ -169,59 +175,79 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     model.contact19.release(cancel)
     if (cancel) return
     if (touch.zone === 'palm' && touch.dragged) {
+      respond('hand')
       director.cue('害羞', time)
       return
     }
     if (touch.highFive && !touch.dragged && time - touch.at < .7) {
       highFiveAt = time
       picker.ray.at(1, sparks.position)
+      respond('five')
       director.conduct({ body: '轻笑', face: '眨眼' }, time)
       return
     }
     // 轻触后脸会偏开，允许在原位置继续点，拖过头发则仍按抚摸处理。
     const repeat = pokes && Math.hypot(touch.x - pokePoint.x, touch.y - pokePoint.y) < .042
-    if (!touch.dragged && (touch.zone === 'cheek' || repeat)) {
+    if (!touch.dragged && (touch.zone === 'cheek' || touch.zone === 'body' || repeat)) {
       if (pokes === 3) return
+      if (pokes === 1 && time - pokedAt > .9 && continueTalk()) {
+        pokes = 0
+        return
+      }
       pokes++
       pokedAt = time
-      if (touch.zone === 'cheek') {
+      if (touch.zone === 'cheek' || touch.zone === 'body') {
         pokePoint.set(touch.x, touch.y)
         recoil = -touch.dir
       }
       laughAt = Infinity
+      if (pokes === 1 && touch.zone === 'body') {
+        respond(journal.visible ? 'book' : 'tap')
+        life.respond(time, 'body', touch.dir)
+        return
+      }
+      respond(['', 'poke', 'pout', 'cross'][pokes])
       if (pokes < 3) return life.pause(time, 4, true)
-      if (reading && journal.visible) bookAt = time + 7
-      return director.cue('抱臂', time, false, 1, 1.18)
+      sulk = {
+        peekAt: time + life.range(2.1, 2.5),
+        watchAt: Infinity,
+        caughtAt: Infinity,
+        calmAt: time + life.range(6.9, 7.5)
+      }
+      if (activity) activity.end = Math.min(activity.end, time + .36)
+      if (reading && journal.visible) bookAt = sulk.calmAt + 1
+      director.cue('抱臂', time, false, 1, 1.18)
+      director.autoAfter = Math.max(director.autoAfter, sulk.calmAt + 1)
+      return
     }
     if (touch.zone === 'crown' && touch.travel >= .12) {
+      if (activity && ['tea', 'cookie', 'phone'].includes(activity.name)) {
+        activity.end = Math.min(activity.end, time + .36)
+      }
       if (touch.travel > .65 && touch.travel > time - touch.at) {
-        if (pokes < 3) director.cue('摇头', time)
-        return
+        return respond('muss')
       }
       const makingUp = pokes >= 2
       pokes = 0
       laughAt = makingUp ? time + 1.1 : Infinity
-      return director.cue(makingUp ? '偷看' : '害羞', time)
+      if (makingUp) director.cue('偷看', time)
+      return respond(makingUp ? 'forgive' : 'pet')
     }
     if (pokes === 3 || laughAt !== Infinity) return
-    if (touch.zone === 'body') return notice(true)
+    if (touch.zone === 'locks' || touch.zone === 'crown') respond('locks')
+    if (touch.zone === 'head') respond('tap')
     if (time >= director.busyUntil && !life.reaching && !life.rhythm.anchor) {
       life.respond(time, touch.zone === 'crown' ? 'locks' : touch.zone, touch.dir)
     }
   }
 
-  function notice(tapped, away = 0) {
+  function notice(away) {
     noticeAt = Infinity
     attention = time + 1.8
     nextNotice = time + 9
     if (life.settled) life.pause(time, 4, true)
     if (life.reaching || life.rhythm.anchor || director.seat !== Number(director.seated)) return
-    if (!tapped) {
-      if (!life.moving && !director.clips.length) life.respond(time, 'hover', Math.sign(aim.x) || 1, away)
-      return
-    }
-    director.conduct({ body: gestures[gesture], face: '微笑' }, time)
-    gesture = (gesture + 1) % gestures.length
+    if (!life.moving && !director.clips.length) life.respond(time, 'hover', Math.sign(aim.x) || 1, away)
   }
 
   function tease(x, y) {
@@ -245,12 +271,12 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
   }
 
   function wave(x, y) {
-    if (time < waveAfter || y > .65 || pokes === 3 || laughAt !== Infinity) {
+    if (time < waveAfter || time - lastWave < 45 || y > .55 || pokes || laughAt !== Infinity) {
       sweep = null
       return
     }
     const now = performance.now()
-    if (!sweep || now - sweep.start > 1500 || Math.abs(y - sweep.y) > .22) {
+    if (!sweep || now - sweep.start > 1600 || Math.abs(y - sweep.y) > .14) {
       sweep = { start: now, x, y, direction: 0, passes: 0 }
       return
     }
@@ -259,12 +285,13 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
       sweep.x = x
       return
     }
-    if (Math.abs(dx) < .2) return
+    if (Math.abs(dx) < .28) return
     sweep.x = x
     sweep.direction = Math.sign(dx)
     sweep.passes++
-    if (sweep.passes < 3) return
+    if (sweep.passes < 4) return
     sweep = null
+    lastWave = time
     waveAfter = time + 5
     pokes = 0
     gaze = null
@@ -284,20 +311,32 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     const end = time + (choice ? 4.1 : 5.6)
     activity = { name, choice, reveal, start: time, end }
     director.autoAfter = life.next = nextNotice = end + 1
-    dailyAt = end + life.range(26, 44)
+    dailyAt = end + life.range(54, 96)
   }
 
   function draw(delta) {
     const firstFrame = time === 0
     time += delta
     const elapsed = time - pokedAt
-    if (elapsed > (pokes === 3 ? 6 : 3)) pokes = 0
+    if (pokes < 3 && elapsed > 3) pokes = 0
+    if (pokes === 3 && time >= sulk.watchAt) {
+      sulk.caughtAt = time
+      sulk.watchAt = Infinity
+      sulk.calmAt += .8
+    }
+    if (pokes === 3 && !press && time >= sulk.calmAt) {
+      pokes = 0
+      const caught = sulk.caughtAt !== Infinity
+      director.remember(caught ? '害羞' : '微笑', time, .52, .9)
+      respond(caught ? 'caught' : 'calmed')
+    }
     if (time >= laughAt) {
       laughAt = Infinity
       director.cue('轻笑', time)
     }
     if (gaze && time >= gaze.at) {
       const shy = gaze.met
+      if (shy) respond('gaze')
       director.cue(shy ? '害羞' : '认真注视', time)
       attention = time + 2
       gaze.met = true
@@ -305,23 +344,23 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     }
     const previous = life.event
     if (activity && time >= activity.end) activity = null
-    const free = !activity && !previous && !life.rhythm.anchor && !life.after && !director.clips.length && !press &&
+    const free = !pokes && !activity && !previous && !life.rhythm.anchor && !life.after && !director.clips.length && !press &&
       time > Math.max(director.autoAfter, director.lastSignal + 5.1)
     if (free) director.seated = reading
-    if (free && director.seat === Number(reading) && (readRequested || (!bar && time >= bookAt))) {
+    if (free && director.seat === Number(reading) && (readRequested || time >= bookAt)) {
       life.audition(time, '翻读随身书')
       readRequested = false
     }
-    if (free && !life.event && time >= dailyAt) {
+    if (free && !margin && !life.event && time >= dailyAt) {
       const items = ['cookie', 'phone']
-      if (winter || bar) items.unshift('tea')
+      if (winter) items.unshift('tea')
       if (raining) items.unshift('rain')
       begin(items[daily++ % items.length])
     }
-    if (time >= noticeAt) notice(false, (Date.now() - leftAt) / 1000)
+    if (time >= noticeAt) notice((Date.now() - leftAt) / 1000)
     const late = life.rhythm.hour >= 22 || life.rhythm.hour < 6
     const settled = time > 90
-    life.mode = late || (reading && settled) ? 'still' : 'easy'
+    life.mode = late || margin || (reading && settled) ? 'still' : 'easy'
     const action = director.step(time, delta, quiet)
     const age = activity ? time - activity.start : 0
     const amount = activity ? T.MathUtils.smoothstep(age, .22, .86) *
@@ -374,14 +413,42 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     eyes.lerp(aim, 1 - Math.exp(-delta * 7))
     response = T.MathUtils.damp(response, time < attention ? 1 : 0, 5, delta)
     const focus = action.inspect || 0
-    action.pointerX = 6 * eyes.x * (1 - focus)
-    action.pointerY = 4 * eyes.y * (1 - focus)
+    action.pointerX = 4.4 * eyes.x * (1 - focus)
+    action.pointerY = 3 * eyes.y * (1 - focus)
     action.cameraYaw = angle
     action.turn += (12 + eyes.x * 3.4 + 3 * response) * (1 - focus)
     action.tilt += .28
     action.weight += .23
     action.lean += .09
     action.smile += .15 * (1 - focus) + .26 * response
+    // 说话只叠加短暂的眼神和表情，给翻书、拉手和游戏让出动作。
+    const speaking = time - spokenAt
+    if (speaking < 2.6 && !press && !activity && pokes < 2 && time - dizzyAt > 2.7) {
+      const easeIn = T.MathUtils.smoothstep(speaking, 0, .32)
+      const easeOut = 1 - T.MathUtils.smoothstep(speaking, 1.55, 2.6)
+      const busy = Math.max(action.book || 0, action.wave, action.stretch || 0, pull, petting)
+      const strength = easeIn * easeOut * (1 - busy)
+      const pause = T.MathUtils.smoothstep(speaking, .44, .96)
+      const blink = Math.max(0, 1 - Math.abs(speaking - .62) / .13)
+      if (mood === 'think') {
+        action.glance -= .74 * (1 - pause) * strength
+        action.tilt -= .52 * strength
+        action.blink = Math.max(action.blink, blink * strength)
+        action.meet = Math.max(action.meet || 0, pause * strength)
+        action.smile += .26 * pause * strength
+      }
+      if (mood === 'warm') {
+        action.meet = Math.max(action.meet || 0, .88 * strength)
+        action.nod += .48 * Math.sin(Math.min(1, speaking / .82) * Math.PI) * strength
+        action.smile += .47 * strength
+        action.squint += .21 * pause * strength
+      }
+      if (mood === 'pout') {
+        action.glance += .8 * strength
+        action.smile *= 1 - strength
+        action.serious += .45 * strength
+      }
+    }
     if (late && action.book && time > napAt) {
       const sleepy = T.MathUtils.smoothstep(time - napAt, 0, 2) * action.book
       action.blink = Math.max(action.blink, sleepy)
@@ -439,15 +506,39 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
       action.tilt += .52 * recoil * startle
       action.glance -= .65 * recoil * startle
     }
-    pout = T.MathUtils.damp(pout, pokes >= 2 ? 1 : 0, 8, delta)
+    let turned = 0
+    let puff = pokes >= 2 ? 1 : 0
+    if (pokes === 3) {
+      const looking = time - sulk.peekAt
+      const caught = time - sulk.caughtAt
+      const remaining = sulk.calmAt - time
+      // 眼睛先回来，头跟上半拍。对上视线时先眨眼，再低头躲开。
+      const back = T.MathUtils.smoothstep(looking, 0, .23)
+      const peek = back * (1 - T.MathUtils.smoothstep(caught, .05, .25))
+      const shy = T.MathUtils.smoothstep(caught, .08, .48) * (1 - T.MathUtils.smoothstep(caught, .86, 1.72))
+      const relax = T.MathUtils.smoothstep(remaining, .25, 2.2)
+      const glance = peek * relax
+      const turnBack = T.MathUtils.smoothstep(looking, .31, 1.02) * (1 - T.MathUtils.smoothstep(caught, .13, .62))
+      turned = (1 - .42 * turnBack) * relax
+      puff = (1 - .28 * peek - .19 * shy) * T.MathUtils.smoothstep(remaining, .48, 2.95)
+      action.fixation = Math.max(action.fixation, glance, shy)
+      action.pupilReturn = Math.max(action.pupilReturn, glance)
+      action.glance -= recoil * 1.65 * glance
+      action.sideBrow += .31 * glance
+      action.blink = Math.max(action.blink, 1 - Math.abs(caught - .16) / .115)
+      action.vertical += .83 * shy
+      action.nod += .98 * shy
+      action.tilt += recoil * (.32 * glance + .44 * shy)
+      action.smile += .52 * (1 - relax) * T.MathUtils.smoothstep(remaining, 0, .9)
+    }
+    pout = T.MathUtils.damp(pout, puff, 8, delta)
     action.smile *= 1 - pout
     action.serious += .82 * pout
     action.nod -= .6 * pout
-    const turned = pokes === 3 ? 1 - T.MathUtils.smoothstep(elapsed, 4.2, 5.9) : 0
     dodge = T.MathUtils.damp(dodge, turned, 5, delta)
     action.turn += recoil * (5 * pout + 23 * dodge)
     action.lean -= .55 * dodge
-    action.glance += recoil * dodge * (1 - 2 * T.MathUtils.smoothstep(elapsed, 2.5, 3))
+    action.glance += recoil * dodge
     const intro = 1 - T.MathUtils.smoothstep(time, Math.min(.45, introEnd - .3), introEnd)
     action.clasp = Math.max(action.clasp || 0, intro * (1 - action.seat) * (1 - action.wave))
     pose(time, quiet, action)
@@ -474,27 +565,59 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     camera.right = .365 + .045 * action.wave
     camera.zoom = 1.09 - .22 * raised - .055 * action.wave + .05 * action.seat
     if (room) {
-      camera.position.y = bar ? .87 : .82 - .11 * action.seat
-      camera.zoom = bar ? .94 : .52
+      camera.position.y = .82 - .11 * action.seat
+      camera.zoom = .52
     }
     camera.zoom += .054 * pull
     if (!room && activity?.name === 'rain') camera.zoom -= .39 * amount
     camera.updateProjectionMatrix()
     renderer.render(scene, camera)
+    // 保留最后一帧。等她睁眼、落手或坐稳后再停，避免把动作截在半途。
+    if (time < restAt || press || pokes || activity || director.clips.length || life.after) return false
+    if (action.blink > .08 || action.wink > .08 || director.seat !== Number(reading)) return false
+    if (!life.event) return true
+    if (!life.settled) return false
+    const page = (time - life.event.t) / life.event.d
+    return life.event.key !== 'book' || page < .44 || page > .59
   }
 
   function tick(now) {
-    frame = requestAnimationFrame(tick)
     const elapsed = now - last
-    if (elapsed < 1000 / 30 - 1) return
-    last = now
-    draw(Math.min(.12, elapsed / 1000))
+    if (elapsed >= 1000 / 30 - 1) {
+      last = now
+      if (draw(Math.min(.12, elapsed / 1000))) {
+        frame = 0
+        return
+      }
+    }
+    frame = requestAnimationFrame(tick)
   }
 
+  function wake() {
+    if (!shown) return
+    if (!room) restAt = time + (margin ? 12 : 45)
+    if (frame) return
+    last = performance.now()
+    frame = requestAnimationFrame(tick)
+  }
+
+  if (!room) music()?.addEventListener('play', wake)
   renderer.setSize(room ? 760 : 480, room ? 960 : 606, false)
   draw(1 / 60)
   return {
     get outfit() { return outfits.current },
+    react(feeling) {
+      wake()
+      spokenAt = time
+      mood = feeling
+      if (activity?.choice || press || pokes >= 2 || time - dizzyAt < 2.7) return
+      if (life.settled) life.pause(time, 3, true)
+      const face = faces[feeling]
+      if (!face || (life.reaching && !life.settled)) return
+      const strength = feeling === 'focus' ? .58 : .84
+      director.remember(face, time, strength, .9)
+      director.overlay(face, time, strength, .9)
+    },
     showItem: begin,
     duel(reveal) {
       begin('duel', ['石头', '剪刀', '布'][Math.floor(Math.random() * 3)], reveal)
@@ -509,9 +632,6 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
       life.rhythm.hour = hour
       props.clock(date)
       winter = [11, 0, 1].includes(date.getMonth())
-      if (winter && hour >= 15 && hour < 19) return 'T'
-      const code = scheduled(hour)
-      return code === 'T' ? 'E' : code
     },
     async wear(code) {
       if (code === outfits.current) return
@@ -520,25 +640,29 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
       outfits.wear(code, garment)
       draw(1 / 60)
     },
-    visible(active, article) {
+    visible(active, article, inMargin) {
+      if (shown === active && margin === inMargin && reading === article) return
+      margin = inMargin
       if (active && reading !== article) {
         reading = article
         const cooldown = (life.lastUsed.get('book') ?? -Infinity) + 70
         bookAt = Math.max(cooldown, time + (reading ? life.range(2.2, 3.6) : life.range(16, 26)))
       }
-      if (active === Boolean(frame)) return
+      const returning = !shown && active
+      shown = active
       if (active) {
         const elapsed = Date.now() - hiddenAt
-        if (hiddenAt && elapsed > 75000) notice(false, elapsed / 1000)
-        last = performance.now()
-        frame = requestAnimationFrame(tick)
+        if (returning && hiddenAt && elapsed > 75000) notice(elapsed / 1000)
+        wake()
         return
       }
       cancelAnimationFrame(frame)
       frame = 0
+      spokenAt = -Infinity
       sweep = null
       circle = null
       gaze = null
+      if (pokes === 3) director.cue('自然', time)
       pokes = 0
       pout = 0
       dodge = 0
@@ -551,8 +675,10 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
       aim.set(0, 0)
     },
     press(x, y, strength) {
+      wake()
       sweep = null
       gaze = null
+      if (pokes === 3) sulk.watchAt = Infinity
       noticeAt = Infinity
       nextNotice = time + 4
       const hit = pick(x, y)
@@ -572,6 +698,7 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     },
     release,
     follow(x, y) {
+      wake()
       if (press) {
         if (Math.hypot(x - press.x, y - press.y) > .05) press.dragged = true
         if (press.zone === 'crown') {
@@ -587,16 +714,28 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
       aim.set(2 * x - 1, y * 1.6 - .4).clampScalar(-1, 1)
       if (activity?.name === 'cookie' && time - activity.start > .7 && activity.end > time + .36) {
         activity.end = Math.min(activity.end, time + .36)
+        respond('cookie')
         director.cue('害羞', time)
       }
       if (activity) return
-      tease(x, y)
-      wave(x, y)
-      if (pokes || laughAt !== Infinity) return
+      if (pokes !== 3) {
+        tease(x, y)
+        wave(x, y)
+        if (pokes || laughAt !== Infinity) return
+      }
       eyeCenter.setFromMatrixPosition(leftEye.matrixWorld)
         .lerp(eyePoint.setFromMatrixPosition(rightEye.matrixWorld), .5).project(camera)
       const dx = x - (eyeCenter.x + 1) / 2
       const dy = y - (1 - eyeCenter.y) / 2
+      if (pokes === 3) {
+        if (sulk.caughtAt !== Infinity) return
+        if (Math.abs(dx) > .11 || Math.abs(dy) > .055 || time > sulk.calmAt - 2.5) {
+          sulk.watchAt = Infinity
+          return
+        }
+        if (sulk.watchAt === Infinity) sulk.watchAt = Math.max(sulk.peekAt, time) + .22
+        return
+      }
       if (Math.abs(dx) <= .093 && Math.abs(dy) <= .04 && (gaze || time >= director.busyUntil)) {
         gaze ??= { at: time + .8, met: false }
         noticeAt = Infinity
@@ -608,6 +747,7 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     away() {
       circle = null
       gaze = null
+      if (pokes === 3) sulk.watchAt = Infinity
       sweep = null
       leftAt = Date.now()
       noticeAt = Infinity
@@ -615,6 +755,7 @@ export async function createPortrait(canvas, { room, bar, music, say } = {}) {
     },
     play(name) {
       if (activity?.reveal) return
+      wake()
       activity = null
       gaze = null
       pokes = 0

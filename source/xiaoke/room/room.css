@@ -12,7 +12,6 @@ body {
   background: #201821;
   font: 15px/1.75 "PingFang SC", "Microsoft YaHei", sans-serif;
 }
-body.bar { --scene: url("/midnight-bar/assets/bg-counter.webp"); }
 body::before {
   content: "";
   position: fixed;
@@ -29,7 +28,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffbb67; outline-offs
   aspect-ratio: 16/9;
   isolation: isolate;
 }
-#xiaoke-stage::before, .counter {
+#xiaoke-stage::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -37,7 +36,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffbb67; outline-offs
   transition: filter 2.5s;
 }
 .morning #xiaoke-stage::before { filter: brightness(1.08) saturate(.84); }
-.night:not(.bar) #xiaoke-stage::before { filter: brightness(.79) saturate(.87); }
+.night #xiaoke-stage::before { filter: brightness(.79) saturate(.87); }
 .window {
   position: absolute;
   inset: 12% 27% 40%;
@@ -61,13 +60,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffbb67; outline-offs
 }
 .rain .window { background-color: #32618470; }
 @keyframes drops { to { transform: translate(-36px, 1500%); } }
-.counter, .bar .window { display: none; }
-.bar .counter {
-  display: block;
-  background: url("/midnight-bar/assets/fg-counter-bar.webp") center / cover;
-  z-index: 4;
-  pointer-events: none;
-}
 #xiaoke-stage #waifu {
   display: block !important;
   position: absolute;
@@ -79,9 +71,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffbb67; outline-offs
 }
 #xiaoke-stage #waifu:has([aria-expanded="true"], .xiaoke-note:not(:empty)) { z-index: 8; }
 #xiaoke-stage .xiaoke-portrait { filter: drop-shadow(1px 5px 7px #31130a80); }
-.bar #xiaoke-stage .xiaoke-portrait { clip-path: inset(0 0 37%); }
-#xiaoke-stage .xiaoke-portrait:disabled { background-position: center bottom; background-size: 66% auto; }
-#xiaoke-stage .xiaoke-close, .bar #waifu .xiaoke-change { display: none; }
+#xiaoke-stage .xiaoke-portrait:not(.is-live) { background-position: center bottom; background-size: 66% auto; }
+#xiaoke-stage .xiaoke-close { display: none; }
 #xiaoke-stage .xiaoke-tools {
   top: 30%;
   right: 15%;
@@ -89,7 +80,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffbb67; outline-offs
   transform: none;
   pointer-events: auto;
 }
-#waifu :is(#xiaoke-reader, #xiaoke-play, #xiaoke-looks, #xiaoke-actions, .xiaoke-note):not([hidden], :empty) {
+#waifu :is(#xiaoke-reader, #xiaoke-play, #xiaoke-looks, #xiaoke-actions):not([hidden], :empty) {
   bottom: auto;
   right: 91%;
   top: 24%;
@@ -98,7 +89,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ffbb67; outline-offs
   background: #30212aee;
   color: var(--paper);
 }
-#waifu .xiaoke-note:not(:empty) { line-height: 1.85; font-size: 15px; }
+#waifu .xiaoke-note:not(:empty) {
+  bottom: 85%;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 0;
+  width: max-content;
+  max-width: min(78vw, 268px);
+  font-size: clamp(13px, 1.1vw, 15px);
+}
+#waifu .xiaoke-note:not(:empty)::after { left: calc(50% - 6px); }
 header {
   position: fixed;
   inset: 0 0 auto;
@@ -142,10 +143,10 @@ time { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: .0
   color: #fff3c8;
   font-size: 17px;
   background: #43201e80;
-  box-shadow: 0 0 18px #ffb546a6;
-  animation: shine 3s ease-in-out infinite;
+  opacity: .35;
+  transition: opacity .2s;
 }
-@keyframes shine { 55% { box-shadow: 0 0 0 7px #ffe2aa31, 0 0 16px #ffe097b3; } }
+.spot:hover::before, .spot:focus-visible::before, .explore .spot::before { opacity: 1; }
 .spot span {
   visibility: hidden;
   position: absolute;
@@ -158,16 +159,6 @@ time { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: .0
   font-size: 14px;
 }
 .spot:hover span, .spot:focus-visible span, .explore .spot span { visibility: visible; }
-.spot.drink::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  bottom: 30%;
-  height: 165%;
-  width: 140%;
-  z-index: -1;
-  background: url("/midnight-bar/assets/prop-tide-goblet.webp") center bottom / contain no-repeat;
-}
 #drawer {
   position: fixed;
   z-index: 10;
@@ -211,7 +202,7 @@ time { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: .0
   time { display: none; }
   #places, header a { font-size: 13px; padding: 6px 11px; }
   #drawer { inset: auto 4vw 4dvh; width: 92vw; transform: none; max-height: 53dvh; }
-  #waifu :is(#xiaoke-reader, #xiaoke-play, #xiaoke-looks, #xiaoke-actions, .xiaoke-note):not([hidden], :empty) {
+  #waifu :is(#xiaoke-reader, #xiaoke-play, #xiaoke-looks, #xiaoke-actions):not([hidden], :empty) {
     position: absolute;
     top: 76%;
     left: 50%;
@@ -223,10 +214,16 @@ time { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: .0
   #xiaoke-stage .xiaoke-tools { right: 2%; top: 17%; }
 }
 @media (max-height: 530px) {
+  #waifu .xiaoke-note:not(:empty) {
+    bottom: 76%;
+    max-width: min(76vw, 320px);
+    padding: 6px 11px;
+  }
   header { padding-top: 5px; }
   #xiaoke-stage .xiaoke-tools { right: 5%; top: 18%; }
   #drawer { padding: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spot::before, .window i { animation: none; }
+  .spot::before { transition: none; }
+  .window i { animation: none; }
 }

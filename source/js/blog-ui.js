@@ -151,24 +151,27 @@
   const layoutObserver = new ResizeObserver(scheduleCover)
   let layout = null
   let cover = null
+  let reading = false
   let frame = 0
 
   function syncCover() {
     frame = 0
     const bounds = layout.getBoundingClientRect()
-    // 给右侧浮动工具栏和正文边缘留出空间，不改文章本身的宽度。
-    const gap = Math.floor(root.clientWidth - bounds.right - 60)
-    const fits = gap >= 140
-    const onCover = cover && bounds.top >= (fits ? window.innerHeight - 28 : 74)
+    const gap = Math.floor(root.clientWidth - bounds.right)
+    const onCover = cover && bounds.top >= window.innerHeight - 28
     const visible = layout.isConnected && bounds.width > 0 && !document.hidden &&
       window.innerWidth > 768 && !root.classList.contains('wy-splash-on') &&
-      (onCover || fits)
+      !document.body.classList.contains('read-mode')
     const margin = visible && !onCover
-    if (margin) root.style.setProperty('--xiaoke-gap', Math.min(194, gap) + 'px')
-    const lift = visible && !fits ? Math.max(0, window.innerHeight - bounds.top) : 0
-    root.style.setProperty('--xiaoke-lift', lift + 'px')
+    // 右边放不下两列时，把小克放在工具栏下方。
+    const compact = margin && gap < 192
+    if (margin) {
+      const width = compact ? Math.max(64, Math.min(126, gap - 6)) : Math.min(194, gap - 60)
+      root.style.setProperty('--xiaoke-gap', width + 'px')
+    }
+    root.classList.toggle('jiayu-compact', compact)
     root.classList.toggle('jiayu-margin', margin)
-    root.classList.toggle('jiayu-reading', margin && !cover)
+    root.classList.toggle('jiayu-reading', margin && reading)
     root.classList.toggle('jiayu-companion', visible)
     if (!visible || document.readyState !== 'complete' || document.getElementById('jiayu-xiaoke-loader')) return
     const loader = document.createElement('script')
@@ -194,9 +197,8 @@
     layoutObserver.disconnect()
     layout = null
     cover = null
-    root.classList.remove('jiayu-companion', 'jiayu-margin', 'jiayu-reading')
+    root.classList.remove('jiayu-companion', 'jiayu-margin', 'jiayu-reading', 'jiayu-compact')
     root.style.removeProperty('--xiaoke-gap')
-    root.style.removeProperty('--xiaoke-lift')
   }
 
   function init() {
@@ -206,10 +208,11 @@
     setup(document.getElementById('sidebar-menus'), true)
     const home = /^\/(page\/\d+\/)?(index\.html)?$/.test(location.pathname)
     cover = home ? document.querySelector('#page-header.full_page') : null
-    if (!cover && !document.querySelector('#content-inner > #post, .now-river')) return leave()
-    import('/js/xiaoke-life.js').then(module => module.visitPage())
     layoutObserver.disconnect()
     layout = document.getElementById('content-inner')
+    if (!layout) return leave()
+    reading = Boolean(layout.querySelector('#post, .now-river'))
+    if (cover || reading) import('/js/xiaoke-life.js').then(module => module.visitPage())
     layoutObserver.observe(layout)
     scheduleCover()
   }
@@ -224,12 +227,14 @@
     close()
     button.focus({ preventScroll: true })
   })
-  new MutationObserver(scheduleCover).observe(root, { attributes: true, attributeFilter: ['class'] })
+  const visibilityObserver = new MutationObserver(scheduleCover)
+  for (const target of [root, document.body]) {
+    visibilityObserver.observe(target, { attributes: true, attributeFilter: ['class'] })
+  }
   window.addEventListener('resize', scheduleCover, { passive: true })
   window.addEventListener('scroll', scheduleCover, { passive: true })
   document.addEventListener('visibilitychange', scheduleCover)
   window.addEventListener('pagehide', leave)
-  // 换页等待期间旧正文仍在，随新布局一起更新小克的位置。
   document.addEventListener('pjax:send', closeNavigation)
   document.addEventListener('pjax:complete', init)
   document.addEventListener('pjax:error', init)
